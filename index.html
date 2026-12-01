@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-PHsd01yiMKCCKjgMHd8jVVCRHHD5EtQgvzMM8SpD214=' 'sha256-IoGPwLGWWfMbHmIyZ5T6i3SCH3mWlm/TnKvN2F4QA90='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://ose-liens.osedemander.workers.dev; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-cKR6/2jeZLNROAY5AWeQxFA8OBE0kpLGVvPSKvy9J88=' 'sha256-TSWq91EcRDVuxPVzDiwwWkapqbybOM9aPmyuUsf3f0I='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://ose-liens.osedemander.workers.dev; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title>Ose Demander — crée une invitation à laquelle on ne dit pas non</title>
@@ -34,8 +34,8 @@
 <link rel="canonical" href="https://osedemander.fr/">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Ose Demander","url":"https://osedemander.fr/","description":"Crée gratuitement une invitation animée à envoyer par lien : rendez-vous, anniversaire, témoin, fêtes de l'année. Le bouton Non résiste, mais un vrai refus reste possible.","applicationCategory":"LifestyleApplication","operatingSystem":"Tous (navigateur web)","inLanguage":"fr","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
 <link rel="preload" href="fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="app/scenes.js?v=ad35c435a6" as="script">
-<script data-tete>if(!/^#(i|s)=|^#exemple$/.test(location.hash))for(const[h,a]of[["app/creer.js?v=5bdb29f62d","script"],["app/creer.css?v=70e16d48d9","style"]]){const l=document.createElement("link");l.rel="preload";l.as=a;l.href=h;document.head.appendChild(l)}</script>
+<link rel="preload" href="app/scenes.js?v=7028073faf" as="script">
+<script data-tete>if(!/^#(i|s)=|^#exemple$/.test(location.hash))for(const[h,a]of[["app/creer.js?v=e3d7cd1e78","script"],["app/creer.css?v=70e16d48d9","style"]]){const l=document.createElement("link");l.rel="preload";l.as=a;l.href=h;document.head.appendChild(l)}</script>
 <style>
 /* ---------- Polices (hébergées sur le site, aucun appel à Google) ---------- */
 @font-face{font-family:"Bricolage Grotesque";font-style:normal;font-display:swap;font-weight:200 800;font-stretch:75% 100%;
@@ -844,6 +844,11 @@ textarea.refuse-input{font-family:var(--hand);font-size:23px;line-height:1.2;min
    le service des liens courts (worker/) ne reçoit que du contenu chiffré, jamais la clé. Rien n'est stocké en clair en ligne.
    ========================================================= */
 
+/* ---------- Textes affichés ----------
+   Tout texte affiché passe par Tx("texte français", {variable}) : le français est écrit ici même, dans le code, et sert de clé
+   à la traduction (lang/en.json, chargée à la demande). {nom} = variable, remplacée telle quelle (l'appelant l'échappe). */
+function Tx(s, v){ return v ? s.replace(/\{(\w+)\}/g, (m, k) => k in v ? v[k] : m) : s; }
+
 /* ---------- Données ---------- */
 const OCCASIONS = [
   {cat:"Amour", items:[
@@ -1014,8 +1019,8 @@ function logoHTML(iso, anim=true){
   if(!ids.length) return `<a class="logo" href="./">Ose Demander<span class="q">?</span></a>`;
   const deco=ids.flatMap(id=>LOGO_PERIODS[id].deco||[]), mv=anim ? " lg-anim" : "";
   const q=`<span class="q lg${deco.some(d=>d[0]==="dot") ? " lg-nodot" : ""}" aria-hidden="true"><span class="q-g">?</span>${deco.map(([slot, art])=>logoSvg(art, `class="lg-deco lg-${slot} lg-a-${art}"`, slot==="dot"||slot==="stem" ? 2 : 1.5)).join("")}</span>`;
-  const ribbon=ids.some(id=>LOGO_PERIODS[id].ribbon) ? `<a class="lg-ribbon${mv}" href="${LOGO_RIBBON_URL}" target="_blank" rel="noopener noreferrer" title="Octobre rose : s'informer sur le dépistage du cancer du sein" aria-label="Octobre rose : s'informer sur le dépistage du cancer du sein (nouvel onglet)">${logoSvg("ribbon", "")}</a>` : "";
-  return `<span class="lg-wrap"><a class="logo${mv}" href="./" aria-label="Ose Demander, édition ${esc(logoName(ids))}">Ose Demander${q}</a>${ribbon}</span>`;
+  const ribbon=ids.some(id=>LOGO_PERIODS[id].ribbon) ? `<a class="lg-ribbon${mv}" href="${LOGO_RIBBON_URL}" target="_blank" rel="noopener noreferrer" title="${Tx("Octobre rose : s'informer sur le dépistage du cancer du sein")}" aria-label="${Tx("Octobre rose : s'informer sur le dépistage du cancer du sein (nouvel onglet)")}">${logoSvg("ribbon", "")}</a>` : "";
+  return `<span class="lg-wrap"><a class="logo${mv}" href="./" aria-label="${Tx("Ose Demander, édition {nom}", {nom:esc(logoName(ids))})}">Ose Demander${q}</a>${ribbon}</span>`;
 }
 /* Période mise en avant quand plusieurs sont ouvertes : jour J le plus proche (à égalité, l'ordre de LOGO_PERIODS) */
 function logoMain(iso){
@@ -1190,7 +1195,7 @@ const STEP_TITLES = ["Le modèle","Les prénoms","Quand et où","L'aperçu"];
 // demo : la démo du premier lancement (app/demo.js), chargée seulement quand elle sert (demoAVoir, exemple)
 // scanner : scanner une invitation depuis un QR code (app/scanner.js), chargé au toucher de l'icône
 // groupeCommun : invitations de groupe, chiffrement et service (app/groupe-commun.js), chargé seulement pour un lien #g= ou #ga= ou la création d'un groupe
-const OSE_FILES = {creer:"5bdb29f62d", scenes:"ad35c435a6", creerCss:"70e16d48d9", demo:"def882fa95", groupeCommun:"66e41f012b", groupeInvite:"0f928d30f2", groupeOrga:"5c9082b46f", scanner:"37e73826ea", story:"bc89b34813", mascotte:"2a0d05d102", mascotteAmour:"1a0b341c7f", mascotteNoel:"333cca8d65", mascotteNeutre:"639426aca2", mascotteReveillon:"bfe3ce99d4", mascotteGalette:"3ce6f5a9ac", mascotteAnniv:"f31db918ec", mascotteAnnonce:"301bc232b1", mascotteFamille:"288e5ea016", mascotteBebe:"8ead6835c3", mascotteHonneur:"090c7a1757", mascottePaques:"8fae96399e", mascotteAmis:"33350a37f7", mascotteSurprises:"797a854f33", mascotteMusique:"d81590a839", mascotteHalloween:"14d66a36ae", mascotteGroupe:"599d5f81b9", mascotteSouvenirs:"b15db67c8f", mascotteEcrans:"a81701c4bf", mascotteAccueil:"3cb23380ef"};
+const OSE_FILES = {creer:"e3d7cd1e78", scenes:"7028073faf", creerCss:"70e16d48d9", demo:"69261d0320", groupeCommun:"66e41f012b", groupeInvite:"edf7daa856", groupeOrga:"8107b2da42", scanner:"e0a728b274", story:"944253ddb4", mascotte:"2a0d05d102", mascotteAmour:"1a0b341c7f", mascotteNoel:"333cca8d65", mascotteNeutre:"639426aca2", mascotteReveillon:"bfe3ce99d4", mascotteGalette:"3ce6f5a9ac", mascotteAnniv:"f31db918ec", mascotteAnnonce:"301bc232b1", mascotteFamille:"288e5ea016", mascotteBebe:"8ead6835c3", mascotteHonneur:"090c7a1757", mascottePaques:"8fae96399e", mascotteAmis:"33350a37f7", mascotteSurprises:"797a854f33", mascotteMusique:"d81590a839", mascotteHalloween:"14d66a36ae", mascotteGroupe:"02e3d92d0f", mascotteSouvenirs:"b15db67c8f", mascotteEcrans:"a81701c4bf", mascotteAccueil:"e1bc86b472"};
 const oseGot = {}, oseNeeds = {};
 const oseLoaded = (name, v) => { oseGot[name]=v; };
 const oseUrl = name => `app/${name==="creerCss" ? "creer.css" : name.replace(/[A-Z]/g, c=>"-"+c.toLowerCase())+".js"}?v=${OSE_FILES[name]}`; // groupeCommun -> groupe-commun.js
@@ -1550,14 +1555,14 @@ async function syncRdv3(cle, ms){
 function rdv3HTML(cle){
   const etat=rdv3St[cle]; if(!etat) return "";
   const bloque=notifSupport()==="refuse", on=etat==="actif"||etat==="attente";
-  const note = bloque ? "Les notifications sont bloquées pour ce site. Autorise-les dans les réglages de ton navigateur, ou ajoute le rendez-vous à ton agenda."
-    : etat==="actif" ? "⏰ C'est noté : une notification sur cet appareil, 3 h avant le rendez-vous."
-    : etat==="refuse" ? "Notifications non autorisées : ajoute plutôt le rendez-vous à ton agenda."
-    : etat==="reseau" ? "Le rappel n'a pas pu être programmé. Réessaie, ou ajoute le rendez-vous à ton agenda."
-    : etat==="trop" ? "Il y a déjà 10 rappels en attente sur cet appareil. Décoches-en un, ou ajoute le rendez-vous à ton agenda."
-    : "Une notification sur cet appareil, 3 h avant le rendez-vous.";
+  const note = bloque ? Tx("Les notifications sont bloquées pour ce site. Autorise-les dans les réglages de ton navigateur, ou ajoute le rendez-vous à ton agenda.")
+    : etat==="actif" ? Tx("⏰ C'est noté : une notification sur cet appareil, 3 h avant le rendez-vous.")
+    : etat==="refuse" ? Tx("Notifications non autorisées : ajoute plutôt le rendez-vous à ton agenda.")
+    : etat==="reseau" ? Tx("Le rappel n'a pas pu être programmé. Réessaie, ou ajoute le rendez-vous à ton agenda.")
+    : etat==="trop" ? Tx("Il y a déjà 10 rappels en attente sur cet appareil. Décoches-en un, ou ajoute le rendez-vous à ton agenda.")
+    : Tx("Une notification sur cet appareil, 3 h avant le rendez-vous.");
   return `<div class="rev-notif rdv3"><label class="check"><input type="checkbox" data-rdv3="${esc(cle)}" ${on?"checked":""} ${bloque||etat==="attente"?"disabled":""}>
-      <span>⏰ Me rappeler 3 h avant</span></label>
+      <span>${Tx("⏰ Me rappeler 3 h avant")}</span></label>
     <p class="hint" ${etat==="reseau"||etat==="trop"?'role="alert"':'role="status"'}>${note}</p></div>`;
 }
 /* Cocher (autorisation demandée pendant le toucher, comme l'exige Safari) ou décocher. texte() : {titre, lieu}, lu après l'autorisation */
@@ -1969,8 +1974,8 @@ function revealEvents(d, now, link){
   return revealKeys(d).filter(([,at])=>new Date(at).getTime()>now).map(([key,at])=>{
     const it = key[0]==="p" ? d.p[+key.slice(1)] : d[key], hint = key[0]==="p" ? it.i : it.h;
     const start=new Date(at), end=new Date(start.getTime()+REVEAL_EVENT_MIN*60e3);
-    const desc=(hint?`Indice : ${hint}\n\n`:"") + (link ? `Ouvre ton invitation pour la découvrir : ${link}` : "Ouvre ton invitation pour la découvrir.");
-    return {key, start, end, title:`Ta surprise de ${d.f} se révèle 🔓`, loc:"", desc, url:link||"", alarms:REVEAL_ALARMS};
+    const desc=(hint ? Tx("Indice : {indice}", {indice:hint})+"\n\n" : "") + (link ? Tx("Ouvre ton invitation pour la découvrir : {lien}", {lien:link}) : Tx("Ouvre ton invitation pour la découvrir."));
+    return {key, start, end, title:Tx("Ta surprise de {de} se révèle 🔓", {de:d.f}), loc:"", desc, url:link||"", alarms:REVEAL_ALARMS};
   });
 }
 /* Événement d'agenda d'un rendez-vous : jour et heure de l'invitation, deux heures par défaut (ou jusqu'à l'heure de fin),
@@ -2069,26 +2074,26 @@ let notifSent=""; // notification de réponse : "" | "wait" | "ok" | "deja" | "f
 // Vrai refus : proposé après 3 tentatives sur le Non ou 10 s sans réponse (le premier des deux)
 let noTries=0, refuseTimer=null, refused=false, refuseOffered=false, refuseWhy="non";
 const REFUSE_TRIES=3, REFUSE_DELAY=10000;
-const SAFETY = "Une invitation ne vous demandera jamais de mot de passe, de code ni de paiement.";
+const SAFETY = Tx("Une invitation ne vous demandera jamais de mot de passe, de code ni de paiement.");
 // « Voir un exemple » : une vraie invitation, mais aucune réponse n'est envoyée
 let EXAMPLE=false;
 function demoData(){
   const d=new Date(); d.setDate(d.getDate()+7); d.setMinutes(d.getMinutes()-d.getTimezoneOffset());
-  return sanitize({f:"Keke", t:"Loulou", o:"date", th:"amour", q:"Ça te dit un rendez-vous avec moi ?", n:"fuit", tn:"romantique", c:"any",
-    m:"Prépare ton plus beau sourire, je m'occupe du reste.", sg:"Ton Keke", em:"💌", ix:INTRO_OCC.date,
-    a:{v:"v", x:"Dîner aux chandelles"}, l:{v:"s", h:"Pas loin de chez toi"}, d:d.toISOString().slice(0,10), h:"19:30"});
+  return sanitize({f:Tx("Keke"), t:Tx("Loulou"), o:"date", th:"amour", q:Tx("Ça te dit un rendez-vous avec moi ?"), n:"fuit", tn:"romantique", c:"any",
+    m:Tx("Prépare ton plus beau sourire, je m'occupe du reste."), sg:Tx("Ton Keke"), em:"💌", ix:INTRO_OCC.date,
+    a:{v:"v", x:Tx("Dîner aux chandelles")}, l:{v:"s", h:Tx("Pas loin de chez toi")}, d:d.toISOString().slice(0,10), h:"19:30"});
 }
-const demoBanner = () => EXAMPLE ? `<p class="demo-banner"><a class="demo-back" href="./">Retour</a> <span>Exemple : aucune réponse n'est envoyée.</span></p>` : "";
+const demoBanner = () => EXAMPLE ? `<p class="demo-banner"><a class="demo-back" href="./">${Tx("Retour")}</a> <span>${Tx("Exemple : aucune réponse n'est envoyée.")}</span></p>` : "";
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const invAnim = () => REDUCED ? "0" : (D && D.an) || "n";
 const buzz = pat => { if(invAnim()!=="0" && navigator.vibrate) try{ navigator.vibrate(pat); }catch(e){} };
-function soundBtn(){ return `<button type="button" class="snd" id="snd" aria-pressed="${Sound.on}" aria-label="${Sound.on?"Couper le son":"Activer le son"}">${Sound.on?"🔊 Son":"🔇 Son"}</button>`; }
+function soundBtn(){ return `<button type="button" class="snd" id="snd" aria-pressed="${Sound.on}" aria-label="${Sound.on?Tx("Couper le son"):Tx("Activer le son")}">${Sound.on?Tx("🔊 Son"):Tx("🔇 Son")}</button>`; }
 /* Bouton 🔊/🔇 : remember=true côté créateur seulement (choix gardé sur l'appareil) */
 function bindSound(remember=false){
   $("#snd")?.addEventListener("click",()=>{
     Sound.on=!Sound.on; if(remember) Sound.savePref();
-    const b=$("#snd"); b.setAttribute("aria-pressed",Sound.on); b.setAttribute("aria-label",Sound.on?"Couper le son":"Activer le son");
-    b.textContent = b.classList.contains("snd-inline") ? (Sound.on?"🔊":"🔇") : (Sound.on?"🔊 Son":"🔇 Son");
+    const b=$("#snd"); b.setAttribute("aria-pressed",Sound.on); b.setAttribute("aria-label",Sound.on?Tx("Couper le son"):Tx("Activer le son"));
+    b.textContent = b.classList.contains("snd-inline") ? (Sound.on?"🔊":"🔇") : (Sound.on?Tx("🔊 Son"):Tx("🔇 Son"));
     if(Sound.on){ Sound.init(); Sound.pop(); }
   });
 }
@@ -2113,6 +2118,10 @@ const sceneSign = (h, inner) => `<svg viewBox="0 0 320 ${h}" xmlns="http://www.w
 // Panneau avec ombre décalée (signature Ose Demander) et texte à l'encre
 const panel = (x, y, w, h, r=10) => `<rect class="sg-ink" x="${x+5}" y="${y+5}" width="${w}" height="${h}" rx="${r}"/><rect class="sg-surf sg-out" x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}"/>`;
 const label = (x, y, size, txt) => `<text class="sg-text" x="${x}" y="${y}" font-size="${size}" text-anchor="middle">${txt}</text>`;
+/* Textes des éléments vedettes : toutes les lignes d'une enseigne dans un seul texte, séparées par « | » (traduites d'un bloc) ;
+   Tl = ligne i ; TlAcc = ligne i dont le dernier signe (« ? », « ! ») est à l'accent */
+const Tl = (cle, i) => Tx(cle).split("|")[i] ?? "";
+const TlAcc = (cle, i) => { const l = Tl(cle, i); return `${l.slice(0, -1)}<tspan class="sg-t-acc">${l.slice(-1)}</tspan>`; };
 function brickTile(){ // 4 rangées décalées, deux tons de briques, arête claire façon papier découpé
   let s=""; const bw=60, bh=28, tons="abbabaab";
   for(let r=0;r<4;r++) for(let c=-1;c<5;c++){
@@ -2489,15 +2498,15 @@ function envMotifHTML(part, th, occ, lv){
 
 function renderEnvelope(){
   setTheme(D.th||"base", invAnim(), D.ac, true);
-  document.title = `${D.f} a une question pour toi`;
+  document.title = Tx("{de} a une question pour toi", {de:D.f});
   const initial = (D.f||"?").trim().charAt(0).toUpperCase();
   $("#app").innerHTML = `
   <main class="env-screen">
     ${soundBtn()}${demoBanner()}${sceneSignHTML()}
-    <p class="env-from" tabindex="-1">${esc(D.f)} t'a envoyé une invitation</p>
-    <button type="button" class="envelope ${invAnim()==="n"?"wiggle":invAnim()==="d"?"beat-d":""}" id="env" aria-label="Ouvrir l'invitation">
+    <p class="env-from" tabindex="-1">${Tx("{de} t'a envoyé une invitation", {de:esc(D.f)})}</p>
+    <button type="button" class="envelope ${invAnim()==="n"?"wiggle":invAnim()==="d"?"beat-d":""}" id="env" aria-label="${Tx("Ouvrir l'invitation")}">
       <span class="env-back"></span>
-      <span class="env-paper">Pour ${esc(D.t)}</span>
+      <span class="env-paper">${Tx("Pour {pour}", {pour:esc(D.t)})}</span>
       <svg class="env-front" viewBox="0 0 300 200" preserveAspectRatio="none" aria-hidden="true">
         <path d="M2 2 L150 118 L298 2 L298 188 Q298 198 288 198 L12 198 Q2 198 2 188 Z" style="fill:var(--accent)" />
         <path d="M2 2 L150 118 L298 2 L298 188 Q298 198 288 198 L12 198 Q2 198 2 188 Z" fill="rgba(0,0,0,.08)" style="stroke:var(--ink)" stroke-width="2.5" stroke-linejoin="round"/>
@@ -2511,7 +2520,7 @@ function renderEnvelope(){
       </svg>${sealHTML(D.o, D.em, initial)}</span>
       ${envDecoHTML(envDecoOcc(D.o, D.th), invAnim())}
     </button>
-    <p class="env-hint">Touche l'enveloppe pour l'ouvrir</p>
+    <p class="env-hint">${Tx("Touche l'enveloppe pour l'ouvrir")}</p>
     <p class="safety">${SAFETY}</p>
   </main>`;
   bindSound();
@@ -2532,19 +2541,19 @@ const introText = t => esc(t).replaceAll("{pour}", esc(D.t));
 function renderIntro(){
   const cards=LINK_INTRO[D.ix], anim=invAnim();
   setTheme(D.th||"base", anim, D.ac, true);
-  document.title = `${D.f} a une question pour toi`;
+  document.title = Tx("{de} a une question pour toi", {de:D.f});
   introIdx=0;
   $("#app").innerHTML = `
   <main class="intro-screen anim-${anim}">
     ${soundBtn()}${demoBanner()}${sceneSignHTML()}
-    <p class="intro-from">De la part de ${esc(D.f)}</p>
+    <p class="intro-from">${Tx("De la part de {de}", {de:esc(D.f)})}</p>
     <div class="intro-deck" id="deck">${cards.map((t,i)=>`<div class="intro-card${i?" under":""}" data-card="${i}"${i?' aria-hidden="true"':""}>
       <h1 class="intro-text"${i?"":' tabindex="-1"'}>${introText(t)}</h1></div>`).join("")}</div>
     <p class="intro-dots" aria-hidden="true">${cards.map((_,i)=>`<i class="${i?"":"on"}"></i>`).join("")}</p>
-    <p class="sr" id="introPos" aria-live="polite">Carte 1 sur ${cards.length}</p>
+    <p class="sr" id="introPos" aria-live="polite">${Tx("Carte {n} sur {total}", {n:1, total:cards.length})}</p>
     <div class="intro-btns">
-      <button type="button" class="btn primary" id="introNext">${cards.length>1 ? "La suite" : "Voir la question"}</button>
-      <button type="button" class="btn ghost intro-skip" id="introSkip" aria-label="Passer l'introduction">Passer</button>
+      <button type="button" class="btn primary" id="introNext">${cards.length>1 ? Tx("La suite") : Tx("Voir la question")}</button>
+      <button type="button" class="btn ghost intro-skip" id="introSkip" aria-label="${Tx("Passer l'introduction")}">${Tx("Passer")}</button>
     </div>
     <p class="safety">${SAFETY}</p>
   </main>`;
@@ -2565,8 +2574,8 @@ function introNext(){
   nx.classList.remove("under"); nx.removeAttribute("aria-hidden");
   $$(".intro-dots i").forEach((d,i)=>d.classList.toggle("on", i===introIdx));
   const last=introIdx===cards.length-1;
-  $("#introPos").textContent=`Carte ${introIdx+1} sur ${cards.length} : ${cards[introIdx].replaceAll("{pour}", D.t)}`;
-  if(last){ $("#introNext").textContent="Voir la question"; $("#introSkip").style.visibility="hidden"; } // « Passer » ferait doublon (place gardée : rien ne saute)
+  $("#introPos").textContent=Tx("Carte {n} sur {total} : {texte}", {n:introIdx+1, total:cards.length, texte:cards[introIdx].replaceAll("{pour}", D.t)});
+  if(last){ $("#introNext").textContent=Tx("Voir la question"); $("#introSkip").style.visibility="hidden"; } // « Passer » ferait doublon (place gardée : rien ne saute)
 }
 
 function enableTilt(){
@@ -2587,25 +2596,25 @@ function ticketHTML(inner){
   <main class="inv">
     ${sceneSignHTML()}
     <div class="ticket pop-in">
-      <div class="stub"><div>De<b>${esc(D.f)}</b></div><div style="text-align:right">Pour<b>${esc(D.t)}</b></div></div>
+      <div class="stub"><div>${Tx("De")}<b>${esc(D.f)}</b></div><div style="text-align:right">${Tx("Pour")}<b>${esc(D.t)}</b></div></div>
       <div class="perf" aria-hidden="true"></div>
       <div class="main" id="main">${inner}</div>
     </div>
-    <p class="foot"><span class="safety">${SAFETY}</span><br>Invitation créée avec Ose Demander.<br><a href="./">Crée la tienne</a> · <a href="mentions-legales.html#signaler">Signaler un abus</a></p>
+    <p class="foot"><span class="safety">${SAFETY}</span><br>${Tx("Invitation créée avec Ose Demander.")}<br><a href="./">${Tx("Crée la tienne")}</a> · <a href="mentions-legales.html#signaler">${Tx("Signaler un abus")}</a></p>
   </main>`;
 }
 function renderInvite(){
   setTheme(D.th||"base", invAnim(), D.ac, true);
   refused=false;
   const occ = invOccLabel();
-  document.title = `${D.f} a une question pour toi`;
+  document.title = Tx("{de} a une question pour toi", {de:D.f});
   $("#app").innerHTML = ticketHTML(`
         ${occ?`<p class="occ">${esc(occ)}</p>`:""}
         <h1 class="question" tabindex="-1">${esc(D.q)}</h1>
         ${D.m && !D.mh ? `<p class="handnote" style="margin:-8px 0 22px">${esc(D.m)}</p>` : ""}
         <div class="answer" id="answer">
-          <button class="yes" id="yes" type="button">Oui</button>
-          <button class="no" id="no" type="button">Non</button>
+          <button class="yes" id="yes" type="button">${Tx("Oui")}</button>
+          <button class="no" id="no" type="button">${Tx("Non")}</button>
         </div>
         <p class="tease" id="tease" aria-live="polite"></p>
         <p class="refuse-slot" id="refuseSlot"></p>
@@ -2625,7 +2634,7 @@ function showRefuseLink(){
   const slot=$("#refuseSlot");
   if(!slot || yesDone || refused || slot.firstChild) return;
   refuseOffered=true; clearTimeout(refuseTimer);
-  slot.innerHTML=`<button type="button" class="refuse" id="refuse">Répondre non, pour de vrai</button>`;
+  slot.innerHTML=`<button type="button" class="refuse" id="refuse">${Tx("Répondre non, pour de vrai")}</button>`;
   $("#refuse").addEventListener("click", openRefuse);
   mcEv("refusLien"); // à côté du vrai refus : chatons calmes, sans bouderie ni tristesse
 }
@@ -2638,8 +2647,8 @@ const REFUSE_CHOICES=[
   {id:"libre", label:"Écrire ma réponse"}
 ];
 function refuseDefault(why, from, multi){
-  if(why==="non") return `Merci pour ton invitation, ${from}. Ma réponse est non, mais merci d'avoir osé demander 💛`;
-  if(why==="date") return `Merci pour ton invitation, ${from} 💛 Je ne suis pas disponible ${multi?"à ces dates":"à cette date"}.`;
+  if(why==="non") return Tx("Merci pour ton invitation, {de}. Ma réponse est non, mais merci d'avoir osé demander 💛", {de:from});
+  if(why==="date") return multi ? Tx("Merci pour ton invitation, {de} 💛 Je ne suis pas disponible à ces dates.", {de:from}) : Tx("Merci pour ton invitation, {de} 💛 Je ne suis pas disponible à cette date.", {de:from});
   return "";
 }
 let refuseDrafts={}; // textes modifiés, par choix, tant que la page est ouverte
@@ -2655,19 +2664,19 @@ function openRefuse(){
   const main=$("#main");
   main.innerHTML = `
     <div class="pop-in">
-      <h1 class="question" tabindex="-1" style="margin-bottom:8px">Répondre non</h1>
-      <p style="color:var(--muted);margin:0 0 16px">Pas de souci, ${esc(D.f)} comprendra.</p>
-      <div class="chips" role="group" aria-label="Ta réponse" style="justify-content:center">
+      <h1 class="question" tabindex="-1" style="margin-bottom:8px">${Tx("Répondre non")}</h1>
+      <p style="color:var(--muted);margin:0 0 16px">${Tx("Pas de souci, {de} comprendra.", {de:esc(D.f)})}</p>
+      <div class="chips" role="group" aria-label="${Tx("Ta réponse")}" style="justify-content:center">
         ${REFUSE_CHOICES.map(c=>`<button type="button" class="chip" data-why="${c.id}" aria-pressed="${refuseWhy===c.id}">${c.label}</button>`).join("")}
       </div>
-      <label class="field refuse-field"><span>Ta réponse <em>(modifiable avant l'envoi)</em></span>
-        <textarea class="input refuse-input" id="refuseText" maxlength="${REFUSE_MAX}" placeholder="Écris ta réponse…">${esc(refuseText())}</textarea>
+      <label class="field refuse-field"><span>${Tx("Ta réponse")} <em>${Tx("(modifiable avant l'envoi)")}</em></span>
+        <textarea class="input refuse-input" id="refuseText" maxlength="${REFUSE_MAX}" placeholder="${Tx("Écris ta réponse…")}">${esc(refuseText())}</textarea>
         <div class="counter" id="refuseCnt">${refuseText().length} / ${REFUSE_MAX}</div></label>
       <div class="after-actions">
         <button type="button" class="btn primary" id="replyNo">${replyLabel()}</button>
-        <button type="button" class="btn ghost" id="copyNo">Copier ma réponse</button>
+        <button type="button" class="btn ghost" id="copyNo">${Tx("Copier ma réponse")}</button>
         ${D.nz && !EXAMPLE ? `<div class="notif-box" id="notifBox">${notifBtnHTML("n")}</div>` : ""}
-        <button type="button" class="refuse" id="undoNo">Finalement, je reviens en arrière</button>
+        <button type="button" class="refuse" id="undoNo">${Tx("Finalement, je reviens en arrière")}</button>
       </div>
       ${signHTML()}
     </div>`;
@@ -2680,9 +2689,9 @@ function openRefuse(){
     ta.value=refuseText(); cnt.textContent=`${ta.value.length} / ${REFUSE_MAX}`;
     if(refuseWhy==="libre") ta.focus();
   }));
-  const withText=fn=>()=>{ const t=current(); if(!t){ toast("Écris d'abord ta réponse"); ta.focus(); return; } fn(t); };
+  const withText=fn=>()=>{ const t=current(); if(!t){ toast(Tx("Écris d'abord ta réponse")); ta.focus(); return; } fn(t); };
   $("#replyNo").addEventListener("click",withText(t=>sendReply(t)));
-  $("#copyNo").addEventListener("click",withText(async t=>toast(await copyText(t)?"Réponse copiée":"Copie impossible")));
+  $("#copyNo").addEventListener("click",withText(async t=>toast(await copyText(t)?Tx("Réponse copiée"):Tx("Copie impossible"))));
   $("#notifR")?.addEventListener("click",()=>notifyReply("n"));
   $("#undoNo").addEventListener("click",()=>{ noteReponse(""); renderInvite(); });
   lienAccueil();
@@ -2730,8 +2739,8 @@ function bindNo(){
       else openRefuse(); // il a supplié, il accepte le refus
     });
   } else { // transforme : il tente « Oui ? », mais ne dit jamais oui à ta place
-    const turn=()=>{ if(no.textContent==="Non"){ no.textContent="Oui ?"; hit(); } };
-    const back=()=>{ no.textContent="Non"; };
+    const turn=()=>{ if(no.textContent===Tx("Non")){ no.textContent=Tx("Oui ?"); hit(); } };
+    const back=()=>{ no.textContent=Tx("Non"); };
     no.addEventListener("pointerenter",turn); no.addEventListener("focus",turn);
     no.addEventListener("pointerleave",back); no.addEventListener("blur",back);
     no.addEventListener("click",()=>{ turn(); tease.textContent=tone.turn; hit(); });
@@ -2743,7 +2752,7 @@ function bindNo(){
 const HOME_ICONE = `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11.5 12 5l8 6.5M6.5 10v8.5a1 1 0 0 0 1 1H10v-5h4v5h2.5a1 1 0 0 0 1-1V10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 function lienAccueil(){
   if(EXAMPLE || document.getElementById("homeLink")) return;
-  $("#app").insertAdjacentHTML("beforeend", `<a class="home-lien" id="homeLink" href="./" aria-label="Aller à l'accueil">${HOME_ICONE}<span>Accueil</span></a>`);
+  $("#app").insertAdjacentHTML("beforeend", `<a class="home-lien" id="homeLink" href="./" aria-label="${Tx("Aller à l'accueil")}">${HOME_ICONE}<span>${Tx("Accueil")}</span></a>`);
 }
 function sayYes(e){
   if(yesDone || refused) return;
@@ -2760,7 +2769,7 @@ function sayYes(e){
   Decor.burst(x, y, 150); Sound.yes(); buzz([40,60,40]);
   initReveals();
   afterMode="yes";
-  $("#main").innerHTML = afterHTML("C'est un oui !", "");
+  $("#main").innerHTML = afterHTML(Tx("C'est un oui !"), "");
   bindAfter(); lienAccueil();
   focusScreen("#main .question"); // le bouton Oui, qui avait le focus, a disparu
   prepReminder();
@@ -2770,9 +2779,9 @@ function sayYes(e){
 async function groupeForm(r){
   try{ await Promise.all([need("groupeCommun"), need("groupeInvite")]); renderGroupeForm(r); }
   catch(e){
-    $("#main").innerHTML=`<div class="pop-in"><h1 class="question" tabindex="-1">Ta réponse</h1>
-      <p role="alert">Le formulaire de réponse ne s'est pas chargé. Vérifie ta connexion, puis réessaie.</p>
-      <button type="button" class="btn primary" id="grpRetry">Réessayer</button></div>`;
+    $("#main").innerHTML=`<div class="pop-in"><h1 class="question" tabindex="-1">${Tx("Ta réponse")}</h1>
+      <p role="alert">${Tx("Le formulaire de réponse ne s'est pas chargé. Vérifie ta connexion, puis réessaie.")}</p>
+      <button type="button" class="btn primary" id="grpRetry">${Tx("Réessayer")}</button></div>`;
     $("#grpRetry").addEventListener("click",()=>groupeForm(r)); focusScreen("#main .question");
   }
 }
@@ -2794,12 +2803,12 @@ function afterHTML(title, sub){
 }
 function sendHTML(){
   const who=esc(D.f);
-  const lead = afterMode==="reminder" ? `Si ce n'est pas déjà fait, envoie ta réponse à ${who}.`
-    : D.sl && chosenSlot===null ? `<strong>Dernière étape :</strong> choisis ton créneau plus bas, puis envoie ta réponse à ${who}.`
-    : `<strong>Dernière étape :</strong> envoie ta réponse à ${who}. Tant qu'elle n'est pas partie, ${who} ne sait rien.`;
+  const lead = afterMode==="reminder" ? Tx("Si ce n'est pas déjà fait, envoie ta réponse à {de}.", {de:who})
+    : D.sl && chosenSlot===null ? `<strong>${Tx("Dernière étape :")}</strong> ${Tx("choisis ton créneau plus bas, puis envoie ta réponse à {de}.", {de:who})}`
+    : `<strong>${Tx("Dernière étape :")}</strong> ${Tx("envoie ta réponse à {de}. Tant qu'elle n'est pas partie, {de} ne sait rien.", {de:who})}`;
   return `<p class="send-lead">${lead}</p>
     <button type="button" class="btn primary" id="reply">${replyLabel()}</button>
-    <button type="button" class="btn ghost" id="copyR">Copier ma réponse</button>
+    <button type="button" class="btn ghost" id="copyR">${Tx("Copier ma réponse")}</button>
     ${afterMode==="yes" ? `<div class="notif-box" id="notifBox">${notifBtnHTML("o")}</div>` : ""}`;
 }
 /* « Prévenir … de ma réponse » : bouton secondaire, seulement si le créateur l'a demandé (D.nz). La réponse par message
@@ -2807,10 +2816,10 @@ function sendHTML(){
 function notifBtnHTML(kind){
   if(!D || !D.nz || EXAMPLE) return "";
   const who=esc(D.f);
-  if(notifSent==="ok" || notifSent==="deja") return `<p class="cal-note" id="notifStatus" role="status" tabindex="-1">🔔 ${notifSent==="ok" ? `Notification envoyée à ${who}.` : "Ta réponse a déjà été envoyée en notification."}</p>`;
-  if(notifSent==="fini") return `<p class="cal-note" id="notifStatus" role="status" tabindex="-1">Plus possible de prévenir ${who} par notification : envoie ta réponse par message.</p>`;
-  return `<button type="button" class="btn" id="notifR" ${notifSent==="wait"?"disabled":""}>${notifSent==="wait" ? "Envoi en cours…" : `🔔 Prévenir ${who} de ma réponse`}</button>
-    <p class="cal-note" ${notifSent==="reseau" ? 'role="alert"' : ""}>${notifSent==="reseau" ? "La notification n'est pas partie. Réessaie dans un instant." : kind==="n" ? "Seulement ta réponse, sans ton message." : "Seulement ta réponse et le créneau choisi, rien d'autre."}</p>`;
+  if(notifSent==="ok" || notifSent==="deja") return `<p class="cal-note" id="notifStatus" role="status" tabindex="-1">🔔 ${notifSent==="ok" ? Tx("Notification envoyée à {de}.", {de:who}) : Tx("Ta réponse a déjà été envoyée en notification.")}</p>`;
+  if(notifSent==="fini") return `<p class="cal-note" id="notifStatus" role="status" tabindex="-1">${Tx("Plus possible de prévenir {de} par notification : envoie ta réponse par message.", {de:who})}</p>`;
+  return `<button type="button" class="btn" id="notifR" ${notifSent==="wait"?"disabled":""}>${notifSent==="wait" ? Tx("Envoi en cours…") : Tx("🔔 Prévenir {de} de ma réponse", {de:who})}</button>
+    <p class="cal-note" ${notifSent==="reseau" ? 'role="alert"' : ""}>${notifSent==="reseau" ? Tx("La notification n'est pas partie. Réessaie dans un instant.") : kind==="n" ? Tx("Seulement ta réponse, sans ton message.") : Tx("Seulement ta réponse et le créneau choisi, rien d'autre.")}</p>`;
 }
 function paintNotif(kind){
   const b=$("#notifBox"); if(!b) return;
@@ -2818,7 +2827,7 @@ function paintNotif(kind){
   $("#notifR")?.addEventListener("click",()=>notifyReply(kind));
 }
 async function notifyReply(kind){
-  if(kind==="o" && D.sl && chosenSlot===null){ toast("Choisis d'abord ton créneau"); return; }
+  if(kind==="o" && D.sl && chosenSlot===null){ toast(Tx("Choisis d'abord ton créneau")); return; }
   if(notifSent==="wait") return;
   notifSent="wait"; paintNotif(kind);
   notifSent=await sendNotif(D.nz, kind, kind==="o" && D.sl ? chosenSlot : null);
@@ -2830,11 +2839,11 @@ async function notifyReply(kind){
    Le lien du rappel n'a pas de canal : la réponse se partage ou se copie (« Peu importe »). */
 function renderReminder(){
   setTheme(D.th||"base", invAnim(), D.ac, true);
-  document.title = `Ton invitation avec ${D.f}`;
+  document.title = Tx("Ton invitation avec {de}", {de:D.f});
   yesDone=true; refused=false; clearTimeout(refuseTimer);
   initReveals();
   afterMode="reminder";
-  $("#app").innerHTML = ticketHTML(afterHTML("Ton invitation", `Avec ${esc(D.f)}`));
+  $("#app").innerHTML = ticketHTML(afterHTML(Tx("Ton invitation"), Tx("Avec {de}", {de:esc(D.f)})));
   bindSound();
   bindAfter(); lienAccueil();
   enableTilt();
@@ -2847,22 +2856,22 @@ function renderReminder(){
    Une seule action principale : créer sa propre invitation. */
 function renderShared(){
   setTheme(D.th||"base", invAnim(), D.ac, true);
-  document.title = `${D.t} a dit oui à ${D.f}`;
+  document.title = Tx("{pour} a dit oui à {de}", {pour:D.t, de:D.f});
   yesDone=true; refused=false; clearTimeout(refuseTimer);
   initReveals();
   afterMode="shared";
   $("#app").innerHTML = ticketHTML(`
     <div class="pop-in">
       <p class="occ">${esc(invOccLabel())}</p>
-      <h1 class="question" tabindex="-1" style="margin-bottom:8px">${esc(D.t)} a dit oui ! 🎉</h1>
-      <p style="color:var(--muted);margin:0">L'invitation de ${esc(D.f)}, partagée par ${esc(D.t)}.</p>
+      <h1 class="question" tabindex="-1" style="margin-bottom:8px">${Tx("{pour} a dit oui ! 🎉", {pour:esc(D.t)})}</h1>
+      <p style="color:var(--muted);margin:0">${Tx("L'invitation de {de}, partagée par {pour}.", {de:esc(D.f), pour:esc(D.t)})}</p>
       <p class="shared-q">«&nbsp;${esc(D.q)}&nbsp;»</p>
       ${D.m ? `<p class="handnote">${esc(D.m)}</p>` : ""}
       ${signHTML()}
       <div class="details" id="details">${detailsHTML()}</div>
       <div class="after-actions">
-        <p class="cal-note">Version à partager : on ne peut pas y répondre, et le lieu reste secret.</p>
-        <a class="btn primary" href="./">Créer ma propre invitation</a>
+        <p class="cal-note">${Tx("Version à partager : on ne peut pas y répondre, et le lieu reste secret.")}</p>
+        <a class="btn primary" href="./">${Tx("Créer ma propre invitation")}</a>
       </div>
     </div>`);
   bindSound();
@@ -2880,11 +2889,11 @@ function countdown(at){
   const d=Math.floor(s/86400); s%=86400; const h=Math.floor(s/3600); s%=3600; const m=Math.floor(s/60); s%=60;
   return (d?d+" j ":"")+String(h).padStart(2,"0")+" h "+String(m).padStart(2,"0")+" min "+String(s).padStart(2,"0")+" s";
 }
-function mapsLink(place){ return `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}" target="_blank" rel="noopener">${esc(place)}</a><br><small>Voir sur la carte</small>`; }
+function mapsLink(place){ return `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}" target="_blank" rel="noopener">${esc(place)}</a><br><small>${Tx("Voir sur la carte")}</small>`; }
 function lockedHTML(label, hint, at){
   return `<div class="locked"><span class="lk" aria-hidden="true">🔒</span><div><strong>${label}</strong>
-    ${hint?`<small>Indice : ${esc(hint)}</small>`:""}
-    ${at && !revealable(at)?`<small>Se révèle dans <span class="count" data-at="${esc(at)}">${countdown(at)}</span></small>`:""}</div></div>`;
+    ${hint?`<small>${Tx("Indice : {indice}", {indice:esc(hint)})}</small>`:""}
+    ${at && !revealable(at)?`<small>${Tx("Se révèle dans")} <span class="count" data-at="${esc(at)}">${countdown(at)}</span></small>`:""}</div></div>`;
 }
 // Une révélation n'est affichée en clair qu'une fois l'heure atteinte ET sa mise en scène jouée (ou sautée)
 const isOpen = (at, key) => revealable(at) && revShown.has(key);
@@ -2892,16 +2901,16 @@ function itemHTML(it, kind, key){
   if(!it) return "";
   if(it.v==="v") return kind==="lieu" ? mapsLink(it.x) : `<strong>${esc(it.x)}</strong>`;
   if(it.v==="r" && isOpen(it.at, key)){ let val=""; try{ val=unscramble(it.e); }catch(e){} if(val) return kind==="lieu" ? mapsLink(val) : `<strong>${esc(val)}</strong>`; }
-  return lockedHTML("Surprise", it.h, it.v==="r"?it.at:null);
+  return lockedHTML(Tx("Surprise"), it.h, it.v==="r"?it.at:null);
 }
 const rowHTML = key => key==="a"
-  ? `<div class="d-row" data-rk="a"><small>Au programme</small>${itemHTML(D.a,"act","a")}</div>`
-  : `<div class="d-row" data-rk="l"><small>Où</small>${itemHTML(D.l,"lieu","l")}</div>`;
+  ? `<div class="d-row" data-rk="a"><small>${Tx("Au programme")}</small>${itemHTML(D.a,"act","a")}</div>`
+  : `<div class="d-row" data-rk="l"><small>${Tx("Où")}</small>${itemHTML(D.l,"lieu","l")}</div>`;
 function stepHTML(st, i){
   const key="p"+i; let body, lock=false;
   if(st.v==="v") body=`<strong>${esc(st.a)}</strong>${st.l?`<br>${mapsLink(st.l)}`:""}`;
   else if(st.v==="r" && isOpen(st.at, key) && (()=>{ try{ const x=JSON.parse(unscramble(st.e)); st._a=String(x.a||"").slice(0,80); st._l=String(x.l||"").slice(0,120); return true; }catch(e){ return false; } })()){ body=`<strong>${esc(st._a)}</strong>${st._l?`<br>${mapsLink(st._l)}`:""}`; }
-  else { lock=true; body=lockedHTML("Surprise", st.i, st.v==="r"?st.at:null); }
+  else { lock=true; body=lockedHTML(Tx("Surprise"), st.i, st.v==="r"?st.at:null); }
   return `<li class="${lock?"lock":""}" data-rk="${key}"><div class="h">${esc(st.h||"")}</div>${body}</li>`;
 }
 /* Remplace un élément par son contenu à jour ; renvoie le nouvel élément */
@@ -2953,34 +2962,34 @@ async function playReveals(){
   } finally { revPlaying=false; }
 }
 function whenText(){
-  if(D.sl){ if(chosenSlot===null) return null; const s=D.sl[chosenSlot]; return `${frDate(s[0])} à ${frTime(s[1])}`; }
-  return `${frDate(D.d)} à ${frTime(D.h)}`;
+  if(D.sl){ if(chosenSlot===null) return null; const s=D.sl[chosenSlot]; return Tx("{date} à {heure}", {date:frDate(s[0]), heure:frTime(s[1])}); }
+  return Tx("{date} à {heure}", {date:frDate(D.d), heure:frTime(D.h)});
 }
 function detailsHTML(){
   let h="";
   // Quand
   if(D.sl){
-    h+=`<div class="d-row"><small>Quand</small>${chosenSlot===null
-      ? `<strong>Choisis ton créneau</strong><div class="slots">${D.sl.map((s,i)=>`<button type="button" class="chip" data-pick="${i}">${esc(frDate(s[0]))} à ${esc(frTime(s[1]))}</button>`).join("")}</div>`
-      : `<strong>${esc(whenText())}</strong> <button type="button" class="linkbtn" id="repick">Changer</button>`}</div>`;
-  } else h+=`<div class="d-row"><small>Quand</small><strong>${esc(whenText())}</strong>${D.en?`<small>Jusque vers ${esc(frTime(D.en))}</small>`:""}</div>`;
+    h+=`<div class="d-row"><small>${Tx("Quand")}</small>${chosenSlot===null
+      ? `<strong>${Tx("Choisis ton créneau")}</strong><div class="slots">${D.sl.map((s,i)=>`<button type="button" class="chip" data-pick="${i}">${Tx("{date} à {heure}", {date:esc(frDate(s[0])), heure:esc(frTime(s[1]))})}</button>`).join("")}</div>`
+      : `<strong>${esc(whenText())}</strong> <button type="button" class="linkbtn" id="repick">${Tx("Changer")}</button>`}</div>`;
+  } else h+=`<div class="d-row"><small>${Tx("Quand")}</small><strong>${esc(whenText())}</strong>${D.en?`<small>${Tx("Jusque vers {heure}", {heure:esc(frTime(D.en))})}</small>`:""}</div>`;
   if(D.p){
-    if(D.me) h+=`<div class="d-row"><small>Point de départ</small><strong>${esc(D.me)}</strong></div>`;
-    if(D.br) h+=`<div class="d-row"><small>À prévoir</small><strong>${esc(D.br)}</strong></div>`;
-    h+=`<div class="d-row"><small>Le programme</small><ol class="timeline">${D.p.map(stepHTML).join("")}</ol></div>`;
+    if(D.me) h+=`<div class="d-row"><small>${Tx("Point de départ")}</small><strong>${esc(D.me)}</strong></div>`;
+    if(D.br) h+=`<div class="d-row"><small>${Tx("À prévoir")}</small><strong>${esc(D.br)}</strong></div>`;
+    h+=`<div class="d-row"><small>${Tx("Le programme")}</small><ol class="timeline">${D.p.map(stepHTML).join("")}</ol></div>`;
   } else {
     h+=rowHTML("a");
     if(D.l) h+=rowHTML("l");
   }
-  if(D.vu) h+=`<div class="d-row"><small>Lieu</small><strong>Gardé secret 🤫</strong></div>`; // version partagée : aucun lieu
+  if(D.vu) h+=`<div class="d-row"><small>${Tx("Lieu")}</small><strong>${Tx("Gardé secret 🤫")}</strong></div>`; // version partagée : aucun lieu
   if(!D.p){
-    if(D.dt) h+=`<div class="d-row"><small>Détails</small><strong>${esc(D.dt)}</strong></div>`;
+    if(D.dt) h+=`<div class="d-row"><small>${Tx("Détails")}</small><strong>${esc(D.dt)}</strong></div>`;
   }
   return h;
 }
 function replyLabel(){
   const ch=CHANNELS.find(c=>c.id===D.c)||CHANNELS[0];
-  return ch.id==="any" ? "Envoyer ma réponse" : `Répondre sur ${ch.t}`;
+  return ch.id==="any" ? Tx("Envoyer ma réponse") : Tx("Répondre sur {appli}", {appli:ch.t});
 }
 /* Sous les détails : l'agenda (une fois le créneau choisi et le lien de rappel prêt) */
 function actionsHTML(){
@@ -2996,13 +3005,13 @@ const revealAgendaOnly = () => revealNotifOk() && ["ios","integre","non"].includ
 function revealNotifHTML(){
   if(!revealNotifOk() || !remLink || revealAgendaOnly() || !revNotif.etat) return "";
   const many=revealTimes(D).length>1, bloque=notifSupport()==="refuse", on=revNotif.etat==="actif"||revNotif.etat==="attente";
-  const note = bloque ? "Les notifications sont bloquées pour ce site. Autorise-les dans les réglages de ton navigateur, ou ajoute un rappel à ton agenda."
-    : revNotif.etat==="actif" ? `🔔 C'est noté : une notification à l'heure ${many?"de chaque révélation":"de la révélation"}, sans rien dévoiler.`
-    : revNotif.etat==="refuse" ? "Notifications non autorisées : ajoute plutôt un rappel à ton agenda."
-    : revNotif.etat==="reseau" ? "La notification n'a pas pu être programmée. Réessaie, ou ajoute un rappel à ton agenda."
-    : `Une notification à l'heure ${many?"de chaque révélation":"de la révélation"}, sans rien dévoiler.`;
+  const note = bloque ? Tx("Les notifications sont bloquées pour ce site. Autorise-les dans les réglages de ton navigateur, ou ajoute un rappel à ton agenda.")
+    : revNotif.etat==="actif" ? (many ? Tx("🔔 C'est noté : une notification à l'heure de chaque révélation, sans rien dévoiler.") : Tx("🔔 C'est noté : une notification à l'heure de la révélation, sans rien dévoiler."))
+    : revNotif.etat==="refuse" ? Tx("Notifications non autorisées : ajoute plutôt un rappel à ton agenda.")
+    : revNotif.etat==="reseau" ? Tx("La notification n'a pas pu être programmée. Réessaie, ou ajoute un rappel à ton agenda.")
+    : many ? Tx("Une notification à l'heure de chaque révélation, sans rien dévoiler.") : Tx("Une notification à l'heure de la révélation, sans rien dévoiler.");
   return `<div class="rev-notif"><label class="check"><input type="checkbox" id="revNotif" ${on?"checked":""} ${bloque||revNotif.etat==="attente"?"disabled":""}>
-      <span>🔔 Me prévenir quand ${many?"les surprises se révèlent":"la surprise se révèle"}</span></label>
+      <span>${many ? Tx("🔔 Me prévenir quand les surprises se révèlent") : Tx("🔔 Me prévenir quand la surprise se révèle")}</span></label>
     <p class="hint" id="revNotifNote" ${revNotif.etat==="reseau"?'role="alert"':'role="status"'}>${note}</p></div>`;
 }
 /* Une fois le lien de rappel prêt : abonnement déjà pris sur cet appareil ? Sinon, case cochée d'office (et abonnement) seulement si
@@ -3032,18 +3041,18 @@ function refreshActions(){ const a=$("#actions"); if(a){ a.innerHTML=actionsHTML
    Reçues acceptées. L'image ne reçoit que storyInfo : thème, accent, occasion et emoji du cachet (pour l'enveloppe), famille, chatons, groupe et prénom de
    l'expéditeur (écrit seulement si la personne coche la case). Jamais le lien, le message, la date, l'heure ni le lieu.
    Remplace l'ancien lien « Partager la surprise » : les liens déjà partagés (vu:1) s'ouvrent toujours (renderShared). */
-const storyBtnHTML = (src="inv", cls="btn") => `<button type="button" class="${cls}" data-story="${src}">Partager en story</button>`;
+const storyBtnHTML = (src="inv", cls="btn") => `<button type="button" class="${cls}" data-story="${src}">${Tx("Partager en story")}</button>`;
 const storyInfo = (d, groupe) => { const fam = own(MC_FAMILLES, d.o) ? MC_FAMILLES[d.o] : "";
   return {th:d.th||"base", ac:d.ac||"", occ:d.o, em:d.em||"", fam, chats:d.mc===1 && !!fam, groupe:!!groupe, prenom:d.f||""}; };
 document.addEventListener("click", e=>{
   const b=e.target.closest && e.target.closest("[data-story]"); if(!b) return;
   const info = b.dataset.story==="inv" ? (D && storyInfo(D, GRP)) : (typeof storyInfoRecue==="function" ? storyInfoRecue(b) : null);
-  if(info) need("story").then(()=>Story.ouvrir(b, info)).catch(()=>toast("L'image n'a pas pu être préparée"));
+  if(info) need("story").then(()=>Story.ouvrir(b, info)).catch(()=>toast(Tx("L'image n'a pas pu être préparée")));
 });
 function replyText(){
-  const occ = D.o==="libre" ? (D.of||"ton invitation") : (OCC[D.o]?.label||"ton invitation");
-  let t=`Oui ! ✅ ${D.t} accepte ton invitation (${occ.charAt(0).toLowerCase()+occ.slice(1)}).`;
-  const w=whenText(); if(w) t+=` Rendez-vous ${w}.`;
+  const occ = D.o==="libre" ? (D.of||Tx("ton invitation")) : (OCC[D.o]?.label||Tx("ton invitation"));
+  let t=Tx("Oui ! ✅ {pour} accepte ton invitation ({occasion}).", {pour:D.t, occasion:occ.charAt(0).toLowerCase()+occ.slice(1)});
+  const w=whenText(); if(w) t+=" "+Tx("Rendez-vous {quand}.", {quand:w});
   return t+" 💌";
 }
 function cleanPhone(p){ let n=p.replace(/[^\d+]/g,""); if(n.startsWith("+")) return n.slice(1); if(n.startsWith("00")) return n.slice(2); if(n.startsWith("0")) return "33"+n.slice(1); return n; }
@@ -3056,7 +3065,7 @@ function bindAfter(){
 function bindSend(){
   $("#reply").addEventListener("click",reply);
   $("#notifR")?.addEventListener("click",()=>notifyReply("o"));
-  $("#copyR").addEventListener("click",async()=>toast(await copyText(replyText())?"Réponse copiée":"Copie impossible"));
+  $("#copyR").addEventListener("click",async()=>toast(await copyText(replyText())?Tx("Réponse copiée"):Tx("Copie impossible")));
 }
 function bindActions(){
   $("#revNotif")?.addEventListener("change",e=>{ setRevealNotif(e.target.checked); });
@@ -3093,23 +3102,23 @@ function prepReminder(){
   encodeData(reminderData(D, slot)).then(publish).then(l=>done(l,"ok")).catch(()=>done("","none"));
 }
 async function reply(){
-  if(D.sl && chosenSlot===null){ toast("Choisis d'abord ton créneau"); return; }
+  if(D.sl && chosenSlot===null){ toast(Tx("Choisis d'abord ton créneau")); return; }
   sendReply(replyText());
 }
 /* Envoie une réponse (Oui ou vrai refus) par le canal choisi par l'expéditeur */
 async function sendReply(txt){
-  if(EXAMPLE){ toast("C'est un exemple : aucune réponse n'est envoyée"); return; }
+  if(EXAMPLE){ toast(Tx("C'est un exemple : aucune réponse n'est envoyée")); return; }
   const id=D.ci||"";
   const open=u=>{ window.location.href=u; };
   switch(D.c){
     case "wa": open(`https://wa.me/${cleanPhone(id)}?text=${encodeURIComponent(txt)}`); break;
     case "sms": open(`sms:${encodeURIComponent(id.replace(/[^\d+]/g,""))}?&body=${encodeURIComponent(txt)}`); break;
-    case "snap": await copyText(txt); toast("Réponse copiée, colle-la dans le chat 😉"); setTimeout(()=>open(`https://www.snapchat.com/add/${encodeURIComponent(id.replace(/^@/,""))}`),900); break;
-    case "ig": await copyText(txt); toast("Réponse copiée, colle-la dans le chat 😉"); setTimeout(()=>open(`https://ig.me/m/${encodeURIComponent(id.replace(/^@/,""))}`),900); break;
-    case "fb": await copyText(txt); toast("Réponse copiée, colle-la dans le chat 😉"); setTimeout(()=>open(`https://m.me/${encodeURIComponent(id.replace(/^@/,""))}`),900); break;
+    case "snap": await copyText(txt); toast(Tx("Réponse copiée, colle-la dans le chat 😉")); setTimeout(()=>open(`https://www.snapchat.com/add/${encodeURIComponent(id.replace(/^@/,""))}`),900); break;
+    case "ig": await copyText(txt); toast(Tx("Réponse copiée, colle-la dans le chat 😉")); setTimeout(()=>open(`https://ig.me/m/${encodeURIComponent(id.replace(/^@/,""))}`),900); break;
+    case "fb": await copyText(txt); toast(Tx("Réponse copiée, colle-la dans le chat 😉")); setTimeout(()=>open(`https://m.me/${encodeURIComponent(id.replace(/^@/,""))}`),900); break;
     default:
       if(navigator.share){ navigator.share({text:txt}).catch(()=>{}); }
-      else toast(await copyText(txt)?"Réponse copiée, envoie-la où tu veux":"Copie impossible");
+      else toast(await copyText(txt)?Tx("Réponse copiée, envoie-la où tu veux"):Tx("Copie impossible"));
   }
 }
 /* ---------- Agenda ----------
@@ -3124,14 +3133,14 @@ function shownValue(it){ // valeur affichable d'une info, ou "" si elle est enco
 }
 // Titre et lieu tels que la personne invitée les voit (jamais une surprise, ni une révélation pas encore atteinte)
 function calInfo(){
-  const occ = D.o==="libre" ? (D.of||"Invitation") : (OCC[D.o]?.label||"Invitation");
+  const occ = D.o==="libre" ? (D.of||Tx("Invitation")) : (OCC[D.o]?.label||Tx("Invitation"));
   const act = D.p ? "" : shownValue(D.a);
-  const title = (D.p ? (D.p.some(s=>s.v!=="v")?"Journée surprise":"Journée") : (act || "Surprise")) + ` avec ${D.f}`;
+  const title = Tx("{activite} avec {de}", {activite:D.p ? (D.p.some(s=>s.v!=="v")?Tx("Journée surprise"):Tx("Journée")) : (act || Tx("Surprise")), de:D.f});
   return {occ, title, loc: D.p ? (D.me||"") : (shownValue(D.l) || "")};
 }
 function calEvent(){
   const [d,t] = D.sl ? D.sl[chosenSlot] : [D.d, D.h], c=calInfo();
-  return rdvEvent(d, t, D.en, c.title, c.loc, `${c.occ}. Invitation créée avec Ose Demander.` + (remLink ? `\n\nTon invitation : ${remLink}` : ""), remLink);
+  return rdvEvent(d, t, D.en, c.title, c.loc, Tx("{occasion}. Invitation créée avec Ose Demander.", {occasion:c.occ}) + (remLink ? "\n\n"+Tx("Ton invitation : {lien}", {lien:remLink}) : ""), remLink);
 }
 /* Onglet Reçues : Acceptée au Oui (avec le créneau dès qu'il est choisi), Refusée au vrai refus, rien si l'on revient en arrière.
    ag : ce que l'agenda reprendra plus tard sans rouvrir le lien (titre et lieu tels qu'affichés, heure de fin). */
@@ -3166,26 +3175,26 @@ function downloadRevealICS(){ const evs=upcomingReveals(); if(evs.length) saveFi
 /* iPhone : le fichier .ics ouvre directement Calendrier. Ailleurs : Google Agenda en premier. */
 function calButtonsHTML(){
   const g=`href="${esc(googleCalUrl())}" target="_blank" rel="noopener noreferrer" id="gcal"`;
-  const note = remLink ? `<p class="cal-note">Le lien de ton invitation sera enregistré dans ton agenda.</p>` : "";
+  const note = remLink ? `<p class="cal-note">${Tx("Le lien de ton invitation sera enregistré dans ton agenda.")}</p>` : "";
   const main = isIOS()
-    ? `<button type="button" class="btn" id="cal">Ajouter à mon agenda</button>
-       <a class="cal-alt" ${g}>Google Agenda</a>`
-    : `<a class="btn" ${g}>Ajouter à Google Agenda</a>
-       <button type="button" class="cal-alt" id="cal">Autre agenda (fichier .ics)</button>`;
+    ? `<button type="button" class="btn" id="cal">${Tx("Ajouter à mon agenda")}</button>
+       <a class="cal-alt" ${g}>${Tx("Google Agenda")}</a>`
+    : `<a class="btn" ${g}>${Tx("Ajouter à Google Agenda")}</a>
+       <button type="button" class="cal-alt" id="cal">${Tx("Autre agenda (fichier .ics)")}</button>`;
   return main + revealButtonsHTML() + note;
 }
 /* « Me rappeler la révélation » : seulement s'il reste des révélations à venir. Google : un lien par révélation. */
 function revealButtonsHTML(){
   const evs=upcomingReveals(); if(!evs.length) return "";
-  const hint = revealAgendaOnly() ? `<p class="rev-agenda">Ajoute un rappel à ton agenda pour ne pas manquer la surprise.</p>` : "";
-  const when=ev=>`${frDate(calFmt(ev.start).replace(/^(\d{4})(\d{2})(\d{2}).*/,"$1-$2-$3"))} à ${frTime(ev.start.toTimeString().slice(0,5))}`;
+  const hint = revealAgendaOnly() ? `<p class="rev-agenda">${Tx("Ajoute un rappel à ton agenda pour ne pas manquer la surprise.")}</p>` : "";
+  const when=ev=>Tx("{date} à {heure}", {date:frDate(calFmt(ev.start).replace(/^(\d{4})(\d{2})(\d{2}).*/,"$1-$2-$3")), heure:frTime(ev.start.toTimeString().slice(0,5))});
   const glink=(ev,cls,label)=>`<a class="${cls}" href="${esc(googleCalUrl(ev))}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`;
   const many=evs.length>1;
   return hint + (isIOS()
-    ? `<button type="button" class="btn" id="calRev">Me rappeler ${many?"les révélations":"la révélation"} 🔓</button>
-       ${evs.map(ev=>glink(ev,"cal-alt",`Google Agenda${many?` : ${when(ev)}`:""}`)).join("")}`
-    : `${evs.map(ev=>glink(ev,"btn",`Me rappeler la révélation${many?` du ${when(ev)}`:""} 🔓`)).join("")}
-       <button type="button" class="cal-alt" id="calRev">${many?"Rappels":"Rappel"} dans un autre agenda (fichier .ics)</button>`);
+    ? `<button type="button" class="btn" id="calRev">${many ? Tx("Me rappeler les révélations 🔓") : Tx("Me rappeler la révélation 🔓")}</button>
+       ${evs.map(ev=>glink(ev,"cal-alt",many ? Tx("Google Agenda : {quand}", {quand:when(ev)}) : Tx("Google Agenda"))).join("")}`
+    : `${evs.map(ev=>glink(ev,"btn",many ? Tx("Me rappeler la révélation du {quand} 🔓", {quand:when(ev)}) : Tx("Me rappeler la révélation 🔓"))).join("")}
+       <button type="button" class="cal-alt" id="calRev">${many ? Tx("Rappels dans un autre agenda (fichier .ics)") : Tx("Rappel dans un autre agenda (fichier .ics)")}</button>`);
 }
 /* Comptes à rebours + révélations : première vérification après « delay » (le temps que la carte apparaisse) */
 function startCountdowns(delay=0){
@@ -3570,11 +3579,11 @@ let installEvt=null;
 const isStandalone=()=>matchMedia("(display-mode: standalone)").matches || navigator.standalone===true;
 const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
 window.addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); installEvt=e; refreshInstall(); });
-window.addEventListener("appinstalled",()=>{ installEvt=null; refreshInstall(); toast("Ose Demander est installée 🎉"); });
+window.addEventListener("appinstalled",()=>{ installEvt=null; refreshInstall(); toast(Tx("Ose Demander est installée 🎉")); });
 function refreshInstall(){
   const slot=$("#installSlot"); if(!slot) return;
-  if(isStandalone() || (!installEvt && !isIOS())){ slot.innerHTML=`<small>Gratuit, sans compte</small>`; return; }
-  slot.innerHTML=`<button type="button" class="install" id="installBtn">Installer l'appli</button>`;
+  if(isStandalone() || (!installEvt && !isIOS())){ slot.innerHTML=`<small>${Tx("Gratuit, sans compte")}</small>`; return; }
+  slot.innerHTML=`<button type="button" class="install" id="installBtn">${Tx("Installer l'appli")}</button>`;
   $("#installBtn").addEventListener("click",async()=>{
     if(installEvt){ installEvt.prompt(); const r=await installEvt.userChoice.catch(()=>null); installEvt=null; refreshInstall(); return; }
     showIOSHelp();
@@ -3582,24 +3591,24 @@ function refreshInstall(){
 }
 /* « Installer l'appli » du pied de page : la fenêtre du navigateur si elle est prête, sinon les étapes à suivre */
 async function installHelp(){
-  if(isStandalone()){ toast("Ose Demander est déjà installée sur cet appareil"); return; }
+  if(isStandalone()){ toast(Tx("Ose Demander est déjà installée sur cet appareil")); return; }
   if(installEvt){ try{ installEvt.prompt(); await installEvt.userChoice.catch(()=>null); installEvt=null; refreshInstall(); return; }catch(e){} }
   showIOSHelp(!isIOS());
 }
 function showIOSHelp(autre=false){
-  const d=document.createElement("div"); d.className="sheet"; d.setAttribute("role","dialog"); d.setAttribute("aria-modal","true"); d.setAttribute("aria-label","Installer l'appli");
+  const d=document.createElement("div"); d.className="sheet"; d.setAttribute("role","dialog"); d.setAttribute("aria-modal","true"); d.setAttribute("aria-label",Tx("Installer l'appli"));
   d.innerHTML=`<div class="sheet-card">
-    <h3>Installer Ose Demander</h3>
+    <h3>${Tx("Installer Ose Demander")}</h3>
     ${autre ? `<ol>
-      <li>Ouvre ce site dans <b>Chrome</b> ou <b>Edge</b>.</li>
-      <li>Ouvre le menu (les trois points).</li>
-      <li>Choisis <b>Installer l'application</b> ou <b>Ajouter à l'écran d'accueil</b>.</li>
+      <li>${Tx("Ouvre ce site dans")} <b>${Tx("Chrome")}</b> ${Tx("ou")} <b>${Tx("Edge")}</b>.</li>
+      <li>${Tx("Ouvre le menu (les trois points).")}</li>
+      <li>${Tx("Choisis")} <b>${Tx("Installer l'application")}</b> ${Tx("ou")} <b>${Tx("Ajouter à l'écran d'accueil")}</b>.</li>
     </ol>` : `<ol>
-      <li>Ouvre ce site dans <b>Safari</b>.</li>
-      <li>Touche le bouton <b>Partager</b> (le carré avec une flèche vers le haut).</li>
-      <li>Choisis <b>Sur l'écran d'accueil</b>, puis <b>Ajouter</b>.</li>
+      <li>${Tx("Ouvre ce site dans")} <b>${Tx("Safari")}</b>.</li>
+      <li>${Tx("Touche le bouton")} <b>${Tx("Partager")}</b> ${Tx("(le carré avec une flèche vers le haut).")}</li>
+      <li>${Tx("Choisis")} <b>${Tx("Sur l'écran d'accueil")}</b>${Tx(", puis")} <b>${Tx("Ajouter")}</b>.</li>
     </ol>`}
-    <button type="button" class="btn primary" style="width:100%">Compris</button></div>`;
+    <button type="button" class="btn primary" style="width:100%">${Tx("Compris")}</button></div>`;
   d.addEventListener("click",e=>{ if(e.target===d || e.target.tagName==="BUTTON") d.remove(); });
   document.body.appendChild(d); $("button",d).focus();
 }
@@ -3664,13 +3673,13 @@ function renderLinkError(kind, lv=REDUCED_ANIM ? "0" : "n"){
       <h1 class="question" tabindex="-1">${t}</h1>
       <p class="err-text">${p}</p>
       <div class="err-actions">
-        ${e==="charge" ? `<button type="button" class="btn primary" id="retry">Réessayer</button>`
-          : e==="version" ? `<button type="button" class="btn primary" id="reload">Recharger la page</button>`
-          : `<a class="btn primary" href="./">Créer ma propre invitation</a>${e==="reseau" ? `<button type="button" class="btn" id="retry">Réessayer</button>` : ""}`}
+        ${e==="charge" ? `<button type="button" class="btn primary" id="retry">${Tx("Réessayer")}</button>`
+          : e==="version" ? `<button type="button" class="btn primary" id="reload">${Tx("Recharger la page")}</button>`
+          : `<a class="btn primary" href="./">${Tx("Créer ma propre invitation")}</a>${e==="reseau" ? `<button type="button" class="btn" id="retry">${Tx("Réessayer")}</button>` : ""}`}
       </div>
     </div></div>
   </main>`;
-  $("#retry")?.addEventListener("click", e=>{ e.currentTarget.disabled=true; e.currentTarget.textContent="Nouvel essai…"; route(); });
+  $("#retry")?.addEventListener("click", e=>{ e.currentTarget.disabled=true; e.currentTarget.textContent=Tx("Nouvel essai…"); route(); });
   $("#reload")?.addEventListener("click", ()=>location.reload());
   // Chatons à la place de l'illustration : endormis (service muet, page pas chargée), dans l'enveloppe vide (supprimée),
   // à la loupe (introuvable), devant un sablier (expirée), chacun une moitié de l'enveloppe (incomplet). Pas pour « version ».
@@ -3727,7 +3736,7 @@ async function route(){
       let code = m ? m[1] : "";
       if(ms){ // lien court : on récupère le contenu chiffré, puis on le déchiffre ici (la clé ne quitte jamais l'appareil)
         setTheme("base","n");
-        $("#app").innerHTML=`<main class="inv"><p class="lead" role="status" style="text-align:center">Ouverture de l'invitation…</p></main>`;
+        $("#app").innerHTML=`<main class="inv"><p class="lead" role="status" style="text-align:center">${Tx("Ouverture de l'invitation…")}</p></main>`;
         mcEcran("main.inv .lead", "course");
         code = await readShort(ms[1], ms[2]);
       }

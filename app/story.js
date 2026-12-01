@@ -13,13 +13,14 @@ const EMO = {amour:"💕", noel:"🎄", reveillon:"🥂", galette:"👑", anniv:
 const prenomPossible = info => !!info.prenom && info.fam !== "annonce" && info.fam !== "surprises";
 function texte(info, avecPrenom){
   const f = info.fam, e = EMO[f] || "✨", p = avecPrenom && prenomPossible(info) ? info.prenom : "";
-  if(info.groupe) return p ? `Je viens chez ${p} ! ${e}` : `Je viens ! ${e}`;
-  if(f === "amour") return p ? `J'ai rendez-vous avec ${p} ${e}` : `On a rendez-vous ${e}`;
-  if(f === "honneur") return p ? `J'ai accepté, ${p} ${e}` : `J'ai accepté ${e}`;
-  if(f === "annonce") return `J'ai hâte de savoir ${e}`;
-  if(f === "surprises") return `Surprise acceptée ${e}`;
-  if(!EMO[f]) return p ? `J'y serai, ${p} ! ✨` : "C'est oui ✨"; // Neutre et occasions sans famille
-  return p ? `J'y serai, ${p} ! ${e}` : `J'y serai ! ${e}`;
+  const v = {prenom:p, emoji:e};
+  if(info.groupe) return p ? Tx("Je viens chez {prenom} ! {emoji}", v) : Tx("Je viens ! {emoji}", v);
+  if(f === "amour") return p ? Tx("J'ai rendez-vous avec {prenom} {emoji}", v) : Tx("On a rendez-vous {emoji}", v);
+  if(f === "honneur") return p ? Tx("J'ai accepté, {prenom} {emoji}", v) : Tx("J'ai accepté {emoji}", v);
+  if(f === "annonce") return Tx("J'ai hâte de savoir {emoji}", v);
+  if(f === "surprises") return Tx("Surprise acceptée {emoji}", v);
+  if(!EMO[f]) return p ? Tx("J'y serai, {prenom} ! ✨", v) : Tx("C'est oui ✨"); // Neutre et occasions sans famille
+  return p ? Tx("J'y serai, {prenom} ! {emoji}", v) : Tx("J'y serai ! {emoji}", v);
 }
 const PICTO = /\s*(?:\p{Extended_Pictographic}|\p{Regional_Indicator})(?:️|‍(?:\p{Extended_Pictographic}))*/gu;
 const sansEmoji = t => t.replace(PICTO, "").trim();
@@ -57,7 +58,7 @@ async function dessiner(x, info, o, K){
   K.paperCard(x, tx, ty, tw, th, 40, col);
   const py = ty + stub;
   x.fillStyle = col.ink; x.font = `700 ${Math.round(stub * .48)}px "Caveat", "Comic Sans MS", cursive`; x.textAlign = "center"; x.textBaseline = "middle";
-  x.fillText("Invitation acceptée", tx + tw / 2, ty + stub / 2 + 4);
+  x.fillText(Tx("Invitation acceptée"), tx + tw / 2, ty + stub / 2 + 4);
   x.strokeStyle = col.line; x.lineWidth = 6; x.setLineDash([18, 16]); x.beginPath(); x.moveTo(tx + 56, py); x.lineTo(tx + tw - 56, py); x.stroke(); x.setLineDash([]);
   for(const bord of [tx, tx + tw]){
     x.fillStyle = col.bg; x.beginPath(); x.arc(bord, py, 30, 0, 6.29); x.fill();
@@ -70,7 +71,7 @@ async function dessiner(x, info, o, K){
   else { const cfg = (typeof DECOR !== "undefined" && (DECOR[info.th] || DECOR.base)) || {}, f = [].concat(cfg.shape || "heart")[0];
     x.save(); x.translate(W / 2, py + mh / 2 - 50); try{ Decor.paint(x, f, 150, col.accent); }catch(e){} x.restore(); }
   x.fillStyle = col.ink; x.globalAlpha = .85; x.font = POLICE(600, 40); x.textAlign = "center"; x.textBaseline = "middle";
-  x.fillText("Crée la tienne sur osedemander.fr", W / 2, ty + th - 64);
+  x.fillText(Tx("Crée la tienne sur osedemander.fr"), W / 2, ty + th - 64);
   x.globalAlpha = 1;
   return t;
 }
@@ -126,14 +127,14 @@ function ouvrir(opener, info){
   d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-labelledby", "storyTitre");
   const st = {prenom: false, blob: null, url: "", job: 0, chats: null};
   d.innerHTML = `<div class="sheet-card">
-    <h3 id="storyTitre" tabindex="-1">Partager en story</h3>
-    <div class="story-prev" id="storyPrev"><p class="img-wait" role="status">Préparation de l'image…</p></div>
-    ${prenomPossible(info) ? `<label class="check"><input type="checkbox" id="storyPrenom"><span>Afficher le prénom de ${esc(info.prenom)}</span></label>` : ""}
+    <h3 id="storyTitre" tabindex="-1">${Tx("Partager en story")}</h3>
+    <div class="story-prev" id="storyPrev"><p class="img-wait" role="status">${Tx("Préparation de l'image…")}</p></div>
+    ${prenomPossible(info) ? `<label class="check"><input type="checkbox" id="storyPrenom"><span>${Tx("Afficher le prénom de {prenom}", {prenom:esc(info.prenom)})}</span></label>` : ""}
     <div class="story-btns" id="storyBtns" hidden>
-      <button type="button" class="btn primary" id="storyEnvoi">Partager l'image</button>
-      <a class="btn" id="storySave" href="#" download="ose-demander-story.png">Enregistrer l'image</a>
+      <button type="button" class="btn primary" id="storyEnvoi">${Tx("Partager l'image")}</button>
+      <a class="btn" id="storySave" href="#" download="ose-demander-story.png">${Tx("Enregistrer l'image")}</a>
     </div>
-    <button type="button" class="linkbtn" id="storyFermer">Fermer</button>
+    <button type="button" class="linkbtn" id="storyFermer">${Tx("Fermer")}</button>
   </div>`;
   const onKey = e => { if(e.key === "Escape") fermer(); };
   const fermer = () => { st.job++; d.remove(); document.removeEventListener("keydown", onKey); if(st.url) URL.revokeObjectURL(st.url); try{ opener?.focus(); }catch(e){} };
@@ -145,10 +146,10 @@ function ouvrir(opener, info){
     if(info.chats && !st.chats){ try{ st.chats = await imageChats(info.fam); }catch(e){ st.chats = null; } }
     let blob = null; try{ blob = await produire(info, st.prenom, st.chats); }catch(e){}
     if(job !== st.job) return;
-    if(!blob){ prev.innerHTML = `<p class="img-wait" role="status">L'image n'a pas pu être préparée sur cet appareil.</p>`; return; }
+    if(!blob){ prev.innerHTML = `<p class="img-wait" role="status">${Tx("L'image n'a pas pu être préparée sur cet appareil.")}</p>`; return; }
     if(st.url) URL.revokeObjectURL(st.url);
     st.blob = blob; st.url = URL.createObjectURL(blob);
-    prev.innerHTML = `<img src="${st.url}" alt="${esc(sansEmoji(texte(info, st.prenom)))} : image à partager en story">`;
+    prev.innerHTML = `<img src="${st.url}" alt="${Tx("{texte} : image à partager en story", {texte:esc(sansEmoji(texte(info, st.prenom)))})}">`;
     save.href = st.url;
     envoi.hidden = !peutPartager(); save.className = envoi.hidden ? "btn primary" : "btn";
     btns.hidden = false;
@@ -165,4 +166,4 @@ function ouvrir(opener, info){
 window.Story = {ouvrir, texte, dessiner, pngPropre, prenomPossible, sansEmoji, emojiVisible};
 })();
 
-oseLoaded("story", "bc89b34813");
+oseLoaded("story", "944253ddb4");

@@ -16,7 +16,7 @@ const DEMO_TEXTES = {
   "demo.fin.revoir": "Revoir l'exemple",
   "demo.fin.fermer": "Fermer"
 };
-const demoT = k => DEMO_TEXTES[k];
+const demoT = k => Tx(DEMO_TEXTES[k]);
 // Disposition des boutons (styles des fenêtres et des boutons : ceux du site) ; « Passer » et « Fermer » discrets, 44 px
 document.head.insertAdjacentHTML("beforeend", `<style>.demo-btns{display:flex;flex-direction:column;gap:10px}
 .demo-btns .btn{width:100%;min-height:48px}.demo-btns .demo-passer{border-color:var(--line);color:var(--muted);min-height:44px;font-weight:600}
@@ -64,4 +64,4 @@ document.addEventListener("ose:exemple", e=>{
   demoFin.attente = setTimeout(demoFin, vite ? 0 : e.detail==="oui" ? 1800 : 1200);
 });
 
-oseLoaded("demo", "def882fa95");
+oseLoaded("demo", "69261d0320");

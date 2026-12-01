@@ -23,7 +23,7 @@ const SCAN_TEXTES = {
   "scan.cam.absente": "Aucune caméra disponible : choisis une image du QR code.",
   "scan.charge": "Le lecteur n'a pas pu se charger. Vérifie ta connexion, puis réessaie."
 };
-const scanT = k => SCAN_TEXTES[k];
+const scanT = k => Tx(SCAN_TEXTES[k]);
 
 /* ---------- Filtre strict : l'ancre à ouvrir, ou null ---------- */
 const SCAN_ORIGINE = "https://osedemander.fr";
@@ -288,4 +288,4 @@ function scanBoucle(){
 }
 function scanVisibilite(){ if(scanEtat && !document.hidden) scanBoucle(); }
 
-oseLoaded("scanner", "37e73826ea");
+oseLoaded("scanner", "e0a728b274");
