@@ -89,7 +89,7 @@ function praline(place, energie, accs){
 function coucou(l, zone, energie){
   if(energie === "0" || reduit()) return;
   styles();
-  const b = document.createElement("span"); b.className = "mca-bulle"; b.textContent = "Coucou\u00A0!";
+  const b = document.createElement("span"); b.className = "mca-bulle"; b.textContent = Tx("Coucou\u00A0!");
   ensuite(() => { zone.appendChild(b); l.etat("attente").jouer("coucou"); }, 350);
   ensuite(() => b.classList.add("mca-fin"), 2350);
   ensuite(() => b.remove(), 2700);
@@ -119,4 +119,4 @@ const arreter = () => { minuteurs.forEach(clearTimeout); minuteurs = []; };
 window.MascotteAccueil = {praline, coucou, rejoindre, arreter, _boule: boule};
 })();
 
-oseLoaded("mascotteAccueil", "3cb23380ef");
+oseLoaded("mascotteAccueil", "e1bc86b472");

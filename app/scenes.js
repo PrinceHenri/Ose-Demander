@@ -13,8 +13,8 @@ Object.assign(SCENES, {
       at("78%","92%",`<path class="sc-a sc-out" d="M17-30c-14-10-18-26-6-34 6 8 8 20 6 34zm0 0c10-12 24-14 30-4-8 6-18 8-30 4z"/><path class="sc-b sc-out" d="M0-30h34l-4 30H4z"/>`)),
     sign: sceneSign(150, `<g class="sg-swing">
       <path class="sg-wire" d="M160 8 96 52M160 8l64 44"/><circle class="sg-ink" cx="160" cy="8" r="5"/>
-      ${panel(58,50,204,86,12)}${label(160,86,26,"Une question")}
-      <text class="sg-text" x="160" y="120" font-size="26" text-anchor="middle">pour toi <tspan class="sg-t-acc">?</tspan></text></g>`)
+      ${panel(58,50,204,86,12)}${label(160,86,26,Tl("Une question|pour toi ?",0))}
+      <text class="sg-text" x="160" y="120" font-size="26" text-anchor="middle">${TlAcc("Une question|pour toi ?",1)}</text></g>`)
   },
   // Amour : façade de café (planches, fenêtres) ; enseigne, store rayé et lampions qui s'allument
   amour: {
@@ -24,7 +24,7 @@ Object.assign(SCENES, {
       [["5%","52%"],["74%","56%"]].map(([x,y]) => at(x,y,`<rect class="sc-b sc-out" width="104" height="140" rx="6"/><rect class="sc-a sc-out" x="10" y="10" width="84" height="120" rx="3"/><path class="sc-line" d="M52 10v120M10 70h84"/><rect class="sc-b sc-out" x="-6" y="136" width="116" height="12" rx="3"/>`)).join("")),
     sign: sceneSign(172, `<path class="sg-wire" d="M8 8Q160 36 312 8"/>
       ${garland(7,8,14).map(([x,y],i)=>`<g class="sg-lamp" style="animation-delay:${i*.45}s"><path class="sg-string" d="M${x} ${y}v6"/><circle class="${i%2?"sg-surf":"sg-acc"} sg-out" cx="${x}" cy="${y+16}" r="10"/></g>`).join("")}
-      ${panel(40,62,240,62)}${label(160,88,18,"Le café des")}${label(160,114,26,"rendez-vous")}
+      ${panel(40,62,240,62)}${label(160,88,18,Tl("Le café des|rendez-vous",0))}${label(160,114,26,Tl("Le café des|rendez-vous",1))}
       ${Array.from({length:8},(_,i)=>`<path class="${i%2?"sg-surf":"sg-acc"} sg-out" d="M${40+30*i} 130h30v20a15 15 0 0 1-30 0z"/>`).join("")}`)
   },
   // Pétales : jardin de grandes fleurs en papier et clôture basse ; pot de fleurs « Pour toi », la fleur s'ouvre
@@ -39,7 +39,7 @@ Object.assign(SCENES, {
       <path class="sg-soft sg-out" d="M150 124c-26-2-40-18-38-30 18 0 32 12 38 30zM151 108c18-16 36-16 44-6-12 12-28 14-44 6z"/>
       <g class="sg-bloom">${[0,60,120,180,240,300].map(a=>`<ellipse class="sg-surf sg-out" cx="150" cy="38" rx="12" ry="22" transform="rotate(${a} 150 60)"/>`).join("")}<circle class="sg-acc sg-out" cx="150" cy="60" r="12"/></g>
       <rect class="sg-acc sg-out" x="104" y="132" width="92" height="14" rx="3"/><path class="sg-acc sg-out" d="M110 146h80l-8 24h-64z"/>
-      <path class="sg-wire" d="M244 170v-44"/>${panel(198,92,96,36,6)}${label(246,116,19,"Pour toi")}`)
+      <path class="sg-wire" d="M244 170v-44"/>${panel(198,92,96,36,6)}${label(246,116,19,Tx("Pour toi"))}`)
   },
   // Cravate : bureau rétro (papier peint à losanges, lambris) ; horloge murale dont l'aiguille avance
   papa: {
@@ -50,7 +50,7 @@ Object.assign(SCENES, {
     sign: sceneSign(172, `<circle class="sg-ink" cx="166" cy="72" r="54"/><circle class="sg-surf sg-out" cx="160" cy="66" r="54"/>
       ${Array.from({length:12},(_,i)=>{ const a=i*Math.PI/6, r1=i%3?44:40; return `<path class="sg-wire" d="M${(160+r1*Math.sin(a)).toFixed(1)} ${(66-r1*Math.cos(a)).toFixed(1)}L${(160+48*Math.sin(a)).toFixed(1)} ${(66-48*Math.cos(a)).toFixed(1)}"/>`; }).join("")}
       <path class="sg-hand" d="M160 66l-18-14M160 66l20-30"/><path class="sg-sec" d="M160 76V24"/><circle class="sg-ink" cx="160" cy="66" r="5"/>
-      ${panel(98,132,124,34,6)}${label(160,155,18,"C'est l'heure ?")}`)
+      ${panel(98,132,124,34,6)}${label(160,155,18,Tx("C'est l'heure ?"))}`)
   },
   // Pop : mur de briques claires et affiches ; bulle de BD « Tu viens ? », une affiche frémit
   amis: {
@@ -63,7 +63,7 @@ Object.assign(SCENES, {
       <path class="sg-acc sg-out" d="${Array.from({length:24},(_,i)=>{ const a=i*Math.PI/12, r=i%2?50:74; return `${i?"L":"M"}${(244+r*Math.cos(a)).toFixed(1)} ${(66+r*Math.sin(a)).toFixed(1)}`; }).join("")}z"/>
       <path class="sg-ink" d="M140 42h146a16 16 0 0 1 16 16v40a16 16 0 0 1-16 16H198l-22 22 4-22h-40a16 16 0 0 1-16-16V58a16 16 0 0 1 16-16z" transform="translate(5 5)"/>
       <path class="sg-surf sg-out" d="M140 42h146a16 16 0 0 1 16 16v40a16 16 0 0 1-16 16H198l-22 22 4-22h-40a16 16 0 0 1-16-16V58a16 16 0 0 1 16-16z"/>
-      ${label(213,90,32,"Tu viens ?")}`)
+      ${label(213,90,32,Tx("Tu viens ?"))}`)
   },
   // Confettis : rideau de scène et lambrequin ; banderole, fanions et ballons qui flottent
   fete: {
@@ -74,15 +74,15 @@ Object.assign(SCENES, {
     sign: sceneSign(172, `<path class="sg-wire" d="M6 10Q160 50 314 10"/>
       ${garland(9,10,20).map(([x,y],i)=>`<path class="${CYCLE[i%3]} sg-out" d="M${(x-11).toFixed(1)} ${y.toFixed(1)}h22l-11 24z"/>`).join("")}
       <path class="sg-acc sg-out" d="M58 82h30v40H58l10-20zM262 82h-30v40h30l-10-20z"/>
-      ${panel(78,70,164,48,4)}${label(160,102,26,"C'est la fête")}
+      ${panel(78,70,164,48,4)}${label(160,102,26,Tx("C'est la fête"))}
       ${[[30,92,"sg-acc",0],[286,80,"sg-lin",.8],[300,118,"sg-surf",1.6]].map(([x,y,c,d])=>`<g class="sg-float" style="animation-delay:-${d}s"><path class="sg-string" d="M${x} ${y+22}q-6 22 4 46"/><ellipse class="${c} sg-out" cx="${x}" cy="${y}" rx="15" ry="19"/></g>`).join("")}`)
   },
   // Mystère : mur de briques sombres ; enseigne néon qui scintille
   mystere: {
     wall: sceneWall(BRICKS, fill("sc-briques")),
     sign: (()=>{
-      const txt=`<text class="sc-neon-big" x="160" y="70" text-anchor="middle">Chut<tspan class="sc-flick">…</tspan></text>
-        <text class="sc-neon-small" x="160" y="108" text-anchor="middle">c'est une surprise</text>`;
+      const txt=`<text class="sc-neon-big" x="160" y="70" text-anchor="middle">${Tl("Chut|c'est une surprise",0)}<tspan class="sc-flick">…</tspan></text>
+        <text class="sc-neon-small" x="160" y="108" text-anchor="middle">${Tl("Chut|c'est une surprise",1)}</text>`;
       return sceneSign(124, `<path class="sc-wire" d="M160 0V14M96 24V14h128v10"/>
         <rect class="sc-mount" x="90" y="22" width="12" height="8" rx="2"/><rect class="sc-mount" x="218" y="22" width="12" height="8" rx="2"/>
         <g class="sc-neon"><g class="sc-halo">${txt}</g><g class="sc-tube">${txt}</g></g>`);
@@ -110,7 +110,7 @@ Object.assign(SCENES, {
         <path class="sg-lin sg-out" d="M84 66l2-20c0-5 10-5 10 1l-2 19z"/>
         <g class="sg-glow"><path class="sg-ink" d="M56 102l14-17 14 17zM96 102l14-17 14 17zM54 124q36 24 72 0q-6 20-36 22q-30-2-36-22z"/></g></g>
       <path class="sg-wire" d="M240 132v34"/>
-      <g transform="rotate(-4 240 92)">${panel(176,58,128,74,8)}${label(240,90,24,"Même pas")}<text class="sg-text" x="240" y="120" font-size="24" text-anchor="middle">peur <tspan class="sg-t-acc">?</tspan></text></g>
+      <g transform="rotate(-4 240 92)">${panel(176,58,128,74,8)}${label(240,90,24,Tl("Même pas|peur ?",0))}<text class="sg-text" x="240" y="120" font-size="24" text-anchor="middle">${TlAcc("Même pas|peur ?",1)}</text></g>
       <g transform="translate(270 24)"><g class="sg-flap"><path class="sg-lin sg-out" d="M0 2c-4-2-6-6-6-10 4 2 4 4 6 4s2-2 6-4c0 4-2 8-6 10zM-4 0c-10-10-22-10-28-2 6 0 8 4 8 8 4-4 10-2 12 2 2-4 6-6 8-8zM4 0c10-10 22-10 28-2-6 0-8 4-8 8-4-4-10-2-12 2-2-4-6-6-8-8z"/></g></g>`)
   },
   // Noël : guirlande, cheminée et chaussettes, sapin, cadeaux ; sapin décoré dont les lumières s'allument, étoile qui luit
@@ -132,7 +132,7 @@ Object.assign(SCENES, {
       <path class="sg-surf sg-out sg-glow" d="M84 2l5 10 11 2-8 8 2 11-10-5-10 5 2-11-8-8 11-2z"/>
       <rect class="sg-acc sg-out" x="118" y="140" width="40" height="34" rx="2"/><path class="sg-surf" d="M134 141h8v32h-8z"/>
       <rect class="sg-soft sg-out" x="14" y="150" width="32" height="24" rx="2"/><path class="sg-acc" d="M27 151h6v22h-6z"/>
-      <path class="sg-wire" d="M246 120v56"/>${panel(178,42,136,78,8)}${label(246,74,20,"Il reste une")}${label(246,102,20,"place à table")}`)
+      <path class="sg-wire" d="M246 120v56"/>${panel(178,42,136,78,8)}${label(246,74,20,Tl("Il reste une|place à table",0))}${label(246,102,20,Tl("Il reste une|place à table",1))}`)
   },
   // Réveillon : ville de nuit, feux d'artifice au loin ; horloge sur minuit dont l'aiguille avance, coupes de champagne
   reveillon: {
@@ -151,7 +151,7 @@ Object.assign(SCENES, {
       <path class="sg-hand" d="M160 66V40"/><g transform="rotate(-6 160 66)"><g class="sg-mid"><path class="sg-hand" d="M160 66V32"/></g></g><circle class="sg-ink" cx="160" cy="66" r="5"/>
       ${[[54,1],[266,-1]].map(([x,d])=>`<g transform="rotate(${12*d} ${x} 100)"><path class="sg-surf sg-out" d="M${x-14} 58h28l-4 42a10 10 0 0 1-20 0z"/><path class="sg-acc" d="M${x-11} 70h22l-3 29a8 8 0 0 1-16 0z"/><path class="sg-wire" d="M${x} 110v34M${x-12} 146h24"/></g>`).join("")}
       <g class="sg-glow"><path class="sg-acc sg-out" d="M108 14l3 7 7 3-7 3-3 7-3-7-7-3 7-3zM214 18l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/></g>
-      ${panel(90,132,140,34,6)}${label(160,155,17,"Bientôt minuit…")}`)
+      ${panel(90,132,140,34,6)}${label(160,155,17,Tx("Bientôt minuit…"))}`)
   },
   // Galette des rois : cuisine, étagères, nappe à carreaux ; galette dorée et couronne qui flotte
   galette: {
@@ -167,7 +167,7 @@ Object.assign(SCENES, {
       <path class="sg-acc sg-out" d="M18 112v16a92 34 0 0 0 184 0v-16"/><ellipse class="sg-acc sg-out" cx="110" cy="112" rx="92" ry="34"/>
       <path class="sg-score" d="M46 104q64-26 128 0M38 116q72-26 144 0M52 128q58-20 116 0M110 80v64"/>
       <g class="sg-float"><path class="sg-surf sg-out" d="M76 76V36l17 15 17-24 17 24 17-15v40z"/><circle class="sg-acc sg-out" cx="93" cy="62" r="4"/><circle class="sg-acc sg-out" cx="110" cy="58" r="4"/><circle class="sg-acc sg-out" cx="127" cy="62" r="4"/></g>
-      <path class="sg-wire" d="M262 116v52"/>${panel(212,40,100,76,8)}${label(262,72,21,"Qui aura")}<text class="sg-text" x="262" y="102" font-size="21" text-anchor="middle">la fève <tspan class="sg-t-acc">?</tspan></text>`)
+      <path class="sg-wire" d="M262 116v52"/>${panel(212,40,100,76,8)}${label(262,72,21,Tl("Qui aura|la fève ?",0))}<text class="sg-text" x="262" y="102" font-size="21" text-anchor="middle">${TlAcc("Qui aura|la fève ?",1)}</text>`)
   },
   // Saint-Valentin : papier peint à cœurs, guirlande de cœurs, lettres et roses ; grand cœur qui bat, traversé d'une flèche
   valentin: {
@@ -190,7 +190,7 @@ Object.assign(SCENES, {
       <g class="sg-float sg-cupid"><ellipse class="sg-surf sg-out" cx="18" cy="30" rx="13" ry="8" transform="rotate(-30 18 30)"/><ellipse class="sg-surf sg-out" cx="44" cy="26" rx="13" ry="8" transform="rotate(25 44 26)"/>
         <ellipse class="sg-soft sg-out" cx="31" cy="44" rx="11" ry="13"/><circle class="sg-soft sg-out" cx="31" cy="22" r="10"/><path class="sg-score" d="M27 22h.5M35 22h.5M28 27q3 3 6 0"/>
         <path class="sg-wire" d="M50 30q16 16 0 32"/><path class="sg-string" d="M50 30v32"/><path class="sg-acc sg-out" d="M38 46h20l6-4v8l-6-4"/></g>
-      <path class="sg-wire" d="M266 120v48"/>${panel(216,48,100,72,8)}${label(266,78,21,"Un cœur")}${label(266,106,21,"pour toi")}`);
+      <path class="sg-wire" d="M266 120v48"/>${panel(216,48,100,72,8)}${label(266,78,21,Tl("Un cœur|pour toi",0))}${label(266,106,21,Tl("Un cœur|pour toi",1))}`);
     })()
   },
   // Pâques : herbe, œufs cachés, buissons ; panier d'œufs décorés, oreilles de lapin qui frétillent
@@ -210,7 +210,7 @@ Object.assign(SCENES, {
       <ellipse class="sg-soft sg-out" cx="80" cy="86" rx="15" ry="20"/><path class="sg-score" d="M66 84h28M68 94h24"/>
       <g transform="rotate(10 108 92)"><ellipse class="sg-lin sg-out" cx="108" cy="92" rx="15" ry="20"/><circle class="sg-acc" cx="103" cy="86" r="3"/><circle class="sg-acc" cx="113" cy="96" r="3"/></g>
       <path class="sg-ink" d="M24 106h120l-12 56H36z" transform="translate(5 5)"/><path class="sg-surf sg-out" d="M20 102h120l-12 56H32z"/><path class="sg-lline" d="M26 118h108M30 134h100M34 150h92"/>
-      <path class="sg-wire" d="M240 124v48"/>${panel(172,26,136,98,8)}${label(240,56,20,"La chasse")}${label(240,82,20,"aux œufs")}${label(240,108,20,"est ouverte")}`)
+      <path class="sg-wire" d="M240 124v48"/>${panel(172,26,136,98,8)}${label(240,56,20,Tl("La chasse|aux œufs|est ouverte",0))}${label(240,82,20,Tl("La chasse|aux œufs|est ouverte",1))}${label(240,108,20,Tl("La chasse|aux œufs|est ouverte",2))}`)
   },
   // Fête des mères : papier peint fleuri, table, vase de tulipes et cadre ; bouquet qui se balance
   meres: {
@@ -225,7 +225,7 @@ Object.assign(SCENES, {
       ${[[70,56],[100,40],[130,56]].map(([x,y])=>`<path class="sg-wire" d="M${x} ${y+16}L100 120"/><path class="sg-acc sg-out" d="M${x-13} ${y}q0 20 13 20q13 0 13-20l-6 7-7-9-7 9z"/>`).join("")}
       <path class="sg-lin sg-out" d="M100 118c-28-8-38-28-34-40 14 6 26 20 34 40zM100 118c28-8 38-28 34-40-14 6-26 20-34 40z"/>
       <path class="sg-ink" d="M66 112h80l-40 60z"/><path class="sg-surf sg-out" d="M60 106h80l-40 60z"/><path class="sg-acc sg-out" d="M90 124l10 8 10-8v14l-10-6-10 6z"/></g>
-      <path class="sg-wire" d="M254 118v52"/>${panel(196,46,116,72,8)}${label(254,76,22,"Pour toi,")}${label(254,104,22,"maman")}`)
+      <path class="sg-wire" d="M254 118v52"/>${panel(196,46,116,72,8)}${label(254,76,22,Tl("Pour toi,|maman",0))}${label(254,104,22,Tl("Pour toi,|maman",1))}`)
   },
   // Fête des pères : mur en planches, fauteuil et lampe ; médaille qui se balance au bout de son ruban
   peres: {
@@ -238,7 +238,7 @@ Object.assign(SCENES, {
     sign: sceneSign(172, `<g class="sg-swing"><path class="sg-acc sg-out" d="M78 4h24l20 60h-24z"/><path class="sg-surf sg-out" d="M142 4h-24l-20 60h24z"/>
       <circle class="sg-ink" cx="116" cy="112" r="42"/><circle class="sg-acc sg-out" cx="110" cy="106" r="42"/><circle class="sg-surf sg-out" cx="110" cy="106" r="31"/>
       <path class="sg-acc sg-out" d="M110 84l6 13 14 2-10 10 3 14-13-7-13 7 3-14-10-10 14-2z"/></g>
-      <path class="sg-wire" d="M254 118v52"/>${panel(196,46,116,72,8)}${label(254,76,22,"Pour toi,")}${label(254,104,22,"papa")}`)
+      <path class="sg-wire" d="M254 118v52"/>${panel(196,46,116,72,8)}${label(254,76,22,Tl("Pour toi,|papa",0))}${label(254,104,22,Tl("Pour toi,|papa",1))}`)
   },
   // Fête de la musique : portées, guirlande d'ampoules, scène et enceintes ; enceinte qui bat la mesure, notes qui flottent
   musique: {
@@ -253,7 +253,7 @@ Object.assign(SCENES, {
       <circle class="sg-soft sg-out" cx="78" cy="50" r="16"/><circle class="sg-acc" cx="78" cy="50" r="6"/>
       <g class="sg-beat"><circle class="sg-soft sg-out" cx="78" cy="112" r="34"/><circle class="sg-acc sg-out" cx="78" cy="112" r="16"/></g>
       <g class="sg-float"><path class="sg-ink" d="M150 70a8 6 0 1 1-2-1V36l18 6v8l-14-4z"/><path class="sg-ink" d="M168 120a7 5 0 1 1-2-1V94h16v26a7 5 0 1 1-2-1v-18h-12z"/></g>
-      <path class="sg-wire" d="M254 118v52"/>${panel(196,46,116,72,8)}${label(254,76,24,"Monte")}<text class="sg-text" x="254" y="106" font-size="24" text-anchor="middle">le son <tspan class="sg-t-acc">!</tspan></text>`)
+      <path class="sg-wire" d="M254 118v52"/>${panel(196,46,116,72,8)}${label(254,76,24,Tl("Monte|le son !",0))}<text class="sg-text" x="254" y="106" font-size="24" text-anchor="middle">${TlAcc("Monte|le son !",1)}</text>`)
   },
   // Proposer un date : soir en ville (étoiles, lune, toits, réverbère, banc) ; deux tasses qui trinquent, un cœur qui flotte
   date: {
@@ -270,7 +270,7 @@ Object.assign(SCENES, {
       ${[[62,0],[164,1.5]].map(([x,d])=>`<g class="sg-rise" style="animation-delay:${d}s"><path class="sg-lline" d="M${x} 60q-6-8 0-16t0-16"/></g>`).join("")}
       <g class="sg-float"><path class="sg-acc sg-out" d="M112 56c-12-10-26-1-17 12l17 15 17-15c9-13-5-22-17-12z"/></g>
       ${petitCoeur(92,40,"sg-acc",.8)}${petitCoeur(134,36,"sg-surf",2.2)}
-      <path class="sg-wire" d="M262 114v54"/>${panel(212,40,100,74,8)}${label(262,72,22,"Toi")}<text class="sg-text" x="262" y="102" font-size="22" text-anchor="middle">et moi <tspan class="sg-t-acc">?</tspan></text>`)
+      <path class="sg-wire" d="M262 114v54"/>${panel(212,40,100,74,8)}${label(262,72,22,Tl("Toi|et moi ?",0))}<text class="sg-text" x="262" y="102" font-size="22" text-anchor="middle">${TlAcc("Toi|et moi ?",1)}</text>`)
   },
   // Mon anniversaire : fanions, confettis, ballons, table et cadeaux ; gâteau aux bougies qui vacillent
   monanniv: {
@@ -281,7 +281,7 @@ Object.assign(SCENES, {
       plateau("88%") + at("12%","88%",`<g transform="translate(0 -40)">${paquet(44,40)}</g>`) + at("70%","88%",`<g transform="translate(0 -30)">${paquet(34,30,"a")}</g>`)),
     sign: sceneSign(170, `${petitBallon(34,150,"sg-acc",0)}${petitBallon(170,146,"sg-soft",1.5)}${gateau(100,162,2,3)}
       ${confettiMontant(54,70,30,0)}${confettiMontant(150,64,-20,.7)}${confettiMontant(72,40,60,1.4)}${confettiMontant(128,34,-50,2.1)}
-      <path class="sg-wire" d="M256 114v54"/>${panel(198,40,116,74,8)}${label(256,72,22,"C'est ma")}<text class="sg-text" x="256" y="102" font-size="22" text-anchor="middle">fête <tspan class="sg-t-acc">!</tspan></text>`)
+      <path class="sg-wire" d="M256 114v54"/>${panel(198,40,116,74,8)}${label(256,72,22,Tl("C'est ma|fête !",0))}<text class="sg-text" x="256" y="102" font-size="22" text-anchor="middle">${TlAcc("C'est ma|fête !",1)}</text>`)
   },
   // Un anniversaire en famille : guirlande d'ampoules, papier peint, cadres de famille, table dressée ; gâteau à trois étages
   annivfam: {
@@ -292,7 +292,7 @@ Object.assign(SCENES, {
       plateau("86%")),
     sign: sceneSign(170, `${petitBallon(30,152,"sg-soft",.6)}${petitBallon(164,150,"sg-acc",2)}${gateau(96,164,3,4)}
       ${petitCoeur(58,92,"sg-acc",0)}${petitCoeur(136,88,"sg-acc",1)}${petitCoeur(64,52,"sg-surf",2)}${petitCoeur(130,46,"sg-surf",.5)}
-      <path class="sg-wire" d="M255 114v54"/>${panel(198,40,114,74,8)}${label(255,72,22,"En")}<text class="sg-text" x="255" y="102" font-size="22" text-anchor="middle">famille <tspan class="sg-t-acc">!</tspan></text>`)
+      <path class="sg-wire" d="M255 114v54"/>${panel(198,40,114,74,8)}${label(255,72,22,Tl("En|famille !",0))}<text class="sg-text" x="255" y="102" font-size="22" text-anchor="middle">${TlAcc("En|famille !",1)}</text>`)
   },
   // Être mon témoin : arche fleurie, rangées de chaises de cérémonie ; deux alliances entrelacées qui se balancent, éclats dorés
   temoin: {
@@ -307,7 +307,7 @@ Object.assign(SCENES, {
         <path class="sg-surf sg-out" d="M132 58l11 11-11 13-11-13z"/></g>
       ${eclatMontant(56,60,0)}${eclatMontant(176,56,1)}${eclatMontant(110,40,2)}${eclatMontant(30,110,1.5)}
       ${[[44,30,0],[170,20,1.2],[98,14,2.4]].map(([x,y,d])=>`<g class="sg-fall" style="animation-delay:${d}s"><ellipse class="sg-soft sg-out" cx="${x}" cy="${y}" rx="5" ry="8" transform="rotate(30 ${x} ${y})"/></g>`).join("")}
-      <path class="sg-wire" d="M256 114v54"/>${panel(200,40,112,74,8)}${label(256,72,22,"À mes")}<text class="sg-text" x="256" y="102" font-size="22" text-anchor="middle">côtés <tspan class="sg-t-acc">?</tspan></text>`)
+      <path class="sg-wire" d="M256 114v54"/>${panel(200,40,112,74,8)}${label(256,72,22,Tl("À mes|côtés ?",0))}<text class="sg-text" x="256" y="102" font-size="22" text-anchor="middle">${TlAcc("À mes|côtés ?",1)}</text>`)
   },
   // Une fête surprise : fanions, confettis, canapé et ballons cachés derrière, porte entrouverte ; cadeau dont le couvercle se soulève
   fetesurprise: {
@@ -322,7 +322,7 @@ Object.assign(SCENES, {
       <g class="sg-pop"><rect class="sg-acc sg-out" x="42" y="70" width="116" height="22" rx="4"/><path class="sg-surf sg-out" d="M92 70h16v22H92z"/>
         <path class="sg-surf sg-out" d="M100 70c-22-26-44-4-20 0zM100 70c22-26 44-4 20 0z"/></g>
       <g class="sg-glow"><path class="sg-lin sg-out" d="M28 42l4 8 8 2-6 6 2 8-8-4-8 4 2-8-6-6 8-2zM178 34l4 8 8 2-6 6 2 8-8-4-8 4 2-8-6-6 8-2z"/></g>
-      <path class="sg-wire" d="M255 114v54"/>${panel(198,40,114,74,8)}${label(255,72,22,"Pas un")}<text class="sg-text" x="255" y="102" font-size="22" text-anchor="middle">mot <tspan class="sg-t-acc">!</tspan></text>`)
+      <path class="sg-wire" d="M255 114v54"/>${panel(198,40,114,74,8)}${label(255,72,22,Tl("Pas un|mot !",0))}<text class="sg-text" x="255" y="102" font-size="22" text-anchor="middle">${TlAcc("Pas un|mot !",1)}</text>`)
   },
   // L'anniversaire de mon amour : ampoules, petits cœurs, ballons, table ; gâteau en forme de cœur et sa bougie
   annivamour: {
@@ -334,7 +334,7 @@ Object.assign(SCENES, {
       <g class="sg-beat"><path class="sg-ink" d="M103 49c-18-11-21-25-12-30 5-2 10 0 12 5 2-5 7-7 12-5 9 5 6 19-12 30z"/><path class="sg-acc sg-out" d="M100 46c-18-11-21-25-12-30 5-2 10 0 12 5 2-5 7-7 12-5 9 5 6 19-12 30z"/></g>
       ${petitCoeur(38,112,"sg-acc",0)}${petitCoeur(164,104,"sg-surf",1)}${petitCoeur(52,70,"sg-surf",2)}${petitCoeur(150,62,"sg-acc",.5)}
       <g class="sg-glow"><path class="sg-acc sg-out" d="M30 40l3 7 7 3-7 3-3 7-3-7-7-3 7-3zM172 30l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/></g>
-      <path class="sg-wire" d="M256 114v54"/>${panel(200,40,112,74,8)}${label(256,72,22,"Rien que")}${label(256,102,22,"pour toi")}`)
+      <path class="sg-wire" d="M256 114v54"/>${panel(200,40,112,74,8)}${label(256,72,22,Tl("Rien que|pour toi",0))}${label(256,102,22,Tl("Rien que|pour toi",1))}`)
   },
   // Notre anniversaire de couple : photos-souvenirs accrochées à une ficelle ; calendrier dont une date est entourée d'un cœur qui bat
   couple: {
@@ -350,7 +350,7 @@ Object.assign(SCENES, {
       <g class="sg-beat"><path class="sg-hearto" d="M95 134c-15-9-18-21-10-25 4-2 8 0 10 4 2-4 6-6 10-4 8 4 5 16-10 25z"/></g>
       ${petitCoeur(80,104,"sg-acc",0)}${petitCoeur(112,100,"sg-acc",1.2)}
       <g class="sg-swing" style="animation-delay:-1s"><path class="sg-string" d="M172 6v14"/><g transform="rotate(8 172 50)"><rect class="sg-surf sg-out" x="154" y="20" width="36" height="44" rx="2"/><rect class="sg-soft" x="159" y="25" width="26" height="26"/><path class="sg-acc" d="M172 44c-6-4-8-9-4-11 2-1 3 0 4 2 1-2 2-3 4-2 4 2 2 7-4 11z"/><circle class="sg-acc sg-out" cx="172" cy="18" r="4"/></g></g>
-      <path class="sg-wire" d="M262 114v54"/>${panel(206,40,108,74,8)}${label(260,72,22,"Notre")}${label(260,102,22,"jour")}`)
+      <path class="sg-wire" d="M262 114v54"/>${panel(206,40,108,74,8)}${label(260,72,22,Tl("Notre|jour",0))}${label(260,102,22,Tl("Notre|jour",1))}`)
   },
   // Un week-end en amoureux : soleil, montagnes, sapins, chalet ; valise dont l'étiquette en cœur se balance
   weekend: {
@@ -367,7 +367,7 @@ Object.assign(SCENES, {
         <rect class="sg-ink" x="46" y="76" width="120" height="84" rx="12"/><rect class="sg-acc sg-out" x="40" y="70" width="120" height="84" rx="12"/>
         <path class="sg-surf sg-out" d="M66 70h12v84H66zM122 70h12v84h-12z"/><circle class="sg-ink" cx="60" cy="160" r="5"/><circle class="sg-ink" cx="140" cy="160" r="5"/>
         <g class="sg-swing"><path class="sg-string" d="M150 80l14 18"/><g transform="rotate(14 172 112)"><rect class="sg-surf sg-out" x="156" y="96" width="32" height="34" rx="4"/><path class="sg-acc" d="M172 122c-7-5-9-11-5-13 2-1 4 0 5 2 1-2 3-3 5-2 4 2 2 8-5 13z"/></g></g></g>
-      <path class="sg-wire" d="M256 114v54"/>${panel(194,40,124,74,8)}${label(256,72,21,"Rien")}${label(256,102,21,"qu'à deux")}`)
+      <path class="sg-wire" d="M256 114v54"/>${panel(194,40,124,74,8)}${label(256,72,21,Tl("Rien|qu'à deux",0))}${label(256,102,21,Tl("Rien|qu'à deux",1))}`)
   },
   // Un dîner un peu spécial : salle de restaurant le soir (fenêtres sur la nuit, lustres, tables) ; cloche soulevée sur un cœur, bougies
   dinerspecial: {
@@ -384,7 +384,7 @@ Object.assign(SCENES, {
       <g class="sg-lift"><path class="sg-soft sg-out" d="M50 112a50 44 0 0 1 100 0z"/><circle class="sg-soft sg-out" cx="100" cy="62" r="7"/><path class="sg-score" d="M70 98q10-22 30-26"/></g>
       ${[18,182].map(x=>`<rect class="sg-surf sg-out" x="${x-3}" y="100" width="6" height="44"/><path class="sg-acc sg-out sg-flame" d="M${x} 82q7 9 0 14q-7-5 0-14z"/>`).join("")}
       <g class="sg-glow"><path class="sg-acc sg-out" d="M46 40l3 7 7 3-7 3-3 7-3-7-7-3 7-3zM156 34l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/></g>
-      <path class="sg-wire" d="M256 114v54"/>${panel(194,40,124,74,8)}${label(256,72,21,"Table")}${label(256,102,21,"pour deux")}`)
+      <path class="sg-wire" d="M256 114v54"/>${panel(194,40,124,74,8)}${label(256,72,21,Tl("Table|pour deux",0))}${label(256,102,21,Tl("Table|pour deux",1))}`)
   },
   // Annoncer une grande nouvelle : rideaux de scène, projecteurs (ordinateur), « ? » au mur ; enveloppe scellée qui frémit, s'ouvre et laisse s'échapper des « ? »
   nouvelle: {
@@ -400,7 +400,7 @@ Object.assign(SCENES, {
       <g class="sg-shake"><rect class="sg-ink" x="46" y="76" width="120" height="80" rx="6"/><rect class="sg-surf sg-out" x="40" y="70" width="120" height="80" rx="6"/>
         <path class="sg-lline" d="M40 150l46-38M160 150l-46-38"/>
         <g class="sg-open"><path class="sg-soft sg-out" d="M40 72l60 46 60-46z"/></g><circle class="sg-acc sg-out" cx="100" cy="116" r="11"/></g>
-      <path class="sg-wire" d="M256 114v54"/>${panel(198,40,116,74,8)}${label(256,72,22,"Devine")}<text class="sg-text" x="256" y="102" font-size="22" text-anchor="middle">quoi <tspan class="sg-t-acc">?</tspan></text>`)
+      <path class="sg-wire" d="M256 114v54"/>${panel(198,40,116,74,8)}${label(256,72,22,Tl("Devine|quoi ?",0))}<text class="sg-text" x="256" y="102" font-size="22" text-anchor="middle">${TlAcc("Devine|quoi ?",1)}</text>`)
   },
   // Être parrain ou marraine : chambre de bébé (nuages, étoiles, berceau) ; mobile qui se balance au-dessus d'un berceau, cœurs qui montent
   parrain: {
@@ -413,7 +413,7 @@ Object.assign(SCENES, {
         ${[[56,64,`<path class="sg-acc sg-out" d="M56 48l5 10 11 2-8 8 2 11-10-5-10 5 2-11-8-8 11-2z"/>`,0],[90,74,`<path class="sg-soft sg-out" d="M96 60a16 16 0 1 0 0 28a12 12 0 1 1 0-28z"/>`,.8],[130,62,`<path class="sg-surf sg-out" d="M116 70a8 8 0 0 1 14-5a10 10 0 0 1 18 2a7 7 0 0 1 0 14h-28a7 7 0 0 1-4-11z"/>`,1.6],[164,70,`<path class="sg-acc sg-out" d="M164 86c-11-7-13-15-8-18 3-1 6 0 8 3 2-3 5-4 8-3 5 3 3 11-8 18z"/>`,2.4]].map(([x,y,f,d])=>`<g class="sg-float" style="animation-delay:-${d}s"><path class="sg-string" d="M${x} 22V${y-22}"/>${f}</g>`).join("")}</g>
       <path class="sg-wire" d="M62 116v52M154 116v52M78 130v18M93 130v18M108 130v18M123 130v18M138 130v18"/><rect class="sg-surf sg-out" x="56" y="122" width="104" height="10" rx="4"/><rect class="sg-surf sg-out" x="56" y="148" width="104" height="10" rx="4"/><circle class="sg-acc sg-out" cx="62" cy="114" r="5"/><circle class="sg-acc sg-out" cx="154" cy="114" r="5"/>
       ${petitCoeur(40,130,"sg-acc",.4)}${petitCoeur(180,124,"sg-acc",1.8)}
-      <path class="sg-wire" d="M262 114v54"/>${panel(206,40,108,74,8)}${label(260,72,22,"Un rôle")}${label(260,102,22,"pour toi")}`)
+      <path class="sg-wire" d="M262 114v54"/>${panel(206,40,108,74,8)}${label(260,72,22,Tl("Un rôle|pour toi",0))}${label(260,102,22,Tl("Un rôle|pour toi",1))}`)
   },
   // Une baby shower : corde à linge et petits bodies, ballons, table et cadeau ; biberon dont les bulles montent, hochet qui s'agite
   babyshower: {
@@ -428,7 +428,7 @@ Object.assign(SCENES, {
       <rect class="sg-ink" x="52" y="66" width="44" height="94" rx="12"/><rect class="sg-surf sg-out" x="46" y="60" width="44" height="94" rx="12"/>
       <path class="sg-soft" d="M48 110h40v32a10 10 0 0 1-10 10H58a10 10 0 0 1-10-10z"/><path class="sg-score" d="M48 82h12M48 96h12M48 110h12M48 124h12"/>
       <g class="sg-shake"><path class="sg-wire" d="M150 162v-60"/><circle class="sg-acc sg-out" cx="150" cy="82" r="24"/><circle class="sg-surf" cx="142" cy="74" r="5"/><circle class="sg-surf" cx="158" cy="88" r="4"/><circle class="sg-surf sg-out" cx="150" cy="166" r="6"/></g>
-      <path class="sg-wire" d="M256 114v54"/>${panel(198,40,116,74,8)}${label(256,72,22,"Bébé")}<text class="sg-text" x="256" y="102" font-size="22" text-anchor="middle">arrive <tspan class="sg-t-acc">!</tspan></text>`)
+      <path class="sg-wire" d="M256 114v54"/>${panel(198,40,116,74,8)}${label(256,72,22,Tl("Bébé|arrive !",0))}<text class="sg-text" x="256" y="102" font-size="22" text-anchor="middle">${TlAcc("Bébé|arrive !",1)}</text>`)
   },
   // Un repas de famille : suspensions, cadres (ordinateur), chaises et longue table dressée ; cocotte fumante dont le couvercle saute
   repasfam: {
@@ -444,7 +444,7 @@ Object.assign(SCENES, {
       <path class="sg-ink" d="M50 106h112v26a30 30 0 0 1-30 30h-52a30 30 0 0 1-30-30z"/><path class="sg-acc sg-out" d="M44 100h112v26a30 30 0 0 1-30 30H74a30 30 0 0 1-30-30z"/>
       <g class="sg-jiggle"><path class="sg-acc sg-out" d="M38 100q62-34 124 0z"/><rect class="sg-surf sg-out" x="90" y="72" width="20" height="10" rx="4"/></g>
       <path class="sg-wire" d="M14 98v66M8 98v18M20 98v18M186 98v66"/><path class="sg-surf sg-out" d="M186 98q10 18 0 34z"/>
-      <path class="sg-wire" d="M256 114v54"/>${panel(198,52,116,50,8)}<text class="sg-text" x="256" y="85" font-size="23" text-anchor="middle">À table <tspan class="sg-t-acc">!</tspan></text>`)
+      <path class="sg-wire" d="M256 114v54"/>${panel(198,52,116,50,8)}<text class="sg-text" x="256" y="85" font-size="23" text-anchor="middle">${TlAcc("À table !",0)}</text>`)
   },
   // Enterrement de vie de célibataire : piste de danse à damier, boules à facettes (ordinateur) ; boule à facettes qui se balance et scintille, bouteille qui fait sauter son bouchon
   evc: {
@@ -463,7 +463,7 @@ Object.assign(SCENES, {
       <rect class="sg-ink" x="164" y="96" width="26" height="70" rx="8"/><path class="sg-acc sg-out" d="M160 92h26v70a6 6 0 0 1-6 6h-14a6 6 0 0 1-6-6z"/><rect class="sg-acc sg-out" x="167" y="64" width="12" height="30" rx="3"/><rect class="sg-surf sg-out" x="163" y="118" width="20" height="22" rx="2"/>
       <g class="sg-pop"><rect class="sg-soft sg-out" x="166" y="52" width="14" height="14" rx="3"/></g>
       ${[[173,0],[168,1],[178,2]].map(([x,d])=>`<g class="sg-rise" style="animation-delay:${d}s"><circle class="sg-surf sg-out" cx="${x}" cy="44" r="3"/></g>`).join("")}
-      <path class="sg-wire" d="M262 114v54"/>${panel(206,40,108,74,8)}${label(260,72,21,"Dernière")}<text class="sg-text" x="260" y="102" font-size="21" text-anchor="middle">folie <tspan class="sg-t-acc">!</tspan></text>`)
+      <path class="sg-wire" d="M262 114v54"/>${panel(206,40,108,74,8)}${label(260,72,21,Tl("Dernière|folie !",0))}<text class="sg-text" x="260" y="102" font-size="21" text-anchor="middle">${TlAcc("Dernière|folie !",1)}</text>`)
   },
   // Pendaison de crémaillère : peinture fraîche, cartons empilés, plante ; maison dont la porte s'ouvre, fumée de cheminée, trousseau de clés qui se balance
   cremaillere: {
@@ -482,7 +482,7 @@ Object.assign(SCENES, {
       <path class="sg-acc sg-out" d="M100 72c-9-6-11-14-6-16 3-1 5 0 6 2 1-2 3-3 6-2 5 2 3 10-6 16z"/>
       <g class="sg-swing"><path class="sg-string" d="M16 70v20"/><circle class="sg-wire" cx="16" cy="98" r="8"/>
         <circle class="sg-acc sg-out" cx="10" cy="118" r="8"/><path class="sg-acc sg-out" d="M7 124h6v32H7zM13 144h6v4h-6zM13 151h6v4h-6z"/><circle class="sg-surf sg-out" cx="24" cy="116" r="7"/><path class="sg-surf sg-out" d="M21 122h6v26h-6zM27 136h5v4h-5z"/></g>
-      <path class="sg-wire" d="M261 114v54"/>${panel(202,40,118,74,8)}${label(261,72,19,"Bienvenue")}<text class="sg-text" x="261" y="102" font-size="19" text-anchor="middle">chez moi <tspan class="sg-t-acc">!</tspan></text>`)
+      <path class="sg-wire" d="M261 114v54"/>${panel(202,40,118,74,8)}${label(261,72,19,Tl("Bienvenue|chez moi !",0))}<text class="sg-text" x="261" y="102" font-size="19" text-anchor="middle">${TlAcc("Bienvenue|chez moi !",1)}</text>`)
   },
   // Une soirée : guirlande d'ampoules, petits disques, table et verres ; platine dont le disque tourne, notes qui s'envolent
   soiree: {
@@ -494,7 +494,7 @@ Object.assign(SCENES, {
       <g class="sg-spin"><circle class="sg-ink sg-out" cx="88" cy="112" r="36"/><circle class="sg-lline" cx="88" cy="112" r="26"/><circle class="sg-lline" cx="88" cy="112" r="17"/><circle class="sg-acc sg-out" cx="88" cy="112" r="10"/><circle class="sg-surf" cx="80" cy="106" r="3"/></g>
       <circle class="sg-soft sg-out" cx="150" cy="86" r="7"/><path class="sg-wire" d="M150 86l-6 32-14 8"/><circle class="sg-soft sg-out" cx="156" cy="138" r="6"/>
       ${[[40,0],[120,1],[66,2]].map(([x,d])=>`<g class="sg-rise" style="animation-delay:${d}s"><path class="sg-acc sg-out" d="M${x} 56a7 5 0 1 1-2-1V30l12 4v6l-10-3z"/></g>`).join("")}
-      <path class="sg-wire" d="M256 114v54"/>${panel(198,40,116,74,8)}${label(256,72,22,"On")}<text class="sg-text" x="256" y="102" font-size="22" text-anchor="middle">danse <tspan class="sg-t-acc">?</tspan></text>`)
+      <path class="sg-wire" d="M256 114v54"/>${panel(198,40,116,74,8)}${label(256,72,22,Tl("On|danse ?",0))}<text class="sg-text" x="256" y="102" font-size="22" text-anchor="middle">${TlAcc("On|danse ?",1)}</text>`)
   },
   // Un week-end ou un voyage : carte au trésor (pointillés, croix, boussole), palmier ; globe qui oscille, avion qui fait le tour
   voyage: {
@@ -508,7 +508,7 @@ Object.assign(SCENES, {
         <path class="sg-lin sg-out" d="M62 80c10-12 30-10 34 2 2 10-10 16-22 14-12-2-18-6-12-16zM96 118c8-10 26-8 30 2 2 8-10 14-20 12-10-2-16-6-10-14z"/><path class="sg-score" d="M44 100h92M90 54v92M60 66q-16 34 0 68M120 66q16 34 0 68"/></g>
       <path class="sg-lline sg-dashed" d="M30 40q60-36 130 0"/>
       <g class="sg-fly"><path class="sg-acc sg-out" d="M144 22l-4-10h8l7 10z"/><path class="sg-surf sg-out" d="M140 22h40q9 0 9 5t-9 5h-40z"/><path class="sg-acc sg-out" d="M158 27l-12 15h9l16-15z"/><path class="sg-score" d="M166 25h2M172 25h2M178 25h2"/></g>
-      <path class="sg-wire" d="M256 114v54"/>${panel(198,40,116,74,8)}${label(256,72,22,"En")}<text class="sg-text" x="256" y="102" font-size="22" text-anchor="middle">route <tspan class="sg-t-acc">!</tspan></text>`)
+      <path class="sg-wire" d="M256 114v54"/>${panel(198,40,116,74,8)}${label(256,72,22,Tl("En|route !",0))}<text class="sg-text" x="256" y="102" font-size="22" text-anchor="middle">${TlAcc("En|route !",1)}</text>`)
   },
   // Une journée surprise : tickets mystère au mur, soleil, table et cadeau ; trois cartes « ? » qui se retournent l'une après l'autre, soleil qui tourne
   journeesurprise: {
@@ -518,7 +518,7 @@ Object.assign(SCENES, {
       at("12%","90%",`<g transform="translate(0 -40)">${paquet(44,40)}</g>`)),
     sign: sceneSign(170, `<g class="sg-spin"><path class="sg-wire" d="${Array.from({length:8},(_,i)=>{ const a=i*Math.PI/4; return `M${(176+17*Math.cos(a)).toFixed(1)} ${(30+17*Math.sin(a)).toFixed(1)}L${(176+24*Math.cos(a)).toFixed(1)} ${(30+24*Math.sin(a)).toFixed(1)}`; }).join("")}"/></g><circle class="sg-acc sg-out" cx="176" cy="30" r="11"/>
       ${[[34,0],[84,1],[134,2]].map(([x,d],i)=>`<g transform="rotate(${(i-1)*6} ${x+21} 120)"><rect class="sg-ink" x="${x+4}" y="${78+4}" width="42" height="60" rx="6"/><g class="sg-turn" style="animation-delay:${d}s"><rect class="sg-surf sg-out" x="${x}" y="78" width="42" height="60" rx="6"/><rect class="sg-soft" x="${x+5}" y="83" width="32" height="50" rx="3"/><text class="sg-text" x="${x+21}" y="118" font-size="30" text-anchor="middle"><tspan class="sg-t-acc">?</tspan></text></g></g>`).join("")}
-      <path class="sg-wire" d="M258 114v54"/>${panel(198,40,120,74,8)}${label(258,72,18,"Programme")}${label(258,102,18,"secret")}`)
+      <path class="sg-wire" d="M258 114v54"/>${panel(198,40,120,74,8)}${label(258,72,18,Tl("Programme|secret",0))}${label(258,102,18,Tl("Programme|secret",1))}`)
   },
   // Un voyage surprise : hall d'aéroport (baies vitrées et avions, ordinateur), avions au mur ; tableau des départs dont les lettres tournent, étiquette de valise qui se balance
   voyagesurprise: {
@@ -531,8 +531,8 @@ Object.assign(SCENES, {
       <path class="sg-acc sg-out" d="M24 42a8 8 0 0 1 8-8h134a8 8 0 0 1 8 8v12H24z"/><path class="sg-surf" d="M40 40l10-2 2 2-5 3 3 3-2 1-4-2-4 2-1-1 3-3z"/>
       ${[0,1,2,3].map(i=>`<g class="sg-turnv" style="animation-delay:${i*.4}s"><rect class="sg-soft sg-out" x="${38+i*32}" y="66" width="26" height="40" rx="3"/><path class="sg-score" d="M${38+i*32} 86h26"/><text class="sg-text" x="${51+i*32}" y="96" font-size="24" text-anchor="middle"><tspan class="sg-t-acc">?</tspan></text></g>`).join("")}
       <g class="sg-swing"><path class="sg-string" d="M150 124v14"/><g transform="rotate(10 150 150)"><rect class="sg-acc sg-out" x="132" y="138" width="36" height="26" rx="4"/><circle class="sg-surf sg-out" cx="140" cy="151" r="3"/><path class="sg-score" d="M148 146h14M148 156h10"/></g></g>
-      <path class="sg-wire" d="M258 114v54"/>${panel(196,40,122,74,8)}${label(257,72,19,"Destination")}${label(257,102,19,"secrète")}`)
+      <path class="sg-wire" d="M258 114v54"/>${panel(196,40,122,74,8)}${label(257,72,19,Tl("Destination|secrète",0))}${label(257,102,19,Tl("Destination|secrète",1))}`)
   }
 });
 for(const sc of Object.values(SCENES)){ sc.sign=sepText(sc.sign); sc.wall=sepText(sc.wall); }
-oseLoaded("scenes", "ad35c435a6");
+oseLoaded("scenes", "7028073faf");

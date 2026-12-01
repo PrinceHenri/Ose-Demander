@@ -39,7 +39,7 @@ const GRP_TEXTES = {
   "grp.retirer.ok": "Ta réponse a été supprimée.",
   "grp.retirer.err": "La suppression n'a pas abouti. Vérifie ta connexion, puis réessaie."
 };
-const grpT = (k, v={}) => GRP_TEXTES[k].replace(/\{(\w+)\}/g, (m, n) => v[n] ?? m);
+const grpT = (k, v={}) => Tx(GRP_TEXTES[k]).replace(/\{(\w+)\}/g, (m, n) => v[n] ?? m);
 
 /* Réponses de cet appareil, par groupe : {gid: {rid, jeton, r, p, a, m}} (validé à la lecture) */
 const GRP_REP_KEY = "ose-groupe-rep";
@@ -73,7 +73,7 @@ function grpNoterRecue(r){
 }
 // Chatons : app/mascotte-groupe.js
 const grpIllu = (r, a) => MCF && need("mascotte").then(()=>need(mcFichier(MCF))).then(()=>need("mascotteGroupe")).then(()=>MascotteGroupe.invite(r, a)).catch(()=>{});
-const grpResumeTexte = c => c.r==="n" ? "non" : (c.r==="o" ? "oui" : "peut-être") + (c.a ? `, avec ${c.a} personne${c.a>1?"s":""}` : "");
+const grpResumeTexte = c => c.r==="n" ? Tx("non") : (c.r==="o" ? Tx("oui") : Tx("peut-être")) + (c.a>1 ? Tx(", avec {n} personnes", {n:c.a}) : c.a ? Tx(", avec {n} personne", {n:c.a}) : "");
 
 /* Le formulaire, à la place de la carte habituelle. r : réponse proposée (« o » après le Oui, « n » après le vrai refus) */
 function renderGroupeForm(r){
@@ -107,7 +107,7 @@ function renderGroupeForm(r){
       <p class="error hidden" id="grpErr" role="alert"></p>
       <div class="after-actions">
         <button type="button" class="btn primary" id="grpEnvoyer">${esc(grpT(deja ? "grp.modifier" : "grp.envoyer"))}</button>
-        ${!deja && r==="n" ? `<button type="button" class="refuse" id="undoNo">Finalement, je reviens en arrière</button>` : ""}
+        ${!deja && r==="n" ? `<button type="button" class="refuse" id="undoNo">${Tx("Finalement, je reviens en arrière")}</button>` : ""}
         ${deja ? `<button type="button" class="refuse" id="grpRetirer">${esc(grpT("grp.retirer"))}</button>` : ""}
       </div>
       <p class="hint">${esc(grpT("grp.prive"))}</p>
@@ -209,4 +209,4 @@ function renderGroupeEnvoye(c){
   focusScreen("#main .question");
 }
 
-oseLoaded("groupeInvite", "0f928d30f2");
+oseLoaded("groupeInvite", "edf7daa856");

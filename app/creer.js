@@ -206,12 +206,12 @@ function footerHTML({logo, acc="", installer=true}={}){
   const lien=(href, txt)=>`<li><a href="${href}">${txt}</a></li>`;
   return `<footer class="site-foot"${acc ? ` style="--f-acc:${acc}"` : ""}>
   <div class="sf-in">
-    <div class="sf-brand">${logo}<p>Des invitations animées à envoyer par message. Gratuit, sans compte, sans pub.</p></div>
-    <nav class="sf-col" aria-labelledby="sfSite"><h2 id="sfSite">Ose Demander</h2><ul>${lien("/#choisir","Créer une invitation")}${lien("/#exemple","Voir un exemple")}${lien("/#mes-invitations","Mes invitations")}${installer ? lien("/#installer","Installer l'appli") : ""}</ul></nav>
-    <nav class="sf-col" aria-labelledby="sfIdees"><h2 id="sfIdees">Idées</h2><ul>${OCC_PAGES.map(p=>lien(`/${p.path}/`, esc(p.label))).join("")}</ul></nav>
-    <nav class="sf-col" aria-labelledby="sfInfos"><h2 id="sfInfos">Informations</h2><ul>${lien("/mentions-legales.html","Mentions légales")}${lien("/mentions-legales.html#confidentialite","Confidentialité")}${lien("/supprimer-mes-donnees/","Supprimer mes données")}<li><a href="mailto:contact@osedemander.fr">Contact<span class="sf-mail">contact@osedemander.fr</span></a></li></ul></nav>
+    <div class="sf-brand">${logo}<p>${Tx("Des invitations animées à envoyer par message. Gratuit, sans compte, sans pub.")}</p></div>
+    <nav class="sf-col" aria-labelledby="sfSite"><h2 id="sfSite">Ose Demander</h2><ul>${lien("/#choisir",Tx("Créer une invitation"))}${lien("/#exemple",Tx("Voir un exemple"))}${lien("/#mes-invitations",Tx("Mes invitations"))}${installer ? lien("/#installer",Tx("Installer l'appli")) : ""}</ul></nav>
+    <nav class="sf-col" aria-labelledby="sfIdees"><h2 id="sfIdees">${Tx("Idées")}</h2><ul>${OCC_PAGES.map(p=>lien(`/${p.path}/`, esc(p.label))).join("")}</ul></nav>
+    <nav class="sf-col" aria-labelledby="sfInfos"><h2 id="sfInfos">${Tx("Informations")}</h2><ul>${lien("/mentions-legales.html",Tx("Mentions légales"))}${lien("/mentions-legales.html#confidentialite",Tx("Confidentialité"))}${lien("/supprimer-mes-donnees/",Tx("Supprimer mes données"))}<li><a href="mailto:contact@osedemander.fr">${Tx("Contact")}<span class="sf-mail">contact@osedemander.fr</span></a></li></ul></nav>
   </div>
-  <p class="sf-bas">© 2026 Ose Demander — Rien n'est stocké en clair en ligne.</p>
+  <p class="sf-bas">${Tx("© 2026 Ose Demander — Rien n'est stocké en clair en ligne.")}</p>
 </footer>`;
 }
 function applyTemplate(id){
@@ -233,10 +233,10 @@ function applyTemplate(id){
 const SITE_TITLE = document.title;
 /* Scanner une invitation (app/scanner.js) : une icône seule (coins de visée), libellé pour les lecteurs d'écran */
 const SCAN_ICONE = `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9V6.5A2.5 2.5 0 0 1 6.5 4H9M15 4h2.5A2.5 2.5 0 0 1 20 6.5V9M20 15v2.5a2.5 2.5 0 0 1-2.5 2.5H15M9 20H6.5A2.5 2.5 0 0 1 4 17.5V15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><rect x="9" y="9" width="6" height="6" rx="1.6" fill="currentColor"/></svg>`;
-const scanBtnHTML = cls => `<button type="button" class="${cls}" data-scan aria-label="Scanner une invitation">${SCAN_ICONE}</button>`;
+const scanBtnHTML = cls => `<button type="button" class="${cls}" data-scan aria-label="${Tx("Scanner une invitation")}">${SCAN_ICONE}</button>`;
 if(typeof document!=="undefined" && document.addEventListener) document.addEventListener("click", e=>{
   const b=e.target && e.target.closest && e.target.closest("[data-scan]"); if(!b) return;
-  need("scanner").then(()=>ouvrirScanner(b), ()=>toast("Le lecteur n'a pas pu se charger. Vérifie ta connexion, puis réessaie."));
+  need("scanner").then(()=>ouvrirScanner(b), ()=>toast(Tx("Le lecteur n'a pas pu se charger. Vérifie ta connexion, puis réessaie.")));
 });
 function topHTML(onHistory){
   const n = onHistory ? 0 : loadHistory().length + loadRecues().length;
@@ -244,10 +244,10 @@ function topHTML(onHistory){
   return `<header class="top${accueil ? " top-home" : ""}">
       ${accueil ? `<div class="top-logo">${logoHTML(seasonToday(), S.anim!=="0")}<span class="mc-logo" aria-hidden="true"></span></div>` : logoHTML(seasonToday(), S.anim!=="0")}
       <div class="top-actions">
-        <button type="button" class="snd-inline" id="snd" aria-pressed="${Sound.on}" aria-label="${Sound.on?"Couper le son":"Activer le son"}">${Sound.on?"🔊":"🔇"}</button>
+        <button type="button" class="snd-inline" id="snd" aria-pressed="${Sound.on}" aria-label="${Sound.on?Tx("Couper le son"):Tx("Activer le son")}">${Sound.on?"🔊":"🔇"}</button>
         ${!onHistory && S.step==="home" ? scanBtnHTML("snd-inline scan-btn") : ""}
-        ${onHistory ? "" : `<a class="hist-btn" href="#mes-invitations">Mes invitations<span class="badge ${n?"":"hidden"}" id="histBadge">${n}</span></a>`}
-        <span id="installSlot"><small>Gratuit, sans compte</small></span>
+        ${onHistory ? "" : `<a class="hist-btn" href="#mes-invitations">${Tx("Mes invitations")}<span class="badge ${n?"":"hidden"}" id="histBadge">${n}</span></a>`}
+        <span id="installSlot"><small>${Tx("Gratuit, sans compte")}</small></span>
       </div>
     </header>`;
 }
@@ -263,17 +263,17 @@ function renderCreator(){
     ${topHTML(false)}
     ${n==="home" ? homeHTML() : `
     <form class="panel" id="form" novalidate>
-      ${n===1 ? `<button type="button" class="back-top" id="back">Retour</button>` : ""}
+      ${n===1 ? `<button type="button" class="back-top" id="back">${Tx("Retour")}</button>` : ""}
       <div class="progress" aria-hidden="true">${STEP_TITLES.map((_,i)=>`<i class="${i<n?"on":""}"></i>`).join("")}</div>
-      <p class="stepnum">Étape ${n} sur ${STEP_TITLES.length} · ${STEP_TITLES[n-1]}</p>
+      <p class="stepnum">${Tx("Étape {n} sur {total} · {titre}", {n, total:STEP_TITLES.length, titre:STEP_TITLES[n-1]})}</p>
       ${screenHTML()}
       <p class="error ${S.err && !S.errSec ? "" : "hidden"}" id="err" role="alert">${esc(S.errSec ? "" : S.err)}</p>
       ${n===1 ? "" : `<div class="nav">
-        <button type="button" class="btn ghost" id="back">Retour</button>
-        ${n===2||n===3 ? `<button type="submit" class="btn primary">${n===3 ? "Voir l'aperçu" : "Continuer"}</button>` : ""}
+        <button type="button" class="btn ghost" id="back">${Tx("Retour")}</button>
+        ${n===2||n===3 ? `<button type="submit" class="btn primary">${n===3 ? Tx("Voir l'aperçu") : Tx("Continuer")}</button>` : ""}
       </div>`}
     </form>`}
-    ${n==="home" ? "" : `<p class="foot">Rien n'est stocké en clair en ligne : l'invitation tient dans son lien, chiffrée si le lien est court. <a href="mentions-legales.html#confidentialite">Confidentialité</a><br><a href="mentions-legales.html">Mentions légales</a></p>`}
+    ${n==="home" ? "" : `<p class="foot">${Tx("Rien n'est stocké en clair en ligne : l'invitation tient dans son lien, chiffrée si le lien est court.")} <a href="mentions-legales.html#confidentialite">${Tx("Confidentialité")}</a><br><a href="mentions-legales.html">${Tx("Mentions légales")}</a></p>`}
   </div>
   ${n==="home" ? footerHTML({logo:logoHTML(seasonToday(), false), installer:!isStandalone()}) : ""}`;
   S.err=""; S.errSec="";
@@ -342,27 +342,27 @@ function mcApercu(){
 /* ---------- Accueil ---------- */
 function homeHTML(){
   return `<section class="hero">
-      <h1 tabindex="-1"><span>Tu as quelque chose à demander ?</span><span>Fais-le autrement.</span></h1>
-      <p>Une invitation animée à envoyer par message. On te répond en un clic, et le Non résiste… un peu.</p>
+      <h1 tabindex="-1"><span>${Tx("Tu as quelque chose à demander ?")}</span><span>${Tx("Fais-le autrement.")}</span></h1>
+      <p>${Tx("Une invitation animée à envoyer par message. On te répond en un clic, et le Non résiste… un peu.")}</p>
     </section>
-    <div class="ticket demo-ticket" role="group" aria-label="Essaie : un exemple d'invitation">
-      <div class="stub"><div>De<b>toi</b></div><div style="text-align:right">Pour<b>qui tu veux</b></div></div>
+    <div class="ticket demo-ticket" role="group" aria-label="${Tx("Essaie : un exemple d'invitation")}">
+      <div class="stub"><div>${Tx("De")}<b>${Tx("toi")}</b></div><div style="text-align:right">${Tx("Pour")}<b>${Tx("qui tu veux")}</b></div></div>
       <div class="perf" aria-hidden="true"></div>
       <div class="main demo-main">
-        <p class="question">Tu viens ?</p>
+        <p class="question">${Tx("Tu viens ?")}</p>
         <div class="answer demo-answer" id="demoAnswer">
-          <button type="button" class="yes" id="demoYes" aria-label="Oui : créer mon invitation">Oui</button>
-          <button type="button" class="no" id="demoNo">Non</button>
+          <button type="button" class="yes" id="demoYes" aria-label="${Tx("Oui : créer mon invitation")}">${Tx("Oui")}</button>
+          <button type="button" class="no" id="demoNo">${Tx("Non")}</button>
         </div>
-        <p class="tease" id="demoTease" aria-live="polite">Essaie de dire non… puis dis oui pour créer la tienne.</p>
+        <p class="tease" id="demoTease" aria-live="polite">${Tx("Essaie de dire non… puis dis oui pour créer la tienne.")}</p>
       </div>
     </div>
     ${seasonBannerHTML()}
     <div class="home-cards" id="choisir">${HOME_CATS.map(c=>`<button type="button" class="home-card" data-home="${c.cat}">${sceneMini(c.theme)}
       <span class="hc-txt"><b><span class="ico" aria-hidden="true">${c.ico}</span>${c.cat}</b><span>${esc(catDesc(c.cat))}</span></span></button>`).join("")}</div>
     <div class="home-actions">
-      <a class="btn" href="#exemple">Voir un exemple</a>
-      <button type="button" class="linkbtn" id="fromScratch">Partir de zéro →</button>
+      <a class="btn" href="#exemple">${Tx("Voir un exemple")}</a>
+      <button type="button" class="linkbtn" id="fromScratch">${Tx("Partir de zéro →")}</button>
     </div>`;
 }
 
@@ -377,7 +377,7 @@ function seasonBannerHTML(){
   const s=SEASONS[p.t.occ], today=seasonToday(), i = today<p.w.day ? 0 : today===p.w.day ? 1 : 2;
   return `<section class="season" aria-labelledby="seasonT">${sceneMini(p.t.theme)}
       <div class="season-body"><p class="season-t" id="seasonT">${esc(s.ban[i])} <span aria-hidden="true">${s.em}</span></p>
-      <button type="button" class="btn" data-season="${p.t.id}" aria-label="Créer mon invitation : ${esc(p.t.label)}">Créer mon invitation</button></div>
+      <button type="button" class="btn" data-season="${p.t.id}" aria-label="${Tx("Créer mon invitation : {modele}", {modele:esc(p.t.label)})}">${Tx("Créer mon invitation")}</button></div>
     </section>`;
 }
 
@@ -389,73 +389,73 @@ function screenHTML(){
     if(!cats.includes(S.tplCat)) S.tplCat="Amour";
     const list=catTemplates(S.tplCat, S.tpl);
     return `
-    <h2 tabindex="-1">Choisis un modèle</h2>
-    <p class="lead">Il règle l'occasion, les couleurs, la question et le message. Tu pourras tout changer.</p>
-    <div class="chips" role="group" aria-label="Catégorie" style="margin-bottom:16px">${cats.map(c=>`<button type="button" class="chip" data-cat="${c}" aria-pressed="${S.tplCat===c}">${c}</button>`).join("")}</div>
+    <h2 tabindex="-1">${Tx("Choisis un modèle")}</h2>
+    <p class="lead">${Tx("Il règle l'occasion, les couleurs, la question et le message. Tu pourras tout changer.")}</p>
+    <div class="chips" role="group" aria-label="${Tx("Catégorie")}" style="margin-bottom:16px">${cats.map(c=>`<button type="button" class="chip" data-cat="${c}" aria-pressed="${S.tplCat===c}">${c}</button>`).join("")}</div>
     <div class="tpls">${list.map(t=>`<button type="button" class="tpl" data-tpl="${t.id}" aria-pressed="${S.tpl===t.id}">${sceneMini(t.theme)}
         <span class="tpl-row"><span class="ico" aria-hidden="true">${t.em}</span>
-        <span>${SEASONS[t.occ] ? `<span class="tpl-tag">De saison</span>` : ""}<b>${esc(t.label)}</b><span class="tq">« ${esc(t.q)} »</span><small>${esc(themeName(t.theme))} · ${esc(noLabel(t.no))}</small></span></span></button>`).join("")}
+        <span>${SEASONS[t.occ] ? `<span class="tpl-tag">${Tx("De saison")}</span>` : ""}<b>${esc(t.label)}</b><span class="tq">« ${esc(t.q)} »</span><small>${esc(themeName(t.theme))} · ${esc(noLabel(t.no))}</small></span></span></button>`).join("")}
       <button type="button" class="tpl" data-tpl="zero" aria-pressed="${S.tpl==="zero"}">${sceneMini("base")}
         <span class="tpl-row"><span class="ico" aria-hidden="true">✏️</span>
-        <span><b>Partir de zéro</b><small>Tu choisis tout toi-même</small></span></span></button>
+        <span><b>${Tx("Partir de zéro")}</b><small>${Tx("Tu choisis tout toi-même")}</small></span></span></button>
     </div>`;
   }
   case 2: return `
-    <h2 tabindex="-1">Qui invite qui ?</h2>
-    <div class="seg" role="group" aria-label="Pour combien de personnes ?">
-      <button type="button" data-groupe="0" aria-pressed="${!S.groupe}">Une personne</button>
-      <button type="button" data-groupe="1" aria-pressed="${S.groupe}">Plusieurs personnes</button>
+    <h2 tabindex="-1">${Tx("Qui invite qui ?")}</h2>
+    <div class="seg" role="group" aria-label="${Tx("Pour combien de personnes ?")}">
+      <button type="button" data-groupe="0" aria-pressed="${!S.groupe}">${Tx("Une personne")}</button>
+      <button type="button" data-groupe="1" aria-pressed="${S.groupe}">${Tx("Plusieurs personnes")}</button>
     </div>
-    <p class="lead">${S.groupe ? "Un seul lien pour tout le groupe : chaque personne répondra avec son prénom." : "Un prénom ou un surnom, celui que vous utilisez entre vous."}</p>
+    <p class="lead">${S.groupe ? Tx("Un seul lien pour tout le groupe : chaque personne répondra avec son prénom.") : Tx("Un prénom ou un surnom, celui que vous utilisez entre vous.")}</p>
     <div class="row2">
       ${S.groupe
-        ? `<label class="field"><span>Pour qui ?</span><input class="input" id="to" maxlength="30" placeholder="Ex. La bande" value="${esc(S.to)}" autocomplete="off"></label>`
-        : `<label class="field"><span>Son prénom</span><input class="input" id="to" maxlength="30" placeholder="Ex. Loulou" value="${esc(S.to)}" autocomplete="off"></label>`}
-      <label class="field"><span>Ton prénom</span><input class="input" id="from" maxlength="30" placeholder="Ex. Keke" value="${esc(S.from)}" autocomplete="off"></label>
+        ? `<label class="field"><span>${Tx("Pour qui ?")}</span><input class="input" id="to" maxlength="30" placeholder="${Tx("Ex. La bande")}" value="${esc(S.to)}" autocomplete="off"></label>`
+        : `<label class="field"><span>${Tx("Son prénom")}</span><input class="input" id="to" maxlength="30" placeholder="${Tx("Ex. Loulou")}" value="${esc(S.to)}" autocomplete="off"></label>`}
+      <label class="field"><span>${Tx("Ton prénom")}</span><input class="input" id="from" maxlength="30" placeholder="${Tx("Ex. Keke")}" value="${esc(S.from)}" autocomplete="off"></label>
     </div>`;
   case 3: return `
-    <h2 tabindex="-1">Quand et où ?</h2>
-    <p class="lead">${S.mode==="prog" ? "Le jour et l'heure de début." : "Le jour, l'heure et ce qui est prévu."}</p>
+    <h2 tabindex="-1">${Tx("Quand et où ?")}</h2>
+    <p class="lead">${S.mode==="prog" ? Tx("Le jour et l'heure de début.") : Tx("Le jour, l'heure et ce qui est prévu.")}</p>
     ${whenHTML()}
     ${S.mode==="prog"
-      ? advNote(`Un programme en ${S.steps.length} étape${S.steps.length>1?"s":""} est prévu.`, "plan")
-      : visBlock("act","Ce qui est prévu","Ex. Dîner au restaurant, cinéma…",S.act,false) + visBlock("lieu","Le lieu","Ex. Le Petit Bistrot, 12 rue de Charonne, Paris",S.lieu,false)}
-    <p class="hint">Programme en étapes, révélation programmée ou détails : dans « Personnaliser davantage », à l'étape suivante.</p>`;
+      ? advNote(S.steps.length>1 ? Tx("Un programme en {n} étapes est prévu.", {n:S.steps.length}) : Tx("Un programme en {n} étape est prévu.", {n:S.steps.length}), "plan")
+      : visBlock("act",Tx("Ce qui est prévu"),Tx("Ex. Dîner au restaurant, cinéma…"),S.act,false) + visBlock("lieu",Tx("Le lieu"),Tx("Ex. Le Petit Bistrot, 12 rue de Charonne, Paris"),S.lieu,false)}
+    <p class="hint">${Tx("Programme en étapes, révélation programmée ou détails : dans « Personnaliser davantage », à l'étape suivante.")}</p>`;
   case 4: return `
-    <h2 tabindex="-1">Voilà ce que ${esc(S.to)} va recevoir</h2>
-    <p class="lead">Vérifie, teste, puis crée ton lien.</p>
+    <h2 tabindex="-1">${Tx("Voilà ce que {pour} va recevoir", {pour:esc(S.to)})}</h2>
+    <p class="lead">${Tx("Vérifie, teste, puis crée ton lien.")}</p>
     ${previewHTML()}
     <ul class="recap edit">
-      ${recapRow("De / pour", `${esc(S.from)} → ${esc(S.to)}`, 'data-edit="2"')}
-      ${recapRow("Quand", whenRecap(), 'data-edit="3"')}
+      ${recapRow(Tx("De / pour"), `${esc(S.from)} → ${esc(S.to)}`, 'data-edit="2"')}
+      ${recapRow(Tx("Quand"), whenRecap(), 'data-edit="3"')}
       ${S.mode==="one"
-        ? recapRow("Prévu", itemRecap(S.act), S.act.v==="r" ? 'data-goto="plan"' : 'data-edit="3"')
-          + recapRow("Lieu", S.lieu.v==="v"&&!S.lieu.x ? "<em>Non précisé</em>" : itemRecap(S.lieu), S.lieu.v==="r" ? 'data-goto="plan"' : 'data-edit="3"')
-        : recapRow("Programme", recapPlan(), 'data-goto="plan"')}
-      ${recapRow("Occasion", esc(occLabel()), 'data-goto="occ"')}
-      ${recapRow("Question", esc(S.q), 'data-goto="words"')}
-      ${recapRow("Message", S.msg ? esc(S.msg)+(S.hidden?" <em>(caché jusqu'au Oui)</em>":"") : "<em>Aucun</em>", 'data-goto="words"')}
-      ${INTRO_OCC[S.occ] ? recapRow("Introduction", introCode() ? introRecap(introCode()) : "<em>Aucune</em>", 'data-goto="words"') : ""}
-      ${recapRow("Style", styleRecap(), 'data-goto="style"')}
-      ${own(MC_FAMILLES, S.occ) ? recapRow("Chatons", S.chatons ? "Lilas et Praline accompagnent l'invitation" : "<em>Sans chatons</em>", 'data-goto="style"') : ""}
-      ${recapRow("Le Non", esc(NO_MODES.find(m=>m.id===S.no).t)+" · ton "+esc(noTone(S.tone).t.toLowerCase()), 'data-goto="no"')}
-      ${S.groupe ? recapRow("Réponses", "Chaque personne répond depuis le lien", 'data-edit="2"')
-        : recapRow("Réponse via", esc(CHANNELS.find(c=>c.id===S.ch).t)+(S.chId?" ("+esc(S.chId)+")":""), 'data-goto="reply"')
+        ? recapRow(Tx("Prévu"), itemRecap(S.act), S.act.v==="r" ? 'data-goto="plan"' : 'data-edit="3"')
+          + recapRow(Tx("Lieu"), S.lieu.v==="v"&&!S.lieu.x ? `<em>${Tx("Non précisé")}</em>` : itemRecap(S.lieu), S.lieu.v==="r" ? 'data-goto="plan"' : 'data-edit="3"')
+        : recapRow(Tx("Programme"), recapPlan(), 'data-goto="plan"')}
+      ${recapRow(Tx("Occasion"), esc(occLabel()), 'data-goto="occ"')}
+      ${recapRow(Tx("Question"), esc(S.q), 'data-goto="words"')}
+      ${recapRow(Tx("Message"), S.msg ? esc(S.msg)+(S.hidden?` <em>${Tx("(caché jusqu'au Oui)")}</em>`:"") : `<em>${Tx("Aucun")}</em>`, 'data-goto="words"')}
+      ${INTRO_OCC[S.occ] ? recapRow(Tx("Introduction"), introCode() ? introRecap(introCode()) : `<em>${Tx("Aucune")}</em>`, 'data-goto="words"') : ""}
+      ${recapRow(Tx("Style"), styleRecap(), 'data-goto="style"')}
+      ${own(MC_FAMILLES, S.occ) ? recapRow(Tx("Chatons"), S.chatons ? Tx("Lilas et Praline accompagnent l'invitation") : `<em>${Tx("Sans chatons")}</em>`, 'data-goto="style"') : ""}
+      ${recapRow(Tx("Le Non"), Tx("{mode} · ton {ton}", {mode:esc(NO_MODES.find(m=>m.id===S.no).t), ton:esc(noTone(S.tone).t.toLowerCase())}), 'data-goto="no"')}
+      ${S.groupe ? recapRow(Tx("Réponses"), Tx("Chaque personne répond depuis le lien"), 'data-edit="2"')
+        : recapRow(Tx("Réponse via"), esc(CHANNELS.find(c=>c.id===S.ch).t)+(S.chId?" ("+esc(S.chId)+")":""), 'data-goto="reply"')
 }
     </ul>
     <details class="more" id="more" ${S.moreOpen?"open":""}>
-      <summary>Personnaliser davantage</summary>
+      <summary>${Tx("Personnaliser davantage")}</summary>
       ${section("occ","L'occasion",secOcc())}
-      ${section("words","Les mots",secWords())}
-      ${section("style","Le style",secStyle())}
-      ${section("plan","Le programme",secPlan())}
-      ${section("no","Le Non",secNo())}
-      ${section("reply","La réponse",secReply())}
+      ${section("words",Tx("Les mots"),secWords())}
+      ${section("style",Tx("Le style"),secStyle())}
+      ${section("plan",Tx("Le programme"),secPlan())}
+      ${section("no",Tx("Le Non"),secNo())}
+      ${section("reply",Tx("La réponse"),secReply())}
     </details>
     ${notifHTML()}
     <div class="btns" style="margin-top:18px">
-      <button type="button" class="btn" id="preview">Tester l'invitation</button>
-      <button type="button" class="btn primary ${S.link?"hidden":""}" id="make">Créer mon lien</button>
+      <button type="button" class="btn" id="preview">${Tx("Tester l'invitation")}</button>
+      <button type="button" class="btn primary ${S.link?"hidden":""}" id="make">${Tx("Créer mon lien")}</button>
     </div>
     ${readyHTML()}`;
   }
@@ -466,24 +466,24 @@ function notifHTML(){
   const st=notifSupport();
   if(S.groupe){
     if(S.notif===undefined) S.notif = st==="ok" && Notification.permission==="granted";
-    const note = st==="ios" ? "Sur iPhone, ajoute d'abord Ose Demander à ton écran d'accueil (bouton Partager, puis « Sur l'écran d'accueil »), puis crée ton invitation depuis l'appli."
-      : st==="refuse" ? "Les notifications sont bloquées pour ce site. Autorise-les dans les réglages de ton navigateur pour utiliser cette option."
-      : st==="non" || st==="integre" ? "Ce navigateur ne permet pas les notifications : ouvre « Mes invitations » pour voir les réponses."
-      : "Au plus une notification toutes les 15 minutes, avec le nombre de nouvelles réponses. La question reste sur cet appareil.";
+    const note = st==="ios" ? Tx("Sur iPhone, ajoute d'abord Ose Demander à ton écran d'accueil (bouton Partager, puis « Sur l'écran d'accueil »), puis crée ton invitation depuis l'appli.")
+      : st==="refuse" ? Tx("Les notifications sont bloquées pour ce site. Autorise-les dans les réglages de ton navigateur pour utiliser cette option.")
+      : st==="non" || st==="integre" ? Tx("Ce navigateur ne permet pas les notifications : ouvre « Mes invitations » pour voir les réponses.")
+      : Tx("Au plus une notification toutes les 15 minutes, avec le nombre de nouvelles réponses. La question reste sur cet appareil.");
     return `<div class="notif-opt ${S.link?"hidden":""}">
-      <label class="check"><input type="checkbox" id="notifMe" ${st==="ok"&&S.notif?"checked":""} ${st==="ok"?"":"disabled"}><span>🔔 Me prévenir des nouvelles réponses</span></label>
+      <label class="check"><input type="checkbox" id="notifMe" ${st==="ok"&&S.notif?"checked":""} ${st==="ok"?"":"disabled"}><span>${Tx("🔔 Me prévenir des nouvelles réponses")}</span></label>
       <p class="hint" id="notifNote">${note}</p>
     </div>`;
   }
   if(S.notif===undefined) S.notif = st==="ok" && Notification.permission==="granted";
-  const to=esc(S.to||"la personne invitée");
-  const note = st==="ios" ? "Sur iPhone, ajoute d'abord Ose Demander à ton écran d'accueil (bouton Partager, puis « Sur l'écran d'accueil »), puis crée ton invitation depuis l'appli."
-    : st==="refuse" ? "Les notifications sont bloquées pour ce site. Autorise-les dans les réglages de ton navigateur pour utiliser cette option."
-    : st==="non" ? "Ce navigateur ne permet pas les notifications : la réponse t'arrivera par message, comme d'habitude."
-    : Notification.permission==="granted" ? `Une seule notification, si ${to} choisit de te prévenir : sa réponse et le créneau, rien d'autre.`
-    : `Ton navigateur te demandera l'autorisation. Une seule notification, si ${to} choisit de te prévenir : sa réponse et le créneau, rien d'autre.`;
+  const to=esc(S.to||Tx("la personne invitée"));
+  const note = st==="ios" ? Tx("Sur iPhone, ajoute d'abord Ose Demander à ton écran d'accueil (bouton Partager, puis « Sur l'écran d'accueil »), puis crée ton invitation depuis l'appli.")
+    : st==="refuse" ? Tx("Les notifications sont bloquées pour ce site. Autorise-les dans les réglages de ton navigateur pour utiliser cette option.")
+    : st==="non" ? Tx("Ce navigateur ne permet pas les notifications : la réponse t'arrivera par message, comme d'habitude.")
+    : Notification.permission==="granted" ? Tx("Une seule notification, si {pour} choisit de te prévenir : sa réponse et le créneau, rien d'autre.", {pour:to})
+    : Tx("Ton navigateur te demandera l'autorisation. Une seule notification, si {pour} choisit de te prévenir : sa réponse et le créneau, rien d'autre.", {pour:to});
   return `<div class="notif-opt ${S.link?"hidden":""}">
-      <label class="check"><input type="checkbox" id="notifMe" ${st==="ok"&&S.notif?"checked":""} ${st==="ok"?"":"disabled"}><span>🔔 Me prévenir dès que ${to} répond</span></label>
+      <label class="check"><input type="checkbox" id="notifMe" ${st==="ok"&&S.notif?"checked":""} ${st==="ok"?"":"disabled"}><span>${Tx("🔔 Me prévenir dès que {pour} répond", {pour:to})}</span></label>
       <p class="hint" id="notifNote">${note}</p>
     </div>`;
 }
@@ -491,61 +491,61 @@ const whenList = () => S.choose ? S.slots.filter(s=>s.d&&s.t).map(s=>[s.d,s.t]) 
 /* Invitation de groupe : le lien invités (à partager) et, à part, le lien organisateur (à garder pour soi) */
 function readyGroupeHTML(share){
   return `<div id="result" class="ready ${S.link?"":"hidden"}">
-      <h3 class="ready-title" tabindex="-1">Ton lien est prêt 💌</h3>
-      <p class="ready-lead">Partage-le dans ton groupe : chaque personne pourra répondre${share ? `, avec le message «&nbsp;${esc(shareText())}&nbsp;»` : ""}.</p>
+      <h3 class="ready-title" tabindex="-1">${Tx("Ton lien est prêt 💌")}</h3>
+      <p class="ready-lead">${share ? Tx("Partage-le dans ton groupe : chaque personne pourra répondre, avec le message «&nbsp;{message}&nbsp;».", {message:esc(shareText())}) : Tx("Partage-le dans ton groupe : chaque personne pourra répondre.")}</p>
       <div class="ready-btns">
-        ${share ? `<button type="button" class="btn primary" id="share">Partager le lien</button>
-        <button type="button" class="btn" id="copy">Copier le lien</button>`
-        : `<button type="button" class="btn primary" id="copy">Copier le lien</button>`}
-        <button type="button" class="btn" id="imgOpen">Partager en image</button>
+        ${share ? `<button type="button" class="btn primary" id="share">${Tx("Partager le lien")}</button>
+        <button type="button" class="btn" id="copy">${Tx("Copier le lien")}</button>`
+        : `<button type="button" class="btn primary" id="copy">${Tx("Copier le lien")}</button>`}
+        <button type="button" class="btn" id="imgOpen">${Tx("Partager en image")}</button>
       </div>
       <div class="linkbox one" id="linkbox">${esc(S.link)}</div>
-      <button type="button" class="linkbtn" id="showLink" aria-expanded="false" aria-controls="linkbox">Afficher le lien en entier</button>
+      <button type="button" class="linkbtn" id="showLink" aria-expanded="false" aria-controls="linkbox">${Tx("Afficher le lien en entier")}</button>
       <p class="hint" id="shortNote"></p>
       <p class="hint" id="notifDone"></p>
       <div class="orga-box">
-        <h4>Ton lien organisateur</h4>
-        <p class="orga-warn">🔑 Garde ce lien pour toi : il permet de lire les réponses.</p>
+        <h4>${Tx("Ton lien organisateur")}</h4>
+        <p class="orga-warn">${Tx("🔑 Garde ce lien pour toi : il permet de lire les réponses.")}</p>
         <div class="ready-btns">
-          <button type="button" class="btn" id="orgaCopy">Copier mon lien organisateur</button>
-          ${share ? `<button type="button" class="btn" id="orgaShare">M'envoyer ce lien</button>` : ""}
+          <button type="button" class="btn" id="orgaCopy">${Tx("Copier mon lien organisateur")}</button>
+          ${share ? `<button type="button" class="btn" id="orgaShare">${Tx("M'envoyer ce lien")}</button>` : ""}
         </div>
-        <p class="hint">Il est aussi gardé dans « Mes invitations », sur cet appareil. Avec lui, tu retrouves les réponses sur un autre appareil.</p>
+        <p class="hint">${Tx("Il est aussi gardé dans « Mes invitations », sur cet appareil. Avec lui, tu retrouves les réponses sur un autre appareil.")}</p>
       </div>
       <p class="hint" id="savedNote"></p>
-      <p class="hint">Toute personne qui a le lien du groupe peut lire l'invitation et y répondre.</p>
+      <p class="hint">${Tx("Toute personne qui a le lien du groupe peut lire l'invitation et y répondre.")}</p>
     </div>`;
 }
 /* Le lien est prêt : une seule action principale (Partager si le téléphone le permet, sinon Copier),
    le message qui part avec le lien, et l'adresse repliée sur une ligne (elle est longue et intimidante) */
-const shareText = () => S.groupe ? `${S.to}, j'ai une question pour vous 💌` : `${S.to}, j'ai une question pour toi 💌`;
+const shareText = () => S.groupe ? Tx("{pour}, j'ai une question pour vous 💌", {pour:S.to}) : Tx("{pour}, j'ai une question pour toi 💌", {pour:S.to});
 function readyHTML(){
   const share=!!navigator.share;
   if(S.groupe) return readyGroupeHTML(share);
   return `<div id="result" class="ready ${S.link?"":"hidden"}">
-      <h3 class="ready-title" tabindex="-1">Ton lien est prêt 💌</h3>
+      <h3 class="ready-title" tabindex="-1">${Tx("Ton lien est prêt 💌")}</h3>
       <p class="ready-lead">${share
-        ? `Envoie-le à ${esc(S.to)} : il partira avec le message « ${esc(shareText())} ».`
-        : `Copie-le, puis colle-le dans ta conversation avec ${esc(S.to)}.`}</p>
+        ? Tx("Envoie-le à {pour} : il partira avec le message « {message} ».", {pour:esc(S.to), message:esc(shareText())})
+        : Tx("Copie-le, puis colle-le dans ta conversation avec {pour}.", {pour:esc(S.to)})}</p>
       <div class="ready-btns">
-        ${share ? `<button type="button" class="btn primary" id="share">Partager le lien</button>
-        <button type="button" class="btn" id="copy">Copier le lien</button>`
-        : `<button type="button" class="btn primary" id="copy">Copier le lien</button>`}
-        <button type="button" class="btn" id="imgOpen">Partager en image</button>
+        ${share ? `<button type="button" class="btn primary" id="share">${Tx("Partager le lien")}</button>
+        <button type="button" class="btn" id="copy">${Tx("Copier le lien")}</button>`
+        : `<button type="button" class="btn primary" id="copy">${Tx("Copier le lien")}</button>`}
+        <button type="button" class="btn" id="imgOpen">${Tx("Partager en image")}</button>
       </div>
       <div class="linkbox one" id="linkbox">${esc(S.link)}</div>
-      <button type="button" class="linkbtn" id="showLink" aria-expanded="false" aria-controls="linkbox">Afficher le lien en entier</button>
+      <button type="button" class="linkbtn" id="showLink" aria-expanded="false" aria-controls="linkbox">${Tx("Afficher le lien en entier")}</button>
       <p class="hint" id="shortNote"></p>
       <p class="hint" id="notifDone"></p>
       <p class="hint" id="savedNote"></p>
-      <p class="hint">Toute personne qui a ce lien peut lire l'invitation : ne le partage qu'avec la bonne personne.</p>
+      <p class="hint">${Tx("Toute personne qui a ce lien peut lire l'invitation : ne le partage qu'avec la bonne personne.")}</p>
     </div>`;
 }
 const themeName = id => (THEMES.find(t=>t.id===id)||THEMES[0]).name;
-const noLabel = id => "le Non "+NO_MODES.find(m=>m.id===id).t.replace(/^Il /,"");
-function advNote(text, sec){ return `<div class="adv"><span>${esc(text)}</span><button type="button" class="linkbtn" data-goto="${sec}">Modifier</button></div>`; }
+const noLabel = id => Tx("le Non {mode}", {mode:NO_MODES.find(m=>m.id===id).t.replace(/^Il /,"")});
+function advNote(text, sec){ return `<div class="adv"><span>${esc(text)}</span><button type="button" class="linkbtn" data-goto="${sec}">${Tx("Modifier")}</button></div>`; }
 function recapRow(label, value, attr){
-  return `<li><div><b>${label}</b><span>${value}</span></div><button type="button" class="linkbtn" ${attr} aria-label="Modifier : ${label}">Modifier</button></li>`;
+  return `<li><div><b>${label}</b><span>${value}</span></div><button type="button" class="linkbtn" ${attr} aria-label="${Tx("Modifier : {quoi}", {quoi:label})}">${Tx("Modifier")}</button></li>`;
 }
 function section(key, title, body){
   return `<details class="sec" name="perso" data-sec="${key}" ${S.open.has(key)?"open":""}><summary>${title}</summary>
@@ -555,18 +555,18 @@ function section(key, title, body){
 /* ---------- Aperçu (statique, mis à jour pendant la saisie) ---------- */
 function previewHTML(){
   const occ=occLabel(), initial=(S.from||"?").trim().charAt(0).toUpperCase();
-  return `<div class="preview" aria-label="Aperçu de l'invitation">
-    <p class="pv-env">${sealHTML(S.occ, S.em, initial)}Sur l'enveloppe</p>
+  return `<div class="preview" aria-label="${Tx("Aperçu de l'invitation")}">
+    <p class="pv-env">${sealHTML(S.occ, S.em, initial)}${Tx("Sur l'enveloppe")}</p>
     <div class="pv-stage${S.chatons && own(MC_FAMILLES, S.occ) ? " mc-on" : ""}">${sceneWallCopy(S.theme)}${sceneSignHTML(S.theme, REDUCED ? "0" : S.anim)}
     <div class="ticket">
-      <div class="stub"><div>De<b>${esc(S.from)}</b></div><div style="text-align:right">Pour<b>${esc(S.to)}</b></div></div>
+      <div class="stub"><div>${Tx("De")}<b>${esc(S.from)}</b></div><div style="text-align:right">${Tx("Pour")}<b>${esc(S.to)}</b></div></div>
       <div class="perf" aria-hidden="true"></div>
       <div class="main">
         ${occ?`<p class="occ">${esc(occ)}</p>`:""}
         <p class="question" id="pvQ">${esc(S.q)}</p>
         <p class="handnote" id="pvMsg" ${S.msg&&!S.hidden?"":"hidden"}>${esc(S.msg)}</p>
-        <p class="hint" id="pvHidden" ${S.msg&&S.hidden?"":"hidden"}>🔒 Message caché jusqu'au Oui</p>
-        <div class="answer" aria-hidden="true"><span class="yes">Oui</span><span class="no">Non</span></div>
+        <p class="hint" id="pvHidden" ${S.msg&&S.hidden?"":"hidden"}>${Tx("🔒 Message caché jusqu'au Oui")}</p>
+        <div class="answer" aria-hidden="true"><span class="yes">${Tx("Oui")}</span><span class="no">${Tx("Non")}</span></div>
         <p class="sign" id="pvSign" ${S.sg?"":"hidden"}>${esc(S.sg)}</p>
       </div>
     </div>
@@ -574,162 +574,162 @@ function previewHTML(){
   </div>`;
 }
 function whenRecap(){
-  return S.choose ? S.slots.filter(s=>s.d&&s.t).map(s=>esc(frDate(s.d)+" à "+frTime(s.t))).join("<br>")+"<br><em>Au choix</em>"
-    : esc(frDate(S.date)+" à "+frTime(S.time));
+  return S.choose ? S.slots.filter(s=>s.d&&s.t).map(s=>esc(Tx("{date} à {heure}", {date:frDate(s.d), heure:frTime(s.t)}))).join("<br>")+`<br><em>${Tx("Au choix")}</em>`
+    : esc(Tx("{date} à {heure}", {date:frDate(S.date), heure:frTime(S.time)}));
 }
 function styleRecap(){
   const a=ACCENTS.find(x=>x.id===S.ac);
-  return [themeName(S.theme), a ? "accent "+a.name : "", "enveloppe "+(S.em||"avec l'initiale"),
-    S.sg ? "signé « "+S.sg+" »" : "", {n:"",d:"animations discrètes","0":"sans animation"}[S.anim], S.snd ? "" : "sans son"].filter(Boolean).map(esc).join(" · ");
+  return [themeName(S.theme), a ? Tx("accent {nom}", {nom:a.name}) : "", Tx("enveloppe {cachet}", {cachet:S.em||Tx("avec l'initiale")}),
+    S.sg ? Tx("signé « {signature} »", {signature:S.sg}) : "", {n:"",d:Tx("animations discrètes"),"0":Tx("sans animation")}[S.anim], S.snd ? "" : Tx("sans son")].filter(Boolean).map(esc).join(" · ");
 }
 
 /* ---------- Sections de « Personnaliser davantage » ---------- */
 function dateTimeHTML(){
-  return `<label class="field"><span>Date</span><input class="input" type="date" id="date" min="${todayISO()}" value="${esc(S.date)}"></label>
-    <div class="field"><span>Heure</span>
+  return `<label class="field"><span>${Tx("Date")}</span><input class="input" type="date" id="date" min="${todayISO()}" value="${esc(S.date)}"></label>
+    <div class="field"><span>${Tx("Heure")}</span>
       <div class="chips">${HOURS.map(h=>`<button type="button" class="chip" data-hour="${h}" aria-pressed="${S.time===h}">${frTime(h)}</button>`).join("")}</div>
     </div>
-    <label class="field"><span>Ou une heure précise</span><input class="input" type="time" id="time" value="${esc(S.time)}" style="max-width:180px"></label>`;
+    <label class="field"><span>${Tx("Ou une heure précise")}</span><input class="input" type="time" id="time" value="${esc(S.time)}" style="max-width:180px"></label>`;
 }
 /* Écran « Quand et où » : une date et une heure, ou 2 à 3 créneaux au choix */
 function whenHTML(){
   if(S.groupe) S.choose=false; // invitation de groupe : un seul créneau
-  return `${S.groupe ? "" : `<label class="check"><input type="checkbox" id="choose" ${S.choose?"checked":""}><span>Lui laisser choisir parmi plusieurs créneaux</span></label>`}
+  return `${S.groupe ? "" : `<label class="check"><input type="checkbox" id="choose" ${S.choose?"checked":""}><span>${Tx("Lui laisser choisir parmi plusieurs créneaux")}</span></label>`}
     ${!S.choose ? dateTimeHTML() : `
-      <p class="hint" style="margin:0 0 12px">Propose 2 ou 3 créneaux : le choix se fera après le Oui.</p>
+      <p class="hint" style="margin:0 0 12px">${Tx("Propose 2 ou 3 créneaux : le choix se fera après le Oui.")}</p>
       ${S.slots.map((sl,i)=>`<div class="slot-box" data-slot="${i}">
-        <header>Créneau ${i+1}${i>=2 ? `<button type="button" class="linkbtn" data-delslot="${i}">Retirer</button>` : ""}</header>
+        <header>${Tx("Créneau {n}", {n:i+1})}${i>=2 ? `<button type="button" class="linkbtn" data-delslot="${i}">${Tx("Retirer")}</button>` : ""}</header>
         <div class="row2">
-          <label class="field"><span>Date</span><input class="input" type="date" data-sl="d" min="${todayISO()}" value="${esc(sl.d)}"></label>
-          <label class="field"><span>Heure</span><input class="input" type="time" data-sl="t" value="${esc(sl.t)}"></label>
+          <label class="field"><span>${Tx("Date")}</span><input class="input" type="date" data-sl="d" min="${todayISO()}" value="${esc(sl.d)}"></label>
+          <label class="field"><span>${Tx("Heure")}</span><input class="input" type="time" data-sl="t" value="${esc(sl.t)}"></label>
         </div>
       </div>`).join("")}
-      ${S.slots.length<3 ? `<button type="button" class="btn" id="addSlot" style="width:100%;margin-bottom:16px">Ajouter un 3ᵉ créneau</button>` : ""}`}`;
+      ${S.slots.length<3 ? `<button type="button" class="btn" id="addSlot" style="width:100%;margin-bottom:16px">${Tx("Ajouter un 3ᵉ créneau")}</button>` : ""}`}`;
 }
 function visBlock(key, label, ph, it, reveal=true){
   if(!reveal && it.v==="r")
-    return advNote(`${label} : révélé le ${(it.at||"").replace("T"," à ")}.`, "plan");
+    return advNote(Tx("{quoi} : révélé le {quand}.", {quoi:label, quand:(it.at||"").replace("T"," à ")}), "plan");
   return `<div class="vis-box" data-vis="${key}">
     <div class="field"><span>${label}</span>
-      <div class="seg" role="group" aria-label="Visibilité : ${label}">
-        <button type="button" data-v="v" aria-pressed="${it.v==="v"}">Visible</button>
-        <button type="button" data-v="s" aria-pressed="${it.v==="s"}">Surprise</button>
-        ${reveal ? `<button type="button" data-v="r" aria-pressed="${it.v==="r"}">Révélé plus tard</button>` : ""}
+      <div class="seg" role="group" aria-label="${Tx("Visibilité : {quoi}", {quoi:label})}">
+        <button type="button" data-v="v" aria-pressed="${it.v==="v"}">${Tx("Visible")}</button>
+        <button type="button" data-v="s" aria-pressed="${it.v==="s"}">${Tx("Surprise")}</button>
+        ${reveal ? `<button type="button" data-v="r" aria-pressed="${it.v==="r"}">${Tx("Révélé plus tard")}</button>` : ""}
       </div>
-      <p class="vis-note">${it.v==="v" ? "Affiché dès le Oui." : it.v==="s" ? "Jamais affiché ni inclus dans le lien. Tu peux donner un indice." : "Caché, puis révélé automatiquement à l'heure que tu choisis."}</p>
-      ${it.v==="r" ? `<p class="vis-note">Le contenu est dans le lien, caché pour qu'on ne le voie pas par accident. Pour un secret absolu, choisis « Surprise » : rien n'est alors dans le lien.</p>` : ""}
+      <p class="vis-note">${it.v==="v" ? Tx("Affiché dès le Oui.") : it.v==="s" ? Tx("Jamais affiché ni inclus dans le lien. Tu peux donner un indice.") : Tx("Caché, puis révélé automatiquement à l'heure que tu choisis.")}</p>
+      ${it.v==="r" ? `<p class="vis-note">${Tx("Le contenu est dans le lien, caché pour qu'on ne le voie pas par accident. Pour un secret absolu, choisis « Surprise » : rien n'est alors dans le lien.")}</p>` : ""}
     </div>
     ${it.v!=="s" ? `<label class="field"><span class="sr">${label}</span><input class="input" data-k="x" maxlength="120" placeholder="${ph}" value="${esc(it.x)}"></label>` : ""}
-    ${it.v!=="v" ? `<label class="field"><span>Indice <em>(facultatif)</em></span><input class="input" data-k="h" maxlength="100" placeholder="Ex. Prévois des baskets" value="${esc(it.h)}"></label>` : ""}
-    ${it.v==="r" ? `<label class="field"><span>Révéler le</span><input class="input" type="datetime-local" data-k="at" value="${esc(it.at)}"></label>` : ""}
+    ${it.v!=="v" ? `<label class="field"><span>${Tx("Indice")} <em>${Tx("(facultatif)")}</em></span><input class="input" data-k="h" maxlength="100" placeholder="${Tx("Ex. Prévois des baskets")}" value="${esc(it.h)}"></label>` : ""}
+    ${it.v==="r" ? `<label class="field"><span>${Tx("Révéler le")}</span><input class="input" type="datetime-local" data-k="at" value="${esc(it.at)}"></label>` : ""}
   </div>`;
 }
 function secPlan(){
-  return `<div class="seg" role="group" aria-label="Type de plan">
-      <button type="button" data-mode="one" aria-pressed="${S.mode==="one"}">Une activité</button>
-      <button type="button" data-mode="prog" aria-pressed="${S.mode==="prog"}">Un programme (plusieurs étapes)</button>
+  return `<div class="seg" role="group" aria-label="${Tx("Type de plan")}">
+      <button type="button" data-mode="one" aria-pressed="${S.mode==="one"}">${Tx("Une activité")}</button>
+      <button type="button" data-mode="prog" aria-pressed="${S.mode==="prog"}">${Tx("Un programme (plusieurs étapes)")}</button>
     </div>
     ${S.mode==="one" ? `
-      ${visBlock("act","Ce qui est prévu","Ex. Escape game, dîner, cinéma…",S.act)}
-      ${visBlock("lieu","Le lieu","Ex. Le Petit Bistrot, 12 rue de Charonne, Paris",S.lieu)}
-      <label class="field"><span>Détails <em>(facultatif)</em></span><textarea class="input" id="details" maxlength="200" placeholder="Ex. Tenue chic, je réserve la table">${esc(S.details)}</textarea></label>
+      ${visBlock("act",Tx("Ce qui est prévu"),Tx("Ex. Escape game, dîner, cinéma…"),S.act)}
+      ${visBlock("lieu",Tx("Le lieu"),Tx("Ex. Le Petit Bistrot, 12 rue de Charonne, Paris"),S.lieu)}
+      <label class="field"><span>${Tx("Détails")} <em>${Tx("(facultatif)")}</em></span><textarea class="input" id="details" maxlength="200" placeholder="${Tx("Ex. Tenue chic, je réserve la table")}">${esc(S.details)}</textarea></label>
     ` : `
       ${S.steps.map((st,i)=>`
       <div class="prog-step" data-step="${i}">
-        <header>Étape ${i+1}${S.steps.length>1?`<button type="button" class="linkbtn" data-del="${i}">Retirer</button>`:""}</header>
+        <header>${Tx("Étape {n}", {n:i+1})}${S.steps.length>1?`<button type="button" class="linkbtn" data-del="${i}">${Tx("Retirer")}</button>`:""}</header>
         <div class="row2">
-          <label class="field"><span>Vers quelle heure</span><input class="input" data-s="h" maxlength="20" placeholder="Ex. 11 h, midi" value="${esc(st.h)}"></label>
-          <div class="field"><span>Visibilité</span>
-            <div class="seg" role="group" aria-label="Visibilité de l'étape ${i+1}">
-              <button type="button" data-sv="v" aria-pressed="${st.v==="v"}">Visible</button>
-              <button type="button" data-sv="s" aria-pressed="${st.v==="s"}">Surprise</button>
-              <button type="button" data-sv="r" aria-pressed="${st.v==="r"}">Plus tard</button>
+          <label class="field"><span>${Tx("Vers quelle heure")}</span><input class="input" data-s="h" maxlength="20" placeholder="${Tx("Ex. 11 h, midi")}" value="${esc(st.h)}"></label>
+          <div class="field"><span>${Tx("Visibilité")}</span>
+            <div class="seg" role="group" aria-label="${Tx("Visibilité de l'étape {n}", {n:i+1})}">
+              <button type="button" data-sv="v" aria-pressed="${st.v==="v"}">${Tx("Visible")}</button>
+              <button type="button" data-sv="s" aria-pressed="${st.v==="s"}">${Tx("Surprise")}</button>
+              <button type="button" data-sv="r" aria-pressed="${st.v==="r"}">${Tx("Plus tard")}</button>
             </div></div>
         </div>
-        ${st.v!=="s" ? `<label class="field"><span>Activité</span><input class="input" data-s="a" maxlength="80" placeholder="Ex. Brunch" value="${esc(st.a)}"></label>
-        <label class="field"><span>Lieu <em>(facultatif)</em></span><input class="input" data-s="l" maxlength="120" placeholder="Ex. Café Oberkampf, Paris" value="${esc(st.l)}"></label>` : ""}
-        ${st.v!=="v" ? `<label class="field"><span>Indice <em>(facultatif)</em></span><input class="input" data-s="hint" maxlength="100" placeholder="Ex. Prépare ton cerveau" value="${esc(st.hint)}"></label>` : ""}
-        ${st.v==="r" ? `<label class="field"><span>Révéler le</span><input class="input" type="datetime-local" data-s="at" value="${esc(st.at)}"></label>
-        <p class="vis-note">Le contenu est dans le lien, caché pour qu'on ne le voie pas par accident. Pour un secret absolu, choisis « Surprise » : rien n'est alors dans le lien.</p>` : ""}
+        ${st.v!=="s" ? `<label class="field"><span>${Tx("Activité")}</span><input class="input" data-s="a" maxlength="80" placeholder="${Tx("Ex. Brunch")}" value="${esc(st.a)}"></label>
+        <label class="field"><span>${Tx("Lieu")} <em>${Tx("(facultatif)")}</em></span><input class="input" data-s="l" maxlength="120" placeholder="${Tx("Ex. Café Oberkampf, Paris")}" value="${esc(st.l)}"></label>` : ""}
+        ${st.v!=="v" ? `<label class="field"><span>${Tx("Indice")} <em>${Tx("(facultatif)")}</em></span><input class="input" data-s="hint" maxlength="100" placeholder="${Tx("Ex. Prépare ton cerveau")}" value="${esc(st.hint)}"></label>` : ""}
+        ${st.v==="r" ? `<label class="field"><span>${Tx("Révéler le")}</span><input class="input" type="datetime-local" data-s="at" value="${esc(st.at)}"></label>
+        <p class="vis-note">${Tx("Le contenu est dans le lien, caché pour qu'on ne le voie pas par accident. Pour un secret absolu, choisis « Surprise » : rien n'est alors dans le lien.")}</p>` : ""}
       </div>`).join("")}
-      ${S.steps.length<6 ? `<button type="button" class="btn" id="addStep" style="width:100%;margin-bottom:18px">Ajouter une étape</button>` : `<p class="hint">6 étapes maximum, pour que le lien reste partageable.</p>`}
-      <p class="group-title">Infos pour la journée <em style="font-weight:400;color:var(--muted)">(facultatif)</em></p>
+      ${S.steps.length<6 ? `<button type="button" class="btn" id="addStep" style="width:100%;margin-bottom:18px">${Tx("Ajouter une étape")}</button>` : `<p class="hint">${Tx("6 étapes maximum, pour que le lien reste partageable.")}</p>`}
+      <p class="group-title">${Tx("Infos pour la journée")} <em style="font-weight:400;color:var(--muted)">${Tx("(facultatif)")}</em></p>
       <div class="row2">
-        <label class="field"><span>Fin vers</span><input class="input" type="time" id="end" value="${esc(S.end)}"></label>
-        <label class="field"><span>Point de départ</span><input class="input" id="meet" maxlength="100" placeholder="Ex. Je passe te chercher" value="${esc(S.meet)}"></label>
+        <label class="field"><span>${Tx("Fin vers")}</span><input class="input" type="time" id="end" value="${esc(S.end)}"></label>
+        <label class="field"><span>${Tx("Point de départ")}</span><input class="input" id="meet" maxlength="100" placeholder="${Tx("Ex. Je passe te chercher")}" value="${esc(S.meet)}"></label>
       </div>
-      <label class="field"><span>À prévoir</span><input class="input" id="bring" maxlength="100" placeholder="Ex. Tenue confortable, maillot de bain" value="${esc(S.bring)}"></label>
+      <label class="field"><span>${Tx("À prévoir")}</span><input class="input" id="bring" maxlength="100" placeholder="${Tx("Ex. Tenue confortable, maillot de bain")}" value="${esc(S.bring)}"></label>
     `}`;
 }
 function secOcc(){
   return `${OCCASIONS.map(g=>`<p class="group-title">${g.cat}</p><div class="chips">${g.items.filter(o=>!o.hide && ((!o.old && seasonOpen(o.id))||S.occ===o.id)).map(o=>`<button type="button" class="chip" data-occ="${o.id}" aria-pressed="${S.occ===o.id}">${o.label}</button>`).join("")}</div>`).join("")}
-    ${S.occ==="libre" ? `<label class="field" style="margin-top:14px"><span>Laquelle ?</span><input class="input" id="occFree" maxlength="40" placeholder="Ex. Ma pendaison de crémaillère" value="${esc(S.occFree)}"></label>` : ""}`;
+    ${S.occ==="libre" ? `<label class="field" style="margin-top:14px"><span>${Tx("Laquelle ?")}</span><input class="input" id="occFree" maxlength="40" placeholder="${Tx("Ex. Ma pendaison de crémaillère")}" value="${esc(S.occFree)}"></label>` : ""}`;
 }
 function secWords(){
   const o=OCC[S.occ]; const cat=o?o.cat:"Autre";
-  if(!S.qEdited) S.q = o ? o.q : "Tu dis oui ?";
-  return `<label class="field"><span>La question</span><input class="input" id="q" maxlength="80" value="${esc(S.q)}"></label>
-    <label class="field"><span>Ton message <em>(facultatif)</em></span><textarea class="input" id="msg" maxlength="300" placeholder="Écris un petit mot…">${esc(S.msg)}</textarea><div class="counter" id="cnt">${S.msg.length} / 300</div></label>
-    <p class="group-title">Besoin d'inspiration ?</p>
+  if(!S.qEdited) S.q = o ? o.q : Tx("Tu dis oui ?");
+  return `<label class="field"><span>${Tx("La question")}</span><input class="input" id="q" maxlength="80" value="${esc(S.q)}"></label>
+    <label class="field"><span>${Tx("Ton message")} <em>${Tx("(facultatif)")}</em></span><textarea class="input" id="msg" maxlength="300" placeholder="${Tx("Écris un petit mot…")}">${esc(S.msg)}</textarea><div class="counter" id="cnt">${S.msg.length} / 300</div></label>
+    <p class="group-title">${Tx("Besoin d'inspiration ?")}</p>
     <div class="chips" style="margin-bottom:16px">${MSG_SUGG[cat].map((m,i)=>`<button type="button" class="chip" data-sugg="${i}">${esc(m)}</button>`).join("")}</div>
-    <label class="check"><input type="checkbox" id="hidden" ${S.hidden?"checked":""}><span>Garder le message caché jusqu'au Oui</span></label>
-    ${INTRO_OCC[S.occ] ? `<p class="group-title">Introduction</p>
-    <label class="check"><input type="checkbox" id="intro" ${S.intro?"checked":""}><span>Montrer deux cartes avant la question</span></label>
-    <p class="hint">${introRecap(INTRO_OCC[S.occ])}. Elles peuvent toujours être passées.</p>` : ""}`;
+    <label class="check"><input type="checkbox" id="hidden" ${S.hidden?"checked":""}><span>${Tx("Garder le message caché jusqu'au Oui")}</span></label>
+    ${INTRO_OCC[S.occ] ? `<p class="group-title">${Tx("Introduction")}</p>
+    <label class="check"><input type="checkbox" id="intro" ${S.intro?"checked":""}><span>${Tx("Montrer deux cartes avant la question")}</span></label>
+    <p class="hint">${Tx("{cartes}. Elles peuvent toujours être passées.", {cartes:introRecap(INTRO_OCC[S.occ])})}</p>` : ""}`;
 }
 /* Introduction choisie : le code de l'occasion si elle est activée, sinon 0 (directement la question) */
 const introCode = () => (S.intro && INTRO_OCC[S.occ]) || 0;
-const introRecap = c => LINK_INTRO[c].map(t=>`« ${esc(t.replace("{pour}", S.to||"…"))} »`).join(" puis ");
+const introRecap = c => LINK_INTRO[c].map(t=>Tx("« {texte} »", {texte:esc(t.replace("{pour}", S.to||"…"))})).join(Tx(" puis "));
 function secStyle(){
   const th=THEMES.find(t=>t.id===S.theme)||THEMES[0], initial=(S.from||"?").trim().charAt(0).toUpperCase();
-  return `<p class="group-title">Thème</p>
-    <div class="swatches">${THEMES.filter(t=>!t.season||seasonOpen(t.season)||S.theme===t.id).map(t=>`<button type="button" class="swatch" data-th="${t.id}" aria-pressed="${S.theme===t.id}" title="${t.name}" aria-label="Thème ${t.name}" style="background:linear-gradient(135deg,${t.c} 55%,${t.a} 55%)"></button>`).join("")}</div>
-    <p class="group-title">Couleur d'accent</p>
+  return `<p class="group-title">${Tx("Thème")}</p>
+    <div class="swatches">${THEMES.filter(t=>!t.season||seasonOpen(t.season)||S.theme===t.id).map(t=>`<button type="button" class="swatch" data-th="${t.id}" aria-pressed="${S.theme===t.id}" title="${t.name}" aria-label="${Tx("Thème {nom}", {nom:t.name})}" style="background:linear-gradient(135deg,${t.c} 55%,${t.a} 55%)"></button>`).join("")}</div>
+    <p class="group-title">${Tx("Couleur d'accent")}</p>
     <div class="swatches">
-      <button type="button" class="swatch acc" data-ac="" aria-pressed="${!S.ac}" title="Celle du thème" aria-label="Couleur du thème" style="background:${th.a}"></button>
+      <button type="button" class="swatch acc" data-ac="" aria-pressed="${!S.ac}" title="${Tx("Celle du thème")}" aria-label="${Tx("Couleur du thème")}" style="background:${th.a}"></button>
       ${ACCENTS.map(a=>{ const ok=accentOk(S.theme,a.id);
-        return `<button type="button" class="swatch acc" data-ac="${a.id}" aria-pressed="${S.ac===a.id}" title="${a.name}${ok?"":" : peu lisible avec ce thème"}" aria-label="Accent ${a.name}" style="background:${a.c}" ${ok?"":"disabled"}></button>`; }).join("")}
+        return `<button type="button" class="swatch acc" data-ac="${a.id}" aria-pressed="${S.ac===a.id}" title="${ok ? a.name : Tx("{nom} : peu lisible avec ce thème", {nom:a.name})}" aria-label="${Tx("Accent {nom}", {nom:a.name})}" style="background:${a.c}" ${ok?"":"disabled"}></button>`; }).join("")}
     </div>
-    <p class="hint">Les couleurs grisées seraient peu lisibles avec ce thème.</p>
-    <p class="group-title">Sur l'enveloppe</p>
+    <p class="hint">${Tx("Les couleurs grisées seraient peu lisibles avec ce thème.")}</p>
+    <p class="group-title">${Tx("Sur l'enveloppe")}</p>
     <div class="chips">
-      <button type="button" class="chip" data-em="" aria-pressed="${!S.em}">L'initiale (${esc(initial)})</button>
-      ${EMOJIS.filter(e=>emojiOpen(e)||S.em===e).map(e=>`<button type="button" class="chip emo" data-em="${e}" aria-pressed="${S.em===e}" aria-label="Emoji ${e}">${e}</button>`).join("")}
+      <button type="button" class="chip" data-em="" aria-pressed="${!S.em}">${Tx("L'initiale ({lettre})", {lettre:esc(initial)})}</button>
+      ${EMOJIS.filter(e=>emojiOpen(e)||S.em===e).map(e=>`<button type="button" class="chip emo" data-em="${e}" aria-pressed="${S.em===e}" aria-label="${Tx("Emoji {emoji}", {emoji:e})}">${e}</button>`).join("")}
     </div>
-    <label class="field" style="margin-top:16px"><span>Signature manuscrite <em>(facultatif)</em></span><input class="input" id="sg" maxlength="30" placeholder="Ex. Ton Keke" value="${esc(S.sg)}"></label>
-    <p class="group-title">Animations</p>
-    <div class="seg" role="group" aria-label="Animations">
-      <button type="button" data-anim="n" aria-pressed="${S.anim==="n"}">Normales</button>
-      <button type="button" data-anim="d" aria-pressed="${S.anim==="d"}">Discrètes</button>
-      <button type="button" data-anim="0" aria-pressed="${S.anim==="0"}">Aucune</button>
+    <label class="field" style="margin-top:16px"><span>${Tx("Signature manuscrite")} <em>${Tx("(facultatif)")}</em></span><input class="input" id="sg" maxlength="30" placeholder="${Tx("Ex. Ton Keke")}" value="${esc(S.sg)}"></label>
+    <p class="group-title">${Tx("Animations")}</p>
+    <div class="seg" role="group" aria-label="${Tx("Animations")}">
+      <button type="button" data-anim="n" aria-pressed="${S.anim==="n"}">${Tx("Normales")}</button>
+      <button type="button" data-anim="d" aria-pressed="${S.anim==="d"}">${Tx("Discrètes")}</button>
+      <button type="button" data-anim="0" aria-pressed="${S.anim==="0"}">${Tx("Aucune")}</button>
     </div>
-    <p class="hint">Le décor bouge en fond, et explose au moment du Oui. Choisis « Aucune » pour une invitation sobre.</p>
-    <label class="check" style="margin-top:14px"><input type="checkbox" id="sndInv" ${S.snd?"checked":""}><span>Sons dans l'invitation</span></label>
-    ${own(MC_FAMILLES, S.occ) ? `<label class="check" style="margin-top:14px"><input type="checkbox" id="mcInv" ${S.chatons?"checked":""}><span>Afficher les chatons</span></label>` : ""}`;
+    <p class="hint">${Tx("Le décor bouge en fond, et explose au moment du Oui. Choisis « Aucune » pour une invitation sobre.")}</p>
+    <label class="check" style="margin-top:14px"><input type="checkbox" id="sndInv" ${S.snd?"checked":""}><span>${Tx("Sons dans l'invitation")}</span></label>
+    ${own(MC_FAMILLES, S.occ) ? `<label class="check" style="margin-top:14px"><input type="checkbox" id="mcInv" ${S.chatons?"checked":""}><span>${Tx("Afficher les chatons")}</span></label>` : ""}`;
 }
 function secNo(){
   const t=noTone(S.tone);
   const ex = S.no==="supplie" ? t.beg.slice(0,3) : S.no==="transforme" ? [t.turn] : S.no==="retrecit" ? [t.lines[0], t.small] : t.lines.slice(0,3);
   return `<div class="cards">${NO_MODES.map(m=>`<button type="button" class="optcard" data-no="${m.id}" aria-pressed="${S.no===m.id}"><b>${m.t}</b><span>${m.d}</span></button>`).join("")}</div>
-    <p class="group-title">Le ton des messages</p>
-    <div class="chips" role="group" aria-label="Ton des messages">${NO_TONES.map(x=>`<button type="button" class="chip" data-tone="${x.id}" aria-pressed="${S.tone===x.id}">${x.t}</button>`).join("")}</div>
-    <p class="hint">Par exemple : ${ex.map(e=>`« ${esc(e)} »`).join(" · ")}</p>
-    <p class="hint">Quel que soit le mode, un lien discret permet toujours de répondre non pour de vrai.</p>`;
+    <p class="group-title">${Tx("Le ton des messages")}</p>
+    <div class="chips" role="group" aria-label="${Tx("Ton des messages")}">${NO_TONES.map(x=>`<button type="button" class="chip" data-tone="${x.id}" aria-pressed="${S.tone===x.id}">${x.t}</button>`).join("")}</div>
+    <p class="hint">${Tx("Par exemple : {exemples}", {exemples:ex.map(e=>Tx("« {texte} »", {texte:esc(e)})).join(" · ")})}</p>
+    <p class="hint">${Tx("Quel que soit le mode, un lien discret permet toujours de répondre non pour de vrai.")}</p>`;
 }
 function secReply(){
-  if(S.groupe) return `<p class="hint">Chaque personne répond depuis le lien, avec son prénom. Les réponses ne se lisent qu'avec ton lien organisateur.</p>`;
+  if(S.groupe) return `<p class="hint">${Tx("Chaque personne répond depuis le lien, avec son prénom. Les réponses ne se lisent qu'avec ton lien organisateur.")}</p>`;
   const ch=CHANNELS.find(c=>c.id===S.ch), tel=S.ch==="wa"||S.ch==="sms";
-  return `<div class="field"><span>Comment veux-tu recevoir la réponse ?</span>
+  return `<div class="field"><span>${Tx("Comment veux-tu recevoir la réponse ?")}</span>
       <div class="chips">${CHANNELS.map(c=>`<button type="button" class="chip" data-ch="${c.id}" aria-pressed="${S.ch===c.id}">${c.t}</button>`).join("")}</div>
-      <p class="hint">${S.ch==="any" ? "L'appli sera choisie au moment de répondre." : tel ? "Le message s'ouvrira déjà écrit, il n'y aura plus qu'à l'envoyer." : "Cette appli ne permet pas de pré-écrire le message : la réponse sera copiée, il suffira de la coller."}</p>
+      <p class="hint">${S.ch==="any" ? Tx("L'appli sera choisie au moment de répondre.") : tel ? Tx("Le message s'ouvrira déjà écrit, il n'y aura plus qu'à l'envoyer.") : Tx("Cette appli ne permet pas de pré-écrire le message : la réponse sera copiée, il suffira de la coller.")}</p>
     </div>
-    ${ch.need ? `<label class="field"><span>${tel?"Ton numéro":"Ton nom d'utilisateur"}</span><input class="input" id="chId" maxlength="40" placeholder="${ch.ph}" value="${esc(S.chId)}" ${tel?'inputmode="tel"':''}></label>
-    <p class="hint">Il sera inclus dans le lien, visible seulement par les personnes qui l'ont.</p>` : ""}`;
+    ${ch.need ? `<label class="field"><span>${tel?Tx("Ton numéro"):Tx("Ton nom d'utilisateur")}</span><input class="input" id="chId" maxlength="40" placeholder="${ch.ph}" value="${esc(S.chId)}" ${tel?'inputmode="tel"':''}></label>
+    <p class="hint">${Tx("Il sera inclus dans le lien, visible seulement par les personnes qui l'ont.")}</p>` : ""}`;
 }
-function occLabel(){ if(S.occ==="libre") return S.occFree || "Autre"; return OCC[S.occ]?.label || ""; }
-function itemRecap(it){ return it.v==="s" ? "Surprise"+(it.h?` (indice : ${esc(it.h)})`:"") : it.v==="r" ? `${esc(it.x)} <em>(révélé le ${esc(it.at.replace("T"," à "))})</em>` : esc(it.x); }
+function occLabel(){ if(S.occ==="libre") return S.occFree || Tx("Autre"); return OCC[S.occ]?.label || ""; }
+function itemRecap(it){ return it.v==="s" ? (it.h ? Tx("Surprise (indice : {indice})", {indice:esc(it.h)}) : Tx("Surprise")) : it.v==="r" ? `${esc(it.x)} <em>${Tx("(révélé le {quand})", {quand:esc(it.at.replace("T"," à "))})}</em>` : esc(it.x); }
 function recapPlan(){
-  return S.steps.map(st=>`${esc(st.h||"?")} : ${st.v==="s"?"Surprise":esc(st.a)}${st.v==="r"?" <em>(révélé plus tard)</em>":""}`).join("<br>");
+  return S.steps.map(st=>`${esc(st.h||"?")} : ${st.v==="s"?Tx("Surprise"):esc(st.a)}${st.v==="r"?` <em>${Tx("(révélé plus tard)")}</em>`:""}`).join("<br>");
 }
 
 /* ---------- Lecture et vérification ---------- */
@@ -755,36 +755,37 @@ function readAll(){
 }
 /* Chaque vérification indique où corriger : un écran (nombre) ou une section de « Personnaliser davantage » */
 const CHECKS = {
-  who(){ if(!S.to||!S.from) return {m:"Indique vos deux prénoms (ou surnoms).", go:2}; },
-  occ(){ if(!S.occ) return {m:"Choisis une occasion.", go:"occ"}; },
+  who(){ if(!S.to||!S.from) return {m:Tx("Indique vos deux prénoms (ou surnoms)."), go:2}; },
+  occ(){ if(!S.occ) return {m:Tx("Choisis une occasion."), go:"occ"}; },
   when(){
     const go=3;
-    if(!S.choose){ if(!S.date) return {m:"Choisis une date.",go}; if(S.date<todayISO()) return {m:"Cette date est déjà passée.",go}; if(!S.time) return {m:"Choisis une heure.",go}; }
+    if(!S.choose){ if(!S.date) return {m:Tx("Choisis une date."),go}; if(S.date<todayISO()) return {m:Tx("Cette date est déjà passée."),go}; if(!S.time) return {m:Tx("Choisis une heure."),go}; }
     else {
       const half=S.slots.findIndex(s=>!!s.d!==!!s.t);
-      if(half>=0) return {m:`Le créneau ${half+1} est incomplet : indique la date et l'heure${half>=2?", ou retire-le":""}.`,go};
+      if(half>=0) return {m:half>=2 ? Tx("Le créneau {n} est incomplet : indique la date et l'heure, ou retire-le.", {n:half+1}) : Tx("Le créneau {n} est incomplet : indique la date et l'heure.", {n:half+1}),go};
       const ok=S.slots.filter(s=>s.d&&s.t);
-      if(ok.length<2) return {m:"Propose au moins deux créneaux complets (date et heure).",go};
-      if(ok.some(s=>s.d<todayISO())) return {m:"Un des créneaux est déjà passé.",go};
-      if(new Set(ok.map(s=>s.d+" "+s.t)).size<ok.length) return {m:"Deux créneaux sont identiques.",go};
+      if(ok.length<2) return {m:Tx("Propose au moins deux créneaux complets (date et heure)."),go};
+      if(ok.some(s=>s.d<todayISO())) return {m:Tx("Un des créneaux est déjà passé."),go};
+      if(new Set(ok.map(s=>s.d+" "+s.t)).size<ok.length) return {m:Tx("Deux créneaux sont identiques."),go};
     }
   },
   plan(){
     const now=new Date(), futureOk=at=>at && new Date(at)>now;
     if(S.mode==="one"){
-      if(S.act.v!=="s" && !S.act.x) return {m:"Décris ce qui est prévu, ou choisis « Surprise ».", go:S.act.v==="r"?"plan":3};
-      for(const [k,n] of [["act","ce qui est prévu"],["lieu","le lieu"]]){ const it=S[k];
-        if(it.v==="r" && !it.x) return {m:`Indique ${n} à révéler.`, go:"plan"};
-        if(it.v==="r" && !futureOk(it.at)) return {m:`Choisis une date de révélation à venir pour ${n}.`, go:"plan"}; }
+      if(S.act.v!=="s" && !S.act.x) return {m:Tx("Décris ce qui est prévu, ou choisis « Surprise »."), go:S.act.v==="r"?"plan":3};
+      for(const [k,m] of [["act",[Tx("Indique ce qui est prévu à révéler."), Tx("Choisis une date de révélation à venir pour ce qui est prévu.")]],
+        ["lieu",[Tx("Indique le lieu à révéler."), Tx("Choisis une date de révélation à venir pour le lieu.")]]]){ const it=S[k];
+        if(it.v==="r" && !it.x) return {m:m[0], go:"plan"};
+        if(it.v==="r" && !futureOk(it.at)) return {m:m[1], go:"plan"}; }
     } else {
       for(const [i,st] of S.steps.entries()){
-        if(st.v!=="s" && !st.a) return {m:`Indique l'activité de l'étape ${i+1}, ou choisis « Surprise ».`, go:"plan"};
-        if(st.v==="r" && !futureOk(st.at)) return {m:`Choisis une date de révélation à venir pour l'étape ${i+1}.`, go:"plan"};
+        if(st.v!=="s" && !st.a) return {m:Tx("Indique l'activité de l'étape {n}, ou choisis « Surprise ».", {n:i+1}), go:"plan"};
+        if(st.v==="r" && !futureOk(st.at)) return {m:Tx("Choisis une date de révélation à venir pour l'étape {n}.", {n:i+1}), go:"plan"};
       }
     }
   },
-  words(){ if(!S.q) return {m:"Écris la question à poser.", go:"words"}; },
-  reply(){ if(CHANNELS.find(c=>c.id===S.ch).need && !S.chId) return {m:"Indique où recevoir la réponse.", go:"reply"}; }
+  words(){ if(!S.q) return {m:Tx("Écris la question à poser."), go:"words"}; },
+  reply(){ if(CHANNELS.find(c=>c.id===S.ch).need && !S.chId) return {m:Tx("Indique où recevoir la réponse."), go:"reply"}; }
 };
 function checkScreen(n){
   const keys = n===2 ? ["who"] : n===3 ? ["when","plan"] : ["who","occ","when","plan","words","reply"];
@@ -938,7 +939,7 @@ function bindCreator(){
 
   // Aperçu en direct pendant la saisie
   const pv=(id,txt,show)=>{ const el=$("#"+id); if(el){ el.textContent=txt; el.hidden=!show; } };
-  const msgPv=()=>{ const m=$("#msg").value.trim(), h=$("#hidden").checked; $("#cnt").textContent=`${$("#msg").value.length} / 300`; pv("pvMsg",m,m&&!h); pv("pvHidden","🔒 Message caché jusqu'au Oui",m&&h); };
+  const msgPv=()=>{ const m=$("#msg").value.trim(), h=$("#hidden").checked; $("#cnt").textContent=`${$("#msg").value.length} / 300`; pv("pvMsg",m,m&&!h); pv("pvHidden",Tx("🔒 Message caché jusqu'au Oui"),m&&h); };
   $("#q")?.addEventListener("input",e=>pv("pvQ",e.target.value,true));
   $("#msg")?.addEventListener("input",msgPv);
   $("#hidden")?.addEventListener("change",msgPv);
@@ -956,7 +957,7 @@ function bindCreator(){
       const url=await buildLink();
       noteTestee(url);
       if(w){ try{ w.opener=null; }catch(e){} w.location.href=url; }
-      else toast("Ton navigateur a bloqué le nouvel onglet : autorise-le, ou crée ton lien et ouvre-le");
+      else toast(Tx("Ton navigateur a bloqué le nouvel onglet : autorise-le, ou crée ton lien et ouvre-le"));
     }catch(e){ if(w) w.close(); }
   });
   $("#notifMe")?.addEventListener("change",e=>{ S.notif=e.target.checked; });
@@ -968,39 +969,39 @@ function bindCreator(){
     const perm = !wantNotif ? null : Notification.permission==="granted" ? Promise.resolve("granted")
       : (()=>{ try{ return Promise.resolve(Notification.requestPermission()).catch(()=>"denied"); }catch(e){ return Promise.resolve("denied"); } })();
     $$(".sec-body .error").forEach(el=>el.remove()); // erreurs corrigées
-    const mk=$("#make"); mk.disabled=true; mk.textContent="Création du lien…";
+    const mk=$("#make"); mk.disabled=true; mk.textContent=Tx("Création du lien…");
     const granted = perm ? (await perm)==="granted" : false;
     const notif = granted ? await subscribeNotif(notifExpire(whenList()), {to:S.to, when:whenList()}) : null;
     const long=await buildLink(notif?.nz), sh=await createShort(linkData(long), location.origin+location.pathname); // lien court chiffré, sinon le long
-    mk.disabled=false; mk.textContent="Créer mon lien";
+    mk.disabled=false; mk.textContent=Tx("Créer mon lien");
     S.link = sh ? sh.link : long; S.longLink = long; S.imgLinks = {}; S.nz = notif?.nz || ""; // liens de l'image : préparés à l'ouverture de « Partager en image »
     $("#linkbox").textContent=S.link; $("#result").classList.remove("hidden"); Sound.done();
-    $("#shortNote").textContent = sh ? "Lien court : l'invitation est chiffrée, gardée un an en ligne sans pouvoir y être lue, puis effacée."
-      : SHORT_ORIGIN ? "Le service des liens courts n'a pas répondu : voici le lien complet. Il n'expire pas, et rien n'est envoyé en ligne."
-      : "Le lien complet n'expire pas, et rien n'est envoyé en ligne.";
+    $("#shortNote").textContent = sh ? Tx("Lien court : l'invitation est chiffrée, gardée un an en ligne sans pouvoir y être lue, puis effacée.")
+      : SHORT_ORIGIN ? Tx("Le service des liens courts n'a pas répondu : voici le lien complet. Il n'expire pas, et rien n'est envoyé en ligne.")
+      : Tx("Le lien complet n'expire pas, et rien n'est envoyé en ligne.");
     $("#make").classList.add("hidden"); // le lien affiché est à jour : une seule action principale, Partager ou Copier
     $(".notif-opt")?.classList.add("hidden");
     $("#notifDone").textContent = !wantNotif ? ""
-      : notif ? `🔔 Notification activée : tu la recevras sur cet appareil si ${S.to} choisit de te prévenir.`
-      : !granted ? "Notifications non autorisées : la réponse t'arrivera par message, comme d'habitude."
-      : "La notification n'a pas pu être activée : la réponse t'arrivera par message, comme d'habitude.";
+      : notif ? Tx("🔔 Notification activée : tu la recevras sur cet appareil si {pour} choisit de te prévenir.", {pour:S.to})
+      : !granted ? Tx("Notifications non autorisées : la réponse t'arrivera par message, comme d'habitude.")
+      : Tx("La notification n'a pas pu être activée : la réponse t'arrivera par message, comme d'habitude.");
     focusScreen(".ready-title");
-    if(S.link.length>1800) toast("Le lien est long : raccourcis le message si l'appli le coupe.");
+    if(S.link.length>1800) toast(Tx("Le lien est long : raccourcis le message si l'appli le coupe."));
     // Historique : uniquement ici, côté créateur (jamais côté destinataire)
     const saved=await addToHistory(long, sh, notif);
-    $("#savedNote").textContent = saved ? "Ajoutée à « Mes invitations ». Ton historique reste uniquement sur cet appareil." : "";
+    $("#savedNote").textContent = saved ? Tx("Ajoutée à « Mes invitations ». Ton historique reste uniquement sur cet appareil.") : "";
     const n=loadHistory().length, badge=$("#histBadge");
     if(badge){ badge.textContent=n; badge.classList.toggle("hidden",!n); }
     $("#result").scrollIntoView({block:"nearest"});
   });
-  $("#copy")?.addEventListener("click",async()=>{ toast(await copyText(S.link)?"Lien copié":"Copie impossible, sélectionne le lien à la main"); });
-  $("#orgaCopy")?.addEventListener("click",async()=>{ toast(await copyText(S.orgaLink)?"Lien organisateur copié : garde-le pour toi":"Copie impossible"); });
-  $("#orgaShare")?.addEventListener("click",()=>navigator.share({title:"Ose Demander", text:`Mon lien organisateur pour « ${S.to} » (à garder pour moi, il permet de lire les réponses)`, url:S.orgaLink}).catch(()=>{}));
+  $("#copy")?.addEventListener("click",async()=>{ toast(await copyText(S.link)?Tx("Lien copié"):Tx("Copie impossible, sélectionne le lien à la main")); });
+  $("#orgaCopy")?.addEventListener("click",async()=>{ toast(await copyText(S.orgaLink)?Tx("Lien organisateur copié : garde-le pour toi"):Tx("Copie impossible")); });
+  $("#orgaShare")?.addEventListener("click",()=>navigator.share({title:"Ose Demander", text:Tx("Mon lien organisateur pour « {groupe} » (à garder pour moi, il permet de lire les réponses)", {groupe:S.to}), url:S.orgaLink}).catch(()=>{}));
   $("#imgOpen")?.addEventListener("click", e=>openImageSheet(e.currentTarget, S.groupe ? grpImageDeS() : null));
   $("#share")?.addEventListener("click",()=>navigator.share({title:"Ose Demander",text:shareText(),url:S.link}).catch(()=>{}));
   $("#showLink")?.addEventListener("click",e=>{
     const open=$("#linkbox").classList.toggle("one")===false;
-    e.currentTarget.setAttribute("aria-expanded",open); e.currentTarget.textContent = open ? "Replier le lien" : "Afficher le lien en entier";
+    e.currentTarget.setAttribute("aria-expanded",open); e.currentTarget.textContent = open ? Tx("Replier le lien") : Tx("Afficher le lien en entier");
   });
 }
 
@@ -1012,7 +1013,7 @@ async function makeGroupe(){
   const perm = !wantNotif ? null : Notification.permission==="granted" ? Promise.resolve("granted")
     : (()=>{ try{ return Promise.resolve(Notification.requestPermission()).catch(()=>"denied"); }catch(e){ return Promise.resolve("denied"); } })();
   $$(".sec-body .error").forEach(el=>el.remove());
-  const mk=$("#make"); mk.disabled=true; mk.textContent="Création du lien…";
+  const mk=$("#make"); mk.disabled=true; mk.textContent=Tx("Création du lien…");
   let r={etat:"reseau"}, d=null, notif="";
   try{
     await need("groupeCommun");
@@ -1021,32 +1022,32 @@ async function makeGroupe(){
     r=await grpCreer(linkData(long), cles.d, grpExpire(whenList()), location.origin+location.pathname);
     if(r.etat==="ok" && perm) notif = (await perm)==="granted" ? await grpNotifActiver(r.id, cles.d, {q:d.q, t:d.t}) : "refuse";
   }catch(e){}
-  mk.disabled=false; mk.textContent="Créer mon lien";
+  mk.disabled=false; mk.textContent=Tx("Créer mon lien");
   if(r.etat!=="ok"){ const el=$("#err"); el.textContent=GROUPE_ERREUR; el.classList.remove("hidden"); el.scrollIntoView({block:"center"}); return; }
   $("#err")?.classList.add("hidden");
   S.link=r.invite; S.orgaLink=r.orga;
   $("#linkbox").textContent=S.link; $("#result").classList.remove("hidden"); Sound.done();
-  $("#shortNote").textContent=`Invitation chiffrée, gardée en ligne sans pouvoir y être lue jusqu'au ${frDate(new Date(grpExpire(whenList())).toISOString().slice(0,10))}, puis effacée.`;
+  $("#shortNote").textContent=Tx("Invitation chiffrée, gardée en ligne sans pouvoir y être lue jusqu'au {date}, puis effacée.", {date:frDate(new Date(grpExpire(whenList())).toISOString().slice(0,10))});
   $("#make").classList.add("hidden");
   $(".notif-opt")?.classList.add("hidden");
   $("#notifDone").textContent = !wantNotif ? ""
-    : notif==="ok" ? "🔔 Notifications activées : tu en recevras sur cet appareil quand des réponses arrivent."
-    : notif==="refuse" ? "Notifications non autorisées : ouvre « Mes invitations » pour voir les réponses."
-    : "Les notifications n'ont pas pu être activées. Tu pourras réessayer depuis le tableau des réponses.";
+    : notif==="ok" ? Tx("🔔 Notifications activées : tu en recevras sur cet appareil quand des réponses arrivent.")
+    : notif==="refuse" ? Tx("Notifications non autorisées : ouvre « Mes invitations » pour voir les réponses.")
+    : Tx("Les notifications n'ont pas pu être activées. Tu pourras réessayer depuis le tableau des réponses.");
   focusScreen(".ready-title");
   const saved=addGroupeToHistory(d, r.invite, r.orga);
-  $("#savedNote").textContent = saved ? "Ajoutée à « Mes invitations ». Ton historique reste uniquement sur cet appareil." : "";
+  $("#savedNote").textContent = saved ? Tx("Ajoutée à « Mes invitations ». Ton historique reste uniquement sur cet appareil.") : "";
   const n=loadHistory().length, badge=$("#histBadge");
   if(badge){ badge.textContent=n; badge.classList.toggle("hidden",!n); }
   $("#result").scrollIntoView({block:"nearest"});
 }
-const GROUPE_ERREUR = "Le service des invitations de groupe ne répond pas. Réessaie dans un instant.";
+const GROUPE_ERREUR = Tx("Le service des invitations de groupe ne répond pas. Réessaie dans un instant.");
 
 /* ---------- Partager en image : QR code et enveloppe de l'occasion, dessinés ici (rien n'est envoyé pour fabriquer l'image) ----------
    L'image ne contient que le prénom de la personne invitée, les couleurs du thème, l'enveloppe de l'occasion, le cachet et le lien.
    Jamais la question, le message, le lieu, la date, les surprises, ni le numéro ou le nom d'utilisateur de qui a créé l'invitation. */
-const IMG_FORMATS = {story:{w:1080, h:1920, label:"Story"}, carre:{w:1080, h:1080, label:"Carré"}};
-const IMG_UNAVAILABLE = "L'image n'est pas disponible pour le moment. Réessaie dans quelques minutes.";
+const IMG_FORMATS = {story:{w:1080, h:1920, label:Tx("Story")}, carre:{w:1080, h:1080, label:Tx("Carré")}};
+const IMG_UNAVAILABLE = Tx("L'image n'est pas disponible pour le moment. Réessaie dans quelques minutes.");
 /* Version de l'invitation pour l'image quand on retire ses coordonnées : sans canal ni identifiant (réponse par le partage du téléphone) */
 /* Image « Pour une story ou un groupe » : sans coordonnées ni notification de réponse (le QR code peut circuler) ;
    la réponse se fait alors par le partage du téléphone */
@@ -1225,7 +1226,7 @@ async function drawInviteImage(fmt, o, canvas=document.createElement("canvas")){
   try{ await Promise.all([font(800, 64), font(600, 34), `700 90px "Caveat"`].map(f=>document.fonts.load(f))); }catch(e){}
   if(String(o.link).includes("#ga=")) throw new Error("lien organisateur"); // jamais dans une image (il permet de lire les réponses)
   const court=/#[sg]=/.test(o.link), q=qrEncode(o.link, court ? "Q" : "M"), dense=q.size>61, logo=court && !dense;
-  const texte=`${o.to}, j'ai une question pour ${o.groupe ? "vous" : "toi"}\u00A0💌`, seed=[...o.to].reduce((a, c)=>a*31+c.charCodeAt(0), 7);
+  const texte=o.groupe ? Tx("{pour}, j'ai une question pour vous\u00A0💌", {pour:o.to}) : Tx("{pour}, j'ai une question pour toi\u00A0💌", {pour:o.to}), seed=[...o.to].reduce((a, c)=>a*31+c.charCodeAt(0), 7);
   // Disposition. Code dense (lien complet, en repli seulement) : enveloppe et banderole plus petites, code plus grand
   const L = story
     ? (dense ? {env:300, envX:w/2-150, envY:40, ban:[60, 270, w-120, 190], tk:[70, 540, w-140, 1330], stub:150, qr:900}
@@ -1252,8 +1253,13 @@ async function drawInviteImage(fmt, o, canvas=document.createElement("canvas")){
    Safari : le fichier est préparé AVANT le toucher, navigator.share est appelé sans aucune attente. */
 function imageWhoNote(group, hasId, hasNz){
   const to=esc(S.to);
-  if(group) return `L'image ouvre une version ${hasId && hasNz ? "sans tes coordonnées ni la notification de réponse" : hasId ? "sans ton numéro ni ton nom d'utilisateur" : "sans la notification de réponse"} : elle peut circuler sans risque. La réponse se fera par le partage du téléphone.`;
-  return `L'image ouvre l'invitation comme le lien direct${hasId ? ", avec tes coordonnées" : ""}${hasNz ? (hasId ? " et la notification de réponse" : ", avec la notification de réponse") : ""}. Envoie-la seulement à ${to}.`;
+  if(group) return hasId && hasNz ? Tx("L'image ouvre une version sans tes coordonnées ni la notification de réponse : elle peut circuler sans risque. La réponse se fera par le partage du téléphone.")
+    : hasId ? Tx("L'image ouvre une version sans ton numéro ni ton nom d'utilisateur : elle peut circuler sans risque. La réponse se fera par le partage du téléphone.")
+    : Tx("L'image ouvre une version sans la notification de réponse : elle peut circuler sans risque. La réponse se fera par le partage du téléphone.");
+  return hasId && hasNz ? Tx("L'image ouvre l'invitation comme le lien direct, avec tes coordonnées et la notification de réponse. Envoie-la seulement à {pour}.", {pour:to})
+    : hasId ? Tx("L'image ouvre l'invitation comme le lien direct, avec tes coordonnées. Envoie-la seulement à {pour}.", {pour:to})
+    : hasNz ? Tx("L'image ouvre l'invitation comme le lien direct, avec la notification de réponse. Envoie-la seulement à {pour}.", {pour:to})
+    : Tx("L'image ouvre l'invitation comme le lien direct. Envoie-la seulement à {pour}.", {pour:to});
 }
 /* Invitation de groupe : l'image porte UNIQUEMENT le lien invités (#g=), jamais le lien organisateur (#ga=) */
 function grpImageLien(link){ return typeof link==="string" && !link.includes("#ga=") && GRP_LINK.test(hashOf(link)) ? link : null; }
@@ -1269,28 +1275,28 @@ function openImageSheet(opener, grp=null){
   const hasId=!grp && !!S.chId, hasNz=!grp && !!S.nz, ask=hasId||hasNz, st={fmt:"story", strip:true, file:null, url:"", job:0};
   const d=document.createElement("div"); d.className="sheet img-sheet"; d.setAttribute("role","dialog"); d.setAttribute("aria-modal","true"); d.setAttribute("aria-labelledby","imgTitle");
   d.innerHTML=`<div class="sheet-card">
-    <h3 id="imgTitle" tabindex="-1">Partager en image</h3>
-    <div class="seg" role="group" aria-label="Format de l'image">${Object.entries(IMG_FORMATS).map(([k,f])=>`<button type="button" data-fmt="${k}" aria-pressed="${k===st.fmt}">${f.label}</button>`).join("")}</div>
-    ${ask ? `<p class="img-q" id="imgWhoLbl">Pour qui est cette image ?</p>
+    <h3 id="imgTitle" tabindex="-1">${Tx("Partager en image")}</h3>
+    <div class="seg" role="group" aria-label="${Tx("Format de l'image")}">${Object.entries(IMG_FORMATS).map(([k,f])=>`<button type="button" data-fmt="${k}" aria-pressed="${k===st.fmt}">${f.label}</button>`).join("")}</div>
+    ${ask ? `<p class="img-q" id="imgWhoLbl">${Tx("Pour qui est cette image ?")}</p>
     <div class="seg img-who" role="group" aria-labelledby="imgWhoLbl">
-      <button type="button" data-who="groupe" aria-pressed="true">Pour une story ou un groupe</button>
-      <button type="button" data-who="perso" aria-pressed="false">Pour ${esc(S.to)} uniquement</button>
+      <button type="button" data-who="groupe" aria-pressed="true">${Tx("Pour une story ou un groupe")}</button>
+      <button type="button" data-who="perso" aria-pressed="false">${Tx("Pour {pour} uniquement", {pour:esc(S.to)})}</button>
     </div>
     <p class="hint" id="imgWhoNote" aria-live="polite">${imageWhoNote(true, hasId, hasNz)}</p>` : ""}
-    <div class="img-prev" id="imgPrevBox"><p class="img-wait" role="status">Préparation de l'image…</p></div>
-    <p class="hint">${grp ? "Toute personne qui scanne ce code peut ouvrir l'invitation et y répondre. Le lien organisateur n'est jamais dans l'image. Pour une story publique, pense à qui pourra la voir."
-      : "Toute personne qui scanne ce code peut ouvrir l'invitation, avec son lieu et sa date. Pour une story publique, pense à qui pourra la voir."}</p>
+    <div class="img-prev" id="imgPrevBox"><p class="img-wait" role="status">${Tx("Préparation de l'image…")}</p></div>
+    <p class="hint">${grp ? Tx("Toute personne qui scanne ce code peut ouvrir l'invitation et y répondre. Le lien organisateur n'est jamais dans l'image. Pour une story publique, pense à qui pourra la voir.")
+      : Tx("Toute personne qui scanne ce code peut ouvrir l'invitation, avec son lieu et sa date. Pour une story publique, pense à qui pourra la voir.")}</p>
     <div class="btns img-btns" id="imgBtns" hidden>
-      <button type="button" class="btn primary" id="imgSend">Partager l'image</button>
-      <a class="btn" id="imgSave" href="#" download="invitation-ose-demander.png">Enregistrer l'image</a>
+      <button type="button" class="btn primary" id="imgSend">${Tx("Partager l'image")}</button>
+      <a class="btn" id="imgSave" href="#" download="invitation-ose-demander.png">${Tx("Enregistrer l'image")}</a>
     </div>
-    <button type="button" class="linkbtn img-close" id="imgClose">Fermer</button>
+    <button type="button" class="linkbtn img-close" id="imgClose">${Tx("Fermer")}</button>
   </div>`;
   const onKey=e=>{ if(e.key==="Escape") close(); };
   const close=()=>{ d.remove(); document.removeEventListener("keydown", onKey); if(st.url) URL.revokeObjectURL(st.url); try{ opener?.focus(); }catch(e){} };
   const box=$("#imgPrevBox", d), btns=$("#imgBtns", d), send=$("#imgSend", d), save=$("#imgSave", d);
   const prepare=async()=>{
-    const job=++st.job; btns.hidden=true; box.innerHTML=`<p class="img-wait" role="status">Préparation de l'image…</p>`;
+    const job=++st.job; btns.hidden=true; box.innerHTML=`<p class="img-wait" role="status">${Tx("Préparation de l'image…")}</p>`;
     let link=null; try{ link = grp ? grpImageLien(grp.link) : await imageLink(st.strip); }catch(e){}
     if(job!==st.job) return;
     if(!link){ box.innerHTML=`<p class="img-wait" role="status">${IMG_UNAVAILABLE}</p>`; return; }
@@ -1301,7 +1307,7 @@ function openImageSheet(opener, grp=null){
     if(st.url) URL.revokeObjectURL(st.url);
     st.url=URL.createObjectURL(blob);
     st.file=new File([blob], `invitation-ose-demander-${st.fmt}.png`, {type:"image/png"});
-    box.innerHTML=`<img src="${st.url}" alt="Image à partager : « ${esc(grp ? grp.to : S.to)}, j'ai une question pour ${grp ? "vous" : "toi"} », avec un QR code qui ouvre l'invitation">`;
+    box.innerHTML=`<img src="${st.url}" alt="${grp ? Tx("Image à partager : « {pour}, j'ai une question pour vous », avec un QR code qui ouvre l'invitation", {pour:esc(grp.to)}) : Tx("Image à partager : « {pour}, j'ai une question pour toi », avec un QR code qui ouvre l'invitation", {pour:esc(S.to)})}">`;
     save.href=st.url; save.download=st.file.name;
     const canShare=!!(navigator.canShare && navigator.canShare({files:[st.file]}));
     send.hidden=!canShare; save.classList.toggle("primary", !canShare); // une seule action principale
@@ -1319,7 +1325,7 @@ function openImageSheet(opener, grp=null){
       prepare();
     }
   });
-  send.addEventListener("click", ()=>{ if(st.file) navigator.share({files:[st.file], title:"Ose Demander", text: grp ? `${grp.to}, j'ai une question pour vous 💌` : shareText()}).catch(()=>{}); });
+  send.addEventListener("click", ()=>{ if(st.file) navigator.share({files:[st.file], title:"Ose Demander", text: grp ? Tx("{pour}, j'ai une question pour vous 💌", {pour:grp.to}) : shareText()}).catch(()=>{}); });
   $("#imgClose", d).addEventListener("click", close);
   document.addEventListener("keydown", onKey);
   document.body.appendChild(d); focusScreen("#imgTitle");
@@ -1527,9 +1533,9 @@ async function syncReplies(){
 function histReply(it){
   if(it.rep){
     const w = it.rep==="o" && it.when.length>1 && it.repSlot!==undefined ? it.when[it.repSlot] : null;
-    return `<p class="rep rep-${it.rep}">Répondu : ${it.rep==="o" ? "Oui 🎉" : "Non"}${w ? `, ${esc(frDate(w[0]))} à ${esc(frTime(w[1]))}` : ""}</p>`;
+    return `<p class="rep rep-${it.rep}">${Tx("Répondu : {reponse}", {reponse:it.rep==="o" ? Tx("Oui 🎉") : Tx("Non")})}${w ? ", "+Tx("{date} à {heure}", {date:esc(frDate(w[0])), heure:esc(frTime(w[1]))}) : ""}</p>`;
   }
-  return it.nid ? `<p class="meta">🔔 Notification activée sur cet appareil</p>` : "";
+  return it.nid ? `<p class="meta">${Tx("🔔 Notification activée sur cet appareil")}</p>` : "";
 }
 /* Demande au navigateur de ne pas effacer l'historique automatiquement */
 function askPersist(){
@@ -1562,11 +1568,11 @@ async function addToHistory(link, sh=null, notif=null){
   }catch(e){ return false; }
 }
 
-function histOcc(it){ return it.occ==="libre" ? (it.occFree||"Autre chose") : OCC[it.occ].label; }
+function histOcc(it){ return it.occ==="libre" ? (it.occFree||Tx("Autre chose")) : OCC[it.occ].label; }
 function histWhen(it){
   if(it.when.length===1) return `${frDate(it.when[0][0])} à ${frTime(it.when[0][1])}`;
   const short=iso=>{ const [y,m,d]=iso.split("-").map(Number); return new Date(y,m-1,d).toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"short"}); };
-  return "Au choix : "+it.when.map(w=>`${short(w[0])} ${frTime(w[1])}`).join(", ");
+  return Tx("Au choix : {creneaux}", {creneaux:it.when.map(w=>`${short(w[0])} ${frTime(w[1])}`).join(", ")});
 }
 /* « Mes invitations » : deux onglets, Envoyées (créées sur cet appareil) et Reçues (ouvertes depuis leur lien).
    Onglet par défaut : Envoyées, sauf s'il est vide et qu'il y a des Reçues. Flèches gauche et droite : changer d'onglet. */
@@ -1583,13 +1589,13 @@ function rdvSlot(it, recue){
 // Heure insécable : « 12 h 30 » ne se coupe jamais en fin de ligne
 // Rendez-vous passé (le lendemain du jour J) : plus d'agenda à proposer, il reste en souvenir
 const rdvPasse = (it, s) => rebours(it.when[s][0], it.when[s][1]).etat==="passe";
-const rdvQuand = (it, s) => `${frDate(it.when[s][0])} à ${frTime(it.when[s][1]).replace(/ /g, " ")}`;
+const rdvQuand = (it, s) => Tx("{date} à {heure}", {date:frDate(it.when[s][0]), heure:frTime(it.when[s][1]).replace(/ /g, " ")});
 function statutRecue(it){
-  if(it.gr==="p") return `<p class="rep rep-n">Peut-être</p>`;
-  if(it.rep==="n") return `<p class="rep rep-n">Refusée</p>`;
+  if(it.gr==="p") return `<p class="rep rep-n">${Tx("Peut-être")}</p>`;
+  if(it.rep==="n") return `<p class="rep rep-n">${Tx("Refusée")}</p>`;
   if(it.rep!=="o") return "";
   const s=rdvSlot(it, true);
-  return `<p class="rep rep-o">Acceptée 🎉, ${esc(s===null ? "créneau à choisir dans l'invitation" : rdvQuand(it, s))}</p>`;
+  return `<p class="rep rep-o">${Tx("Acceptée 🎉, {quand}", {quand:esc(s===null ? Tx("créneau à choisir dans l'invitation") : rdvQuand(it, s))})}</p>`;
 }
 /* Compte à rebours d'un rendez-vous accepté, en heure locale, calculé sur l'appareil.
    Avant le jour J : jours, heures, minutes, secondes. Le jour J : « C'est aujourd'hui ! » et le temps jusqu'à l'heure du
@@ -1607,15 +1613,15 @@ const deux = n => String(n).padStart(2,"0");
 // Chiffres qui défilent (cachés aux lecteurs d'écran) ; un texte équivalent pour eux, à la minute près
 function reboursChiffres(r){
   const u=(n,l)=>`<span class="rb-u"><b>${deux(n)}</b> ${l}</span>`;
-  return (r.j ? `<span class="rb-u"><b>${r.j}</b> j</span>` : "") + u(r.h,"h") + u(r.m,"min") + u(r.s,"s");
+  return (r.j ? `<span class="rb-u"><b>${r.j}</b> ${Tx("j")}</span>` : "") + u(r.h,Tx("h")) + u(r.m,Tx("min")) + u(r.s,Tx("s"));
 }
 function reboursParle(r){
-  if(!r.j && !r.h && !r.m) return "Dans moins d'une minute";
-  const p=[], mot=(n,un,plus)=>`${n} ${n>1?plus:un}`;
-  if(r.j) p.push(mot(r.j,"jour","jours"));
-  if(r.h) p.push(mot(r.h,"heure","heures"));
-  if(r.m || !p.length) p.push(mot(r.m,"minute","minutes"));
-  return "Dans " + (p.length>1 ? p.slice(0,-1).join(", ")+" et "+p.at(-1) : p[0]);
+  if(!r.j && !r.h && !r.m) return Tx("Dans moins d'une minute");
+  const p=[];
+  if(r.j) p.push(r.j>1 ? Tx("{n} jours", {n:r.j}) : Tx("{n} jour", {n:r.j}));
+  if(r.h) p.push(r.h>1 ? Tx("{n} heures", {n:r.h}) : Tx("{n} heure", {n:r.h}));
+  if(r.m || !p.length) p.push(r.m>1 ? Tx("{n} minutes", {n:r.m}) : Tx("{n} minute", {n:r.m}));
+  return Tx("Dans {duree}", {duree:p.length>1 ? Tx("{liste} et {dernier}", {liste:p.slice(0,-1).join(", "), dernier:p.at(-1)}) : p[0]});
 }
 /* Chatons d'une carte acceptée (invitation avec chatons) : attente, accessoire de la famille le jour J, endormis dans les
    souvenirs (app/mascotte-souvenirs.js, peint après l'affichage par mcHistPeindre ; décoratif, aria-hidden) */
@@ -1628,9 +1634,9 @@ function mcHistPeindre(){
 }
 function reboursHTML(it, s, now=new Date()){
   const [day,time]=it.when[s], r=rebours(day, time, now);
-  const corps = r.etat==="passe" ? `<p class="rb-titre rb-passe">Passé</p><p class="rb-sous">Souvenir du ${esc(frDate(day))}</p>`
-    : r.etat==="heure" ? `<p class="rb-titre">C'est l'heure !</p>`
-    : `<p class="rb-titre">${r.etat==="jour" ? "C'est aujourd'hui !" : "Dans"}</p>${r.h===undefined ? "" : `<p class="rb-chiffres" aria-hidden="true">${reboursChiffres(r)}</p><p class="sr rb-sr">${reboursParle(r)}</p>`}`;
+  const corps = r.etat==="passe" ? `<p class="rb-titre rb-passe">${Tx("Passé")}</p><p class="rb-sous">${Tx("Souvenir du {date}", {date:esc(frDate(day))})}</p>`
+    : r.etat==="heure" ? `<p class="rb-titre">${Tx("C'est l'heure !")}</p>`
+    : `<p class="rb-titre">${r.etat==="jour" ? Tx("C'est aujourd'hui !") : Tx("Dans")}</p>${r.h===undefined ? "" : `<p class="rb-chiffres" aria-hidden="true">${reboursChiffres(r)}</p><p class="sr rb-sr">${reboursParle(r)}</p>`}`;
   return `<div class="hist-rebours" data-rdv="${esc(day)}T${esc(time||"")}" data-etat="${r.etat}">${corps}</div>`;
 }
 /* Un seul minuteur pour la page, une fois par seconde : seules les cartes visibles sont mises à jour, rien quand l'onglet
@@ -1661,52 +1667,52 @@ function startRebours(){
   },1000);
 }
 // « Ajouter à mon agenda » : fichier .ics (alerte 3 h avant) ; sur Android, Google Agenda en plus (sans l'alerte, qu'un lien ne peut pas fixer)
-const agendaBtns = () => `<button type="button" class="btn sm" data-act="cal">Ajouter à mon agenda</button>${isAndroid() ? `<button type="button" class="linkbtn" data-act="gcal">Google Agenda</button>` : ""}`;
+const agendaBtns = () => `<button type="button" class="btn sm" data-act="cal">${Tx("Ajouter à mon agenda")}</button>${isAndroid() ? `<button type="button" class="linkbtn" data-act="gcal">${Tx("Google Agenda")}</button>` : ""}`;
 function histCardEnv(it){
   if(it.orga) return histCardGroupe(it);
   const s=rdvSlot(it, false);
   return `
         <li data-id="${esc(it.id)}">
-          <p class="who">Pour ${esc(it.to)}</p>
+          <p class="who">${Tx("Pour {pour}", {pour:esc(it.to)})}</p>
           ${histReply(it)}
-          ${!it.rep && it.ok ? `<p class="rep rep-o">Acceptée 🎉${s===null ? "" : esc(", " + rdvQuand(it, s))}</p>` : ""}
+          ${!it.rep && it.ok ? `<p class="rep rep-o">${s===null ? Tx("Acceptée 🎉") : Tx("Acceptée 🎉, {quand}", {quand:esc(rdvQuand(it, s))})}</p>` : ""}
           ${s!==null ? mcHistHTML(it, s) + reboursHTML(it, s) : ""}
           ${s!==null ? `<div data-rdv3-slot="e:${esc(it.id)}">${rdv3HTML("e:"+it.id)}</div>` : ""}
-          <p class="meta">De ${esc(it.from)} · ${esc(histOcc(it))}</p>
+          <p class="meta">${Tx("De {de} · {occasion}", {de:esc(it.from), occasion:esc(histOcc(it))})}</p>
           <p class="meta">${esc(histWhen(it))}</p>
-          <p class="meta">Créée le ${esc(new Date(it.created).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"}))}</p>
-          ${it.long ? `<p class="meta">${it.gone ? "Lien court supprimé en ligne : le lien complet reste dans ton historique" : "Lien court, chiffré"}</p>` : ""}
+          <p class="meta">${Tx("Créée le {date}", {date:esc(new Date(it.created).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"}))})}</p>
+          ${it.long ? `<p class="meta">${it.gone ? Tx("Lien court supprimé en ligne : le lien complet reste dans ton historique") : Tx("Lien court, chiffré")}</p>` : ""}
           <div class="acts">
-            <button type="button" class="btn sm primary" data-act="copy">Copier le lien</button>
-            <button type="button" class="btn sm" data-act="open">Ouvrir</button>
-            <button type="button" class="btn sm" data-act="dup">Dupliquer</button>
-            <button type="button" class="btn sm ghost" data-act="del">Retirer de l'historique</button>
-            ${it.jeton && !it.gone ? `<button type="button" class="btn sm danger" data-act="unpub">Supprimer le lien en ligne</button>` : ""}
+            <button type="button" class="btn sm primary" data-act="copy">${Tx("Copier le lien")}</button>
+            <button type="button" class="btn sm" data-act="open">${Tx("Ouvrir")}</button>
+            <button type="button" class="btn sm" data-act="dup">${Tx("Dupliquer")}</button>
+            <button type="button" class="btn sm ghost" data-act="del">${Tx("Retirer de l'historique")}</button>
+            ${it.jeton && !it.gone ? `<button type="button" class="btn sm danger" data-act="unpub">${Tx("Supprimer le lien en ligne")}</button>` : ""}
           </div>
           ${s!==null || !it.rep ? `<div class="acts">
             ${s!==null && !rdvPasse(it, s) ? agendaBtns() : ""}
-            ${!it.rep && !it.ok ? `<button type="button" class="btn sm" data-act="ok">Marquer comme acceptée</button>` : ""}
-            ${!it.rep && it.ok ? `<button type="button" class="linkbtn" data-act="unok">Annuler « acceptée »</button>` : ""}
+            ${!it.rep && !it.ok ? `<button type="button" class="btn sm" data-act="ok">${Tx("Marquer comme acceptée")}</button>` : ""}
+            ${!it.rep && it.ok ? `<button type="button" class="linkbtn" data-act="unok">${Tx("Annuler « acceptée »")}</button>` : ""}
           </div>` : ""}
         </li>`;
 }
 /* Invitation de groupe : pastille « Groupe » ; les réponses se lisent avec le lien organisateur (tableau de bord) */
 // « 8 oui, 3 peut-être, 2 non » (le dernier relevé du tableau de bord)
-const grsTexte = g => `${g.o} oui, ${g.p} peut-être, ${g.n} non`;
+const grsTexte = g => Tx("{o} oui, {p} peut-être, {n} non", {o:g.o, p:g.p, n:g.n});
 function histCardGroupe(it){
   return `
         <li data-id="${esc(it.id)}">
-          <p class="who">Pour ${esc(it.to)} <span class="tag-groupe">Groupe</span></p>
+          <p class="who">${Tx("Pour {pour}", {pour:esc(it.to)})} <span class="tag-groupe">${Tx("Groupe")}</span></p>
           ${it.grs ? `<p class="rep">${grsTexte(it.grs)}</p>` : ""}
-          <p class="meta">De ${esc(it.from)} · ${esc(histOcc(it))}</p>
+          <p class="meta">${Tx("De {de} · {occasion}", {de:esc(it.from), occasion:esc(histOcc(it))})}</p>
           <p class="meta">${esc(histWhen(it))}</p>
-          <p class="meta">Créée le ${esc(new Date(it.created).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"}))}</p>
+          <p class="meta">${Tx("Créée le {date}", {date:esc(new Date(it.created).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"}))})}</p>
           <div class="acts">
-            <button type="button" class="btn sm primary" data-act="voir">Voir les réponses</button>
-            <button type="button" class="btn sm" data-act="copy">Copier le lien</button>
-            <button type="button" class="btn sm" data-act="qr">QR code du lien invités</button>
-            <button type="button" class="btn sm" data-act="orga">Copier le lien organisateur</button>
-            <button type="button" class="btn sm ghost" data-act="del">Retirer de l'historique</button>
+            <button type="button" class="btn sm primary" data-act="voir">${Tx("Voir les réponses")}</button>
+            <button type="button" class="btn sm" data-act="copy">${Tx("Copier le lien")}</button>
+            <button type="button" class="btn sm" data-act="qr">${Tx("QR code du lien invités")}</button>
+            <button type="button" class="btn sm" data-act="orga">${Tx("Copier le lien organisateur")}</button>
+            <button type="button" class="btn sm ghost" data-act="del">${Tx("Retirer de l'historique")}</button>
           </div>
         </li>`;
 }
@@ -1723,19 +1729,19 @@ function storyInfoRecue(b){
 function histCardRecue(it){
   return `
         <li data-id="${esc(it.id)}">
-          <p class="who">De ${esc(it.from)}</p>
+          <p class="who">${Tx("De {de}", {de:esc(it.from)})}</p>
           ${statutRecue(it)}
           ${rdvSlot(it, true)!==null ? mcHistHTML(it, rdvSlot(it, true)) + reboursHTML(it, rdvSlot(it, true)) + `<div data-rdv3-slot="r:${esc(it.id)}">${rdv3HTML("r:"+it.id)}</div>` : ""}
-          <p class="meta">Pour ${esc(it.to)}</p>
+          <p class="meta">${Tx("Pour {pour}", {pour:esc(it.to)})}</p>
           <p class="meta">${esc(histOcc(it))}</p>
           <p class="meta">${esc(histWhen(it))}</p>
-          <p class="meta">Ouverte le ${esc(new Date(it.created).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"}))}</p>
+          <p class="meta">${Tx("Ouverte le {date}", {date:esc(new Date(it.created).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"}))})}</p>
           <div class="acts">
-            <button type="button" class="btn sm primary" data-act="open">Ouvrir</button>
+            <button type="button" class="btn sm primary" data-act="open">${Tx("Ouvrir")}</button>
             ${rdvSlot(it, true)!==null && !rdvPasse(it, rdvSlot(it, true)) ? agendaBtns() : ""}
             ${it.rep==="o" ? storyBtnHTML("recue", "btn sm") : ""}
-            ${aReponduGroupe(it.link) ? `<button type="button" class="btn sm" data-act="retirer">Supprimer ma réponse</button>` : ""}
-            <button type="button" class="btn sm ghost" data-act="del">Retirer de l'historique</button>
+            ${aReponduGroupe(it.link) ? `<button type="button" class="btn sm" data-act="retirer">${Tx("Supprimer ma réponse")}</button>` : ""}
+            <button type="button" class="btn sm ghost" data-act="del">${Tx("Retirer de l'historique")}</button>
           </div>
         </li>`;
 }
@@ -1757,14 +1763,14 @@ async function syncRdv3Hist(list, recues){
 /* « Supprimer ma réponse » depuis les Reçues : confirmation, suppression en ligne avec le jeton gardé ici, puis la carte perd son statut */
 async function retirerRecue(it){
   const gid=aReponduGroupe(it.link); if(!gid) return;
-  if(!await confirmSheet("Supprimer ta réponse ?", `Ta réponse sera effacée en ligne : ${it.from} ne la verra plus. Tu pourras en envoyer une nouvelle depuis le lien tant que les réponses sont ouvertes.`, "Supprimer ma réponse")) return;
-  try{ await Promise.all([need("groupeCommun"), need("groupeInvite")]); }catch(e){ toast("La suppression n'a pas abouti. Vérifie ta connexion, puis réessaie."); return; }
+  if(!await confirmSheet(Tx("Supprimer ta réponse ?"), Tx("Ta réponse sera effacée en ligne : {de} ne la verra plus. Tu pourras en envoyer une nouvelle depuis le lien tant que les réponses sont ouvertes.", {de:it.from}), Tx("Supprimer ma réponse"))) return;
+  try{ await Promise.all([need("groupeCommun"), need("groupeInvite")]); }catch(e){ toast(Tx("La suppression n'a pas abouti. Vérifie ta connexion, puis réessaie.")); return; }
   const mien=grpMesReponses()[gid], r = mien ? await grpRetirer(gid, mien.rid, mien.jeton) : "introuvable";
-  if(!["ok","introuvable","supprime","expire"].includes(r)){ toast("La suppression n'a pas abouti. Vérifie ta connexion, puis réessaie."); return; }
+  if(!["ok","introuvable","supprime","expire"].includes(r)){ toast(Tx("La suppression n'a pas abouti. Vérifie ta connexion, puis réessaie.")); return; }
   grpGarder(gid, null);
   cancelRdv3("r:"+it.id); delete rdv3St["r:"+it.id];
   storeRecues(loadRecuesBrutes().map(x=>{ if(x.id!==it.id) return x; const { rep, repAt, repSlot, ag, gr, ...reste }=x; return reste; }));
-  renderHistory(); toast("Ta réponse a été supprimée.");
+  renderHistory(); toast(Tx("Ta réponse a été supprimée."));
 }
 /* Plusieurs invitations : une à la fois, en glissant de gauche à droite (défilement natif du navigateur, cartes calées),
    la suivante dépasse un peu ; « Précédente » / « Suivante » (44 px) et « 2 sur 7 » dessous, pour le clavier et les
@@ -1773,13 +1779,13 @@ const histPos={envoyees:0, recues:0};
 function histListeHTML(list, recues){
   const cartes=list.map(recues ? histCardRecue : histCardEnv);
   if(list.length<2) return `<ul class="hist" id="histList">${cartes.join("")}</ul>`;
-  const n=list.length, nom = recues ? "Invitations reçues" : "Invitations envoyées";
-  return `<ul class="hist hist-defile" id="histList" aria-roledescription="carrousel" aria-label="${nom}">${
-      cartes.map((c,i)=>c.replace("<li ", `<li aria-roledescription="diapositive" aria-label="${i+1} sur ${n}" `)).join("")}</ul>
+  const n=list.length, nom = recues ? Tx("Invitations reçues") : Tx("Invitations envoyées");
+  return `<ul class="hist hist-defile" id="histList" aria-roledescription="${Tx("carrousel")}" aria-label="${nom}">${
+      cartes.map((c,i)=>c.replace("<li ", `<li aria-roledescription="${Tx("diapositive")}" aria-label="${Tx("{n} sur {total}", {n:i+1, total:n})}" `)).join("")}</ul>
     <div class="defile-nav">
-      <button type="button" class="btn sm" id="defPrec">Précédente</button>
-      <span class="defile-pos" id="defPos" aria-live="polite">1 sur ${n}</span>
-      <button type="button" class="btn sm" id="defSuiv">Suivante</button>
+      <button type="button" class="btn sm" id="defPrec">${Tx("Précédente")}</button>
+      <span class="defile-pos" id="defPos" aria-live="polite">${Tx("{n} sur {total}", {n:1, total:n})}</span>
+      <button type="button" class="btn sm" id="defSuiv">${Tx("Suivante")}</button>
     </div>`;
 }
 function bindDefile(recues){
@@ -1788,7 +1794,7 @@ function bindDefile(recues){
   const lisse = REDUCED_ANIM ? "auto" : "smooth";
   // Carte affichée : celle dont le bord gauche est le plus près du bord gauche de la liste
   const actuelle = () => { let best=0, d=Infinity; cartes.forEach((c,i)=>{ const x=Math.abs(c.offsetLeft-ul.offsetLeft-ul.scrollLeft); if(x<d){ d=x; best=i; } }); return best; };
-  const maj = i => { histPos[tab]=i; $("#defPos").textContent=`${i+1} sur ${n}`; $("#defPrec").disabled = i===0; $("#defSuiv").disabled = i===n-1; };
+  const maj = i => { histPos[tab]=i; $("#defPos").textContent=Tx("{n} sur {total}", {n:i+1, total:n}); $("#defPrec").disabled = i===0; $("#defSuiv").disabled = i===n-1; };
   const aller = (i, comment=lisse) => { i=Math.max(0, Math.min(n-1, i)); ul.scrollTo({left: cartes[i].offsetLeft-ul.offsetLeft, behavior: comment}); maj(i); };
   let attente=0;
   ul.addEventListener("scroll", ()=>{ cancelAnimationFrame(attente); attente=requestAnimationFrame(()=>maj(actuelle())); }, {passive:true});
@@ -1802,7 +1808,7 @@ function bindDefile(recues){
 }
 function renderHistory(){
   setTheme("base","n");
-  document.title = "Mes invitations — Ose Demander";
+  document.title = Tx("Mes invitations — Ose Demander");
   const env=loadHistory(), rec=loadRecues();
   if(!histTab) histTab = !env.length && rec.length ? "recues" : "envoyees";
   const recues = histTab==="recues", list = recues ? rec : env;
@@ -1811,26 +1817,26 @@ function renderHistory(){
   <div class="wrap">
     ${topHTML(true)}
     <section class="panel">
-      <a class="back" href="#">← Retour</a>
-      <h2 tabindex="-1">Mes invitations</h2>
-      <p class="lead">Ton historique reste uniquement sur cet appareil.</p>
-      ${isStandalone() ? "" : `<p class="tip">💡 Installe l'appli pour mieux conserver ton historique.</p>`}
-      <div class="seg hist-tabs" role="tablist" aria-label="Mes invitations">${tab("envoyees","Envoyées",env.length)}${tab("recues","Reçues",rec.length)}</div>
+      <a class="back" href="#">${Tx("← Retour")}</a>
+      <h2 tabindex="-1">${Tx("Mes invitations")}</h2>
+      <p class="lead">${Tx("Ton historique reste uniquement sur cet appareil.")}</p>
+      ${isStandalone() ? "" : `<p class="tip">${Tx("💡 Installe l'appli pour mieux conserver ton historique.")}</p>`}
+      <div class="seg hist-tabs" role="tablist" aria-label="${Tx("Mes invitations")}">${tab("envoyees",Tx("Envoyées"),env.length)}${tab("recues",Tx("Reçues"),rec.length)}</div>
       <div id="histPanel" role="tabpanel" aria-labelledby="tab-${histTab}">
-      ${recues ? `<div class="hist-scan"><p class="hint">Les invitations que tu ouvres sont gardées ici, sur cet appareil seulement. Personne n'en est averti.</p>${scanBtnHTML("scan-discret")}</div>` : ""}
+      ${recues ? `<div class="hist-scan"><p class="hint">${Tx("Les invitations que tu ouvres sont gardées ici, sur cet appareil seulement. Personne n'en est averti.")}</p>${scanBtnHTML("scan-discret")}</div>` : ""}
       ${list.length ? histListeHTML(list, recues)
-        : recues ? `<p class="empty">Aucune invitation reçue pour l'instant.<br>Quand tu ouvres une invitation, elle s'ajoute ici.</p>`
-        : `<p class="empty">Aucune invitation pour l'instant.<br>Quand tu cliques sur « Créer mon lien », elle s'ajoute ici.</p>`}
+        : recues ? `<p class="empty">${Tx("Aucune invitation reçue pour l'instant.")}<br>${Tx("Quand tu ouvres une invitation, elle s'ajoute ici.")}</p>`
+        : `<p class="empty">${Tx("Aucune invitation pour l'instant.")}<br>${Tx("Quand tu cliques sur « Créer mon lien », elle s'ajoute ici.")}</p>`}
       </div>
       <div class="hist-tools">
-        ${env.length || rec.length ? `<button type="button" class="btn sm" id="histExport">Exporter mon historique</button>` : ""}
-        <button type="button" class="btn sm" id="histImport">Importer un historique</button>
-        ${list.length ? `<button type="button" class="btn sm danger" id="histClear">Tout effacer</button>` : ""}
+        ${env.length || rec.length ? `<button type="button" class="btn sm" id="histExport">${Tx("Exporter mon historique")}</button>` : ""}
+        <button type="button" class="btn sm" id="histImport">${Tx("Importer un historique")}</button>
+        ${list.length ? `<button type="button" class="btn sm danger" id="histClear">${Tx("Tout effacer")}</button>` : ""}
       </div>
       <input type="file" id="histFile" accept=".json,application/json" class="hidden">
-      <p class="hint">L'export crée un fichier .json à garder pour toi : il contient tes liens, donc tes invitations envoyées et reçues, et de quoi supprimer tes liens courts. Pratique pour changer de téléphone ou passer du navigateur à l'appli.</p>
+      <p class="hint">${Tx("L'export crée un fichier .json à garder pour toi : il contient tes liens, donc tes invitations envoyées et reçues, et de quoi supprimer tes liens courts. Pratique pour changer de téléphone ou passer du navigateur à l'appli.")}</p>
     </section>
-    <p class="foot">Rien n'est envoyé en ligne : l'historique est enregistré dans ce navigateur.<br><a href="mentions-legales.html#historique">En savoir plus</a><br><a href="#exemple">Revoir l'exemple</a></p>
+    <p class="foot">${Tx("Rien n'est envoyé en ligne : l'historique est enregistré dans ce navigateur.")}<br><a href="mentions-legales.html#historique">${Tx("En savoir plus")}</a><br><a href="#exemple">${Tx("Revoir l'exemple")}</a></p>
   </div>`;
   refreshInstall();
   bindSound(true);
@@ -1869,40 +1875,40 @@ function renderHistory(){
       if(b.dataset.act==="retirer") retirerRecue(it);
       if(b.dataset.act==="del"){
         cancelRdv3("r:"+id);
-        if(storeRecues(loadRecuesBrutes().filter(x=>x.id!==id))){ renderHistory(); toast("Invitation retirée de l'historique"); }
-        else toast("Impossible de modifier l'historique sur cet appareil");
+        if(storeRecues(loadRecuesBrutes().filter(x=>x.id!==id))){ renderHistory(); toast(Tx("Invitation retirée de l'historique")); }
+        else toast(Tx("Impossible de modifier l'historique sur cet appareil"));
       }
       return;
     }
     const it=loadHistory().find(x=>x.id===id);
     if(!it){ renderHistory(); return; }
     switch(b.dataset.act){
-      case "orga": toast(await copyText(it.orga) ? "Lien organisateur copié : garde-le pour toi" : "Copie impossible"); break;
+      case "orga": toast(await copyText(it.orga) ? Tx("Lien organisateur copié : garde-le pour toi") : Tx("Copie impossible")); break;
       case "voir": location.hash="#groupe="+GRP_LINK.exec(hashOf(it.link))[1]; break;
       case "qr": { let ctx=null; try{ ctx=await grpImageCtx(it); }catch(err){} if(ctx) openImageSheet(b, ctx); else toast(IMG_UNAVAILABLE); break; }
-      case "copy": { const l=it.gone ? it.long : it.link; toast(await copyText(l) ? (it.gone ? "Lien complet copié (le lien court a été supprimé)" : "Lien copié") : "Copie impossible"); break; }
+      case "copy": { const l=it.gone ? it.long : it.link; toast(await copyText(l) ? (it.gone ? Tx("Lien complet copié (le lien court a été supprimé)") : Tx("Lien copié")) : Tx("Copie impossible")); break; }
       case "open": window.open(invLink(it),"_blank","noopener"); break;
       case "dup": duplicateInvitation(it); break;
-      case "cal": case "gcal": try{ agendaHist(await eventEnvoyee(it), b.dataset.act); }catch(err){ toast("Impossible de relire ce lien"); } break;
+      case "cal": case "gcal": try{ agendaHist(await eventEnvoyee(it), b.dataset.act); }catch(err){ toast(Tx("Impossible de relire ce lien")); } break;
       case "ok": {
         // Plusieurs créneaux : on demande lequel
         let slot=0;
-        if(it.when.length>1){ slot=await choixSheet("Quel créneau ?", `Choisis le créneau accepté par ${it.to}.`, it.when.map((_,i)=>rdvQuand(it, i))); if(slot===null) return; }
-        if(storeHistory(loadHistory().map(x=>x.id===id ? { ...x, ok:new Date().toISOString(), okSlot:slot } : x))){ renderHistory(); toast("Invitation marquée comme acceptée"); }
-        else toast("Impossible de modifier l'historique sur cet appareil");
+        if(it.when.length>1){ slot=await choixSheet(Tx("Quel créneau ?"), Tx("Choisis le créneau accepté par {pour}.", {pour:it.to}), it.when.map((_,i)=>rdvQuand(it, i))); if(slot===null) return; }
+        if(storeHistory(loadHistory().map(x=>x.id===id ? { ...x, ok:new Date().toISOString(), okSlot:slot } : x))){ renderHistory(); toast(Tx("Invitation marquée comme acceptée")); }
+        else toast(Tx("Impossible de modifier l'historique sur cet appareil"));
         break;
       }
       case "unok":
         cancelRdv3("e:"+id); delete rdv3St["e:"+id];
-        if(storeHistory(loadHistory().map(x=>{ if(x.id!==id) return x; const { ok, okSlot, ...reste }=x; return reste; }))){ renderHistory(); toast("Ce n'est plus marqué comme acceptée"); }
-        else toast("Impossible de modifier l'historique sur cet appareil");
+        if(storeHistory(loadHistory().map(x=>{ if(x.id!==id) return x; const { ok, okSlot, ...reste }=x; return reste; }))){ renderHistory(); toast(Tx("Ce n'est plus marqué comme acceptée")); }
+        else toast(Tx("Impossible de modifier l'historique sur cet appareil"));
         break;
       case "unpub": unpublishShort(it); break;
       case "del":
         if(it.nid && it.njeton && !it.rep) cancelNotif(it.nid, it.njeton); // plus de statut à afficher : plus de notification
         cancelRdv3("e:"+id);
-        if(storeHistory(loadHistory().filter(x=>x.id!==id))){ renderHistory(); toast("Invitation retirée de l'historique"); }
-        else toast("Impossible de modifier l'historique sur cet appareil");
+        if(storeHistory(loadHistory().filter(x=>x.id!==id))){ renderHistory(); toast(Tx("Invitation retirée de l'historique")); }
+        else toast(Tx("Impossible de modifier l'historique sur cet appareil"));
         break;
     }
   });
@@ -1910,42 +1916,44 @@ function renderHistory(){
   $("#histImport").addEventListener("click", ()=>$("#histFile").click());
   $("#histFile").addEventListener("change", e=>{ importHistory(e.target.files[0]); e.target.value=""; });
   $("#histClear")?.addEventListener("click", async()=>{
-    const n=list.length, quoi = recues ? "reçue" : "envoyée";
-    const ok=await confirmSheet("Tout effacer ?",
-      `${n>1?`Les ${n} invitations ${quoi}s`:`L'invitation ${quoi}`} de cet appareil ${n>1?"seront retirées":"sera retirée"} de l'historique. Les liens continueront de fonctionner. Exporte ton historique avant si tu veux le garder.`,
-      "Tout effacer");
+    const n=list.length;
+    const ok=await confirmSheet(Tx("Tout effacer ?"),
+      recues ? (n>1 ? Tx("Les {n} invitations reçues de cet appareil seront retirées de l'historique. Les liens continueront de fonctionner. Exporte ton historique avant si tu veux le garder.", {n}) : Tx("L'invitation reçue de cet appareil sera retirée de l'historique. Les liens continueront de fonctionner. Exporte ton historique avant si tu veux le garder."))
+        : (n>1 ? Tx("Les {n} invitations envoyées de cet appareil seront retirées de l'historique. Les liens continueront de fonctionner. Exporte ton historique avant si tu veux le garder.", {n}) : Tx("L'invitation envoyée de cet appareil sera retirée de l'historique. Les liens continueront de fonctionner. Exporte ton historique avant si tu veux le garder.")),
+      Tx("Tout effacer"));
     if(!ok) return;
     for(const it of list) cancelRdv3((recues ? "r:" : "e:")+it.id);
     if(recues){
-      if(storeRecues([])){ renderHistory(); toast("Invitations reçues effacées"); }
-      else toast("Impossible d'effacer l'historique sur cet appareil");
+      if(storeRecues([])){ renderHistory(); toast(Tx("Invitations reçues effacées")); }
+      else toast(Tx("Impossible d'effacer l'historique sur cet appareil"));
       return;
     }
     for(const it of loadHistory()) if(it.nid && it.njeton && !it.rep) cancelNotif(it.nid, it.njeton);
-    if(storeHistory([])){ renderHistory(); toast("Invitations envoyées effacées"); }
-    else toast("Impossible d'effacer l'historique sur cet appareil");
+    if(storeHistory([])){ renderHistory(); toast(Tx("Invitations envoyées effacées")); }
+    else toast(Tx("Impossible d'effacer l'historique sur cet appareil"));
   });
 }
 /* « Supprimer le lien en ligne » : le contenu chiffré est effacé chez le service des liens courts, avec le jeton gardé ici.
    Le lien court affichera « Cette invitation a été supprimée » ; l'invitation reste dans l'historique avec son lien complet. */
 async function unpublishShort(it){
-  const ok=await confirmSheet("Supprimer le lien en ligne ?",
-    `Le lien court envoyé à ${it.to} ne s'ouvrira plus : il affichera « Cette invitation a été supprimée »${it.img ? ", tout comme le QR code de l'image" : ""}. Le contenu chiffré est effacé tout de suite. L'invitation reste dans ton historique, avec son lien complet.`,
-    "Supprimer le lien");
+  const ok=await confirmSheet(Tx("Supprimer le lien en ligne ?"),
+    it.img ? Tx("Le lien court envoyé à {pour} ne s'ouvrira plus : il affichera « Cette invitation a été supprimée », tout comme le QR code de l'image. Le contenu chiffré est effacé tout de suite. L'invitation reste dans ton historique, avec son lien complet.", {pour:it.to})
+      : Tx("Le lien court envoyé à {pour} ne s'ouvrira plus : il affichera « Cette invitation a été supprimée ». Le contenu chiffré est effacé tout de suite. L'invitation reste dans ton historique, avec son lien complet.", {pour:it.to}),
+    Tx("Supprimer le lien"));
   if(!ok) return;
   const r=await deleteShort(shortId(it.link), it.jeton);
   if(it.img && it.imgJeton) await deleteShort(shortId(it.img), it.imgJeton); // le lien de l'image aussi
   if(r==="ok" || r==="deja" || r==="introuvable"){
     storeHistory(loadHistory().map(x=>x.id===it.id ? {...x, gone:true} : x));
-    renderHistory(); toast(r==="ok" ? "Lien en ligne supprimé" : "Ce lien n'est déjà plus en ligne");
+    renderHistory(); toast(r==="ok" ? Tx("Lien en ligne supprimé") : Tx("Ce lien n'est déjà plus en ligne"));
   }
-  else toast(r==="jeton" ? "Suppression refusée : ce lien n'a pas été créé sur cet appareil" : "Le service des liens courts ne répond pas : réessaie plus tard");
+  else toast(r==="jeton" ? Tx("Suppression refusée : ce lien n'a pas été créé sur cet appareil") : Tx("Le service des liens courts ne répond pas : réessaie plus tard"));
 }
 function confirmSheet(title, text, okLabel){
   return new Promise(resolve=>{
     const d=document.createElement("div"); d.className="sheet"; d.setAttribute("role","dialog"); d.setAttribute("aria-modal","true"); d.setAttribute("aria-label",title);
     d.innerHTML=`<div class="sheet-card"><h3>${esc(title)}</h3><p>${esc(text)}</p>
-      <div class="btns"><button type="button" class="btn" data-r="0">Annuler</button><button type="button" class="btn primary" data-r="1">${esc(okLabel)}</button></div></div>`;
+      <div class="btns"><button type="button" class="btn" data-r="0">${Tx("Annuler")}</button><button type="button" class="btn primary" data-r="1">${esc(okLabel)}</button></div></div>`;
     const onKey=e=>{ if(e.key==="Escape") close(false); };
     const close=v=>{ d.remove(); document.removeEventListener("keydown",onKey); resolve(v); };
     d.addEventListener("click",e=>{ if(e.target===d) return close(false); const b=e.target.closest("[data-r]"); if(b) close(b.dataset.r==="1"); });
@@ -1955,7 +1963,7 @@ function confirmSheet(title, text, okLabel){
 }
 /* Dupliquer : on relit le lien pour pré-remplir tout le formulaire */
 async function duplicateInvitation(it){
-  let d; try{ d=await decodeData(linkData(invLink(it))); }catch(e){ toast("Impossible de relire ce lien"); return; }
+  let d; try{ d=await decodeData(linkData(invLink(it))); }catch(e){ toast(Tx("Impossible de relire ce lien")); return; }
   const blank={v:"v",x:"",h:"",at:""};
   const unpack=x=>{
     if(!x) return {...blank};
@@ -1983,25 +1991,25 @@ async function duplicateInvitation(it){
   });
   location.hash=""; // retour au formulaire (voir route)
   window.scrollTo({top:0});
-  toast("Invitation dupliquée : modifie ce que tu veux");
+  toast(Tx("Invitation dupliquée : modifie ce que tu veux"));
 }
 /* Agenda d'une invitation envoyée : ce que la personne qui l'a créée a écrit (les « Révélé plus tard » déchiffrés ;
    une « Surprise » n'est jamais dans le lien, elle reste « Surprise »). */
 async function eventEnvoyee(it){
   const d=await decodeData(linkData(invLink(it))), s=rdvSlot(it, false);
   const vrai=x=>{ if(!x) return ""; if(x.v==="v") return x.x; if(x.v==="r"){ try{ return unscramble(x.e).slice(0,120); }catch(e){} } return ""; };
-  const title=(d.p ? "Journée" : (vrai(d.a) || "Surprise")) + ` avec ${d.t}`;
-  return rdvEvent(it.when[s][0], it.when[s][1], d.en, title, d.p ? (d.me||"") : vrai(d.l), `${histOcc(it)}. Invitation créée avec Ose Demander.\n\nTon invitation : ${invLink(it)}`, invLink(it));
+  const title=Tx("{activite} avec {de}", {activite:d.p ? Tx("Journée") : (vrai(d.a) || Tx("Surprise")), de:d.t});
+  return rdvEvent(it.when[s][0], it.when[s][1], d.en, title, d.p ? (d.me||"") : vrai(d.l), Tx("{occasion}. Invitation créée avec Ose Demander.", {occasion:histOcc(it)})+"\n\n"+Tx("Ton invitation : {lien}", {lien:invLink(it)}), invLink(it));
 }
 // Agenda d'une invitation reçue : ce que la personne invitée a vu au moment du Oui (ag), sans rouvrir le lien
 function eventRecue(it){
   const s=rdvSlot(it, true);
-  return rdvEvent(it.when[s][0], it.when[s][1], it.ag.e, it.ag.t, it.ag.l, `${histOcc(it)}. Invitation reçue avec Ose Demander.\n\nTon invitation : ${it.link}`, it.link);
+  return rdvEvent(it.when[s][0], it.when[s][1], it.ag.e, it.ag.t, it.ag.l, Tx("{occasion}. Invitation reçue avec Ose Demander.", {occasion:histOcc(it)})+"\n\n"+Tx("Ton invitation : {lien}", {lien:it.link}), it.link);
 }
 function agendaHist(ev, quoi){
   if(quoi==="gcal"){ window.open(googleCalUrl(ev),"_blank","noopener"); return; }
   saveFile("rendez-vous.ics", icsText([ev]), "text/calendar");
-  toast("Fichier d'agenda téléchargé : ouvre-le pour ajouter le rendez-vous");
+  toast(Tx("Fichier d'agenda téléchargé : ouvre-le pour ajouter le rendez-vous"));
 }
 /* Fenêtre de choix (un bouton par option) : renvoie l'indice choisi, ou null (Annuler, Échap, toucher le fond) */
 function choixSheet(title, text, options){
@@ -2009,7 +2017,7 @@ function choixSheet(title, text, options){
     const d=document.createElement("div"); d.className="sheet"; d.setAttribute("role","dialog"); d.setAttribute("aria-modal","true"); d.setAttribute("aria-label",title);
     d.innerHTML=`<div class="sheet-card"><h3>${esc(title)}</h3><p>${esc(text)}</p>
       <div class="choix-creneau">${options.map((o,i)=>`<button type="button" class="btn" data-i="${i}">${esc(o)}</button>`).join("")}</div>
-      <div class="btns"><button type="button" class="btn ghost" data-i="-1">Annuler</button></div></div>`;
+      <div class="btns"><button type="button" class="btn ghost" data-i="-1">${Tx("Annuler")}</button></div></div>`;
     const onKey=e=>{ if(e.key==="Escape") close(-1); };
     const close=i=>{ d.remove(); document.removeEventListener("keydown",onKey); resolve(i<0 ? null : i); };
     d.addEventListener("click",e=>{ if(e.target===d) return close(-1); const b=e.target.closest("[data-i]"); if(b) close(+b.dataset.i); });
@@ -2019,14 +2027,14 @@ function choixSheet(title, text, options){
 }
 function exportHistory(){
   const items=loadHistory(), recues=loadRecues();
-  if(!items.length && !recues.length){ toast("Ton historique est vide"); return; }
+  if(!items.length && !recues.length){ toast(Tx("Ton historique est vide")); return; }
   const json=JSON.stringify({app:"ose-demander", version:2, exported:new Date().toISOString(), items, recues}, null, 2);
   saveFile(`ose-demander-historique-${todayISO()}.json`, json, "application/json");
-  toast("Historique exporté");
+  toast(Tx("Historique exporté"));
 }
 async function importHistory(file){
   if(!file) return;
-  const bad="Ce fichier n'est pas un historique Ose Demander";
+  const bad=Tx("Ce fichier n'est pas un historique Ose Demander");
   if(file.size>2e6){ toast(bad); return; }
   let data; try{ data=JSON.parse(await file.text()); }catch(e){ toast(bad); return; }
   // Version 1 : Envoyées seulement ; version 2 : Envoyées (items) et Reçues (recues)
@@ -2049,7 +2057,7 @@ async function importHistory(file){
     list.push(e); links.add(e.link); ids.add(e.id); added++;
   }
   list.sort(byNewest);
-  if(added && !storeHistory(list)){ toast("Impossible d'enregistrer l'historique sur cet appareil"); return; }
+  if(added && !storeHistory(list)){ toast(Tx("Impossible d'enregistrer l'historique sur cet appareil")); return; }
   // Reçues : reconstruites à partir de leur lien complet, jamais une invitation déjà rangée dans les Envoyées
   const recues=loadRecuesBrutes(), rLinks=new Set(recues.map(x=>x.link)), rIds=new Set(recues.map(x=>x.id));
   let addedR=0;
@@ -2064,14 +2072,14 @@ async function importHistory(file){
     if(!validRecue(e)){ skipped++; continue; }
     recues.push(e); rLinks.add(e.link); rIds.add(e.id); addedR++;
   }
-  if(addedR && !storeRecues(recues.sort(byNewest))){ toast("Impossible d'enregistrer l'historique sur cet appareil"); return; }
+  if(addedR && !storeRecues(recues.sort(byNewest))){ toast(Tx("Impossible d'enregistrer l'historique sur cet appareil")); return; }
   added += addedR;
   if(added) askPersist();
   renderHistory();
-  let msg = added ? `${added} invitation${added>1?"s":""} importée${added>1?"s":""}` : "Aucune nouvelle invitation à importer";
-  if(skipped) msg += ` · ${skipped} ignorée${skipped>1?"s":""} (invalide${skipped>1?"s":""})`;
-  if(list.length>HIST_MAX) msg += ` · seules les ${HIST_MAX} plus récentes sont gardées`;
+  let msg = added>1 ? Tx("{n} invitations importées", {n:added}) : added ? Tx("{n} invitation importée", {n:added}) : Tx("Aucune nouvelle invitation à importer");
+  if(skipped) msg += " · " + (skipped>1 ? Tx("{n} ignorées (invalides)", {n:skipped}) : Tx("{n} ignorée (invalide)", {n:skipped}));
+  if(list.length>HIST_MAX) msg += " · " + Tx("seules les {n} plus récentes sont gardées", {n:HIST_MAX});
   toast(msg);
 }
 
-oseLoaded("creer", "5bdb29f62d");
+oseLoaded("creer", "e3d7cd1e78");

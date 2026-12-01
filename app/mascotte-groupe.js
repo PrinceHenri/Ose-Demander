@@ -68,7 +68,7 @@ function dessiner(el, s){
   places.append(...oui.out);
   if(oui.reste) ajoute("+" + oui.reste, "mcgr-plus").style.left = "54px";
   ajoute(porte(!!s.ferme), "mcgr-porte");
-  if(s.ferme) ajoute("Complet !", "mcgr-complet");
+  if(s.ferme) ajoute(Tx("Complet !"), "mcgr-complet");
   else if((s.peut || []).length){ const p = groupes(s.peut, "p", 2), seuil = ajoute("", "mcgr-seuil"); seuil.append(...p.out); if(p.reste) ajoute("+" + p.reste, "mcgr-plus").style.right = "0"; }
   if(s.non) ajoute(assiettes(Math.min(3, s.non)), "mcgr-ass");
 }
@@ -85,9 +85,9 @@ function bulle(g, x){
 const MCGR_TEXTES = {"grp.part": "On te garde une part."};
 const invite = (r, a) => { const box = document.getElementById("grpIllu"); if(!box) return;
   if(!box.firstChild) box.innerHTML = `<div aria-hidden="true"></div><p class="hint grp-legende"></p>`;
-  const leg = box.lastChild; leg.textContent = MCGR_TEXTES["grp.part"]; leg.classList.toggle("hidden", r !== "n");
+  const leg = box.lastChild; leg.textContent = Tx(MCGR_TEXTES["grp.part"]); leg.classList.toggle("hidden", r !== "n");
   dessiner(box.firstChild, {famille: MCF, o: D.o, anim: invAnim(), oui: r === "o" ? [{a}] : [], peut: r === "p" ? [{a}] : [], non: r === "n" ? 1 : 0}); };
 window.MascotteGroupe = {dessiner, invite, decorDe};
 })();
 
-oseLoaded("mascotteGroupe", "599d5f81b9");
+oseLoaded("mascotteGroupe", "02e3d92d0f");

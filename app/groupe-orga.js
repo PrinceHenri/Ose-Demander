@@ -44,15 +44,15 @@ const ORGA_TEXTES = {
 };
 // Styles du tableau de bord (ceux du site : contours encre, ombres décalées, variables du thème)
 document.head.insertAdjacentHTML("beforeend", `<style>.grp-compteurs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 10px}.grp-cpt{border:2px solid var(--ink);border-radius:14px;box-shadow:3px 3px 0 var(--ink);background:var(--surface);padding:10px 6px;text-align:center}.grp-cpt b{display:block;font-family:var(--display);font-weight:800;font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}.grp-cpt span{font-size:14px;font-weight:700;color:var(--muted)}.grp-cpt-o b{color:var(--accent-text)}.grp-total{margin:0 0 4px}.grp-liste{list-style:none;margin:14px 0 18px;padding:0;display:flex;flex-direction:column;gap:10px}.grp-liste li{border:2px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--soft)}.grp-qui{margin:0 0 4px}.grp-rep{display:inline-block;padding:1px 10px;border:2px solid var(--ink);border-radius:999px;font-size:13px;font-weight:700}.grp-rep-o{background:var(--accent-btn);color:var(--accent-ink)}.grp-rep-n{border-color:var(--line);color:var(--muted)}.grp-acc{font-size:14px;color:var(--muted)}.grp-mot{margin:2px 0 8px;white-space:pre-wrap;overflow-wrap:anywhere}</style>`);
-const orgaT = (k, v={}) => ORGA_TEXTES[k].replace(/\{(\w+)\}/g, (m, n) => v[n] ?? m);
+const orgaT = (k, v={}) => Tx(ORGA_TEXTES[k]).replace(/\{(\w+)\}/g, (m, n) => v[n] ?? m);
 const orgaPluriel = (k, n) => orgaT(k, {n, s: n>1 ? "s" : ""});
 
 /* Ouvre le tableau de bord : {id, key, d} (lien #ga=) ou {id} (#groupe=, relu dans « Mes invitations ») */
 async function renderTableau(arg){
   setTheme("base","n");
-  document.title = "Les réponses — Ose Demander";
+  document.title = Tx("Les réponses — Ose Demander");
   const coquille = inner => { $("#app").innerHTML=`<div class="wrap">${topHTML(true)}<section class="panel">
-      <a class="back" href="#mes-invitations">Mes invitations</a>${inner}</section></div>`; refreshInstall(); bindSound(true); };
+      <a class="back" href="#mes-invitations">${Tx("Mes invitations")}</a>${inner}</section></div>`; refreshInstall(); bindSound(true); };
   let id=arg.id, key=arg.key, d=arg.d, entree=null;
   if(!d){
     entree = loadHistory().find(x=>x.orga && GRP_LINK.exec(hashOf(x.link))?.[1]===id);
@@ -93,7 +93,7 @@ async function tableauCharger(g, coquille){
     <h2 tabindex="-1">${esc(orgaT("orga.titre"))}</h2>
     <p class="lead">${esc(orgaT("orga.pour", {pour:g.inv.t, de:g.inv.f}))}</p>
     ${fam ? `<div id="orgaIllu" aria-hidden="true"></div>` : ""}
-    <div class="grp-compteurs" role="group" aria-label="Résumé des réponses">
+    <div class="grp-compteurs" role="group" aria-label="${Tx("Résumé des réponses")}">
       ${["o","p","n"].map(k=>`<div class="grp-cpt grp-cpt-${k}"><b>${s[k]}</b><span>${esc(orgaT("orga."+k))}</span></div>`).join("")}
     </div>
     <p class="grp-total"><strong>${esc(orgaPluriel("orga.personnes", s.personnes))}</strong>${s.peutEtre ? ` ${esc(orgaT("orga.peutetre", {n:s.peutEtre}))}` : ""}</p>
@@ -122,7 +122,7 @@ async function tableauCharger(g, coquille){
   const erreur=()=>{ const e=$("#orgaErr"); e.textContent=orgaT("orga.err.action"); e.classList.remove("hidden"); };
   const recharger=async focus=>{ await tableauCharger(g, coquille); if(focus) $(focus)?.focus(); };
   $("#orgaMaj").addEventListener("click", ()=>recharger("#orgaMaj"));
-  $("#orgaCopie").addEventListener("click", async()=>toast(await copyText(g.invite) ? "Lien du groupe copié" : "Copie impossible"));
+  $("#orgaCopie").addEventListener("click", async()=>toast(await copyText(g.invite) ? Tx("Lien du groupe copié") : Tx("Copie impossible")));
   // L'image et son QR code portent le lien invités, jamais le lien organisateur
   $("#orgaQR").addEventListener("click", e=>openImageSheet(e.currentTarget, {link:g.invite, to:g.inv.t, th:g.inv.th, ac:g.inv.ac||"", occ:g.inv.o, em:g.inv.em||"", from:g.inv.f}));
   $("#orgaClos").addEventListener("click", async()=>{ (await grpCloturer(g.id, g.d, !l.ferme))==="ok" ? recharger("#orgaClos") : erreur(); });
@@ -171,4 +171,4 @@ function orgaGarderResume(invite, s){
   it.grs=grs; if(validEntry(it)) storeHistory(list);
 }
 
-oseLoaded("groupeOrga", "5c9082b46f");
+oseLoaded("groupeOrga", "8107b2da42");

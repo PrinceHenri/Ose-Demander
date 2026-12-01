@@ -15,13 +15,13 @@ const CORE = [
   "./icons/favicon-64.png",
   // Fichiers chargés à part par index.html : l'empreinte de leur contenu (?v=) est écrite par node outils/csp.mjs.
   // Gardés dès l'installation : une invitation ouverte une fois s'affiche sans réseau, scènes comprises.
-  "./app/scenes.js?v=ad35c435a6",
-  "./app/creer.js?v=5bdb29f62d",
-  "./app/demo.js?v=def882fa95",
-  "./app/scanner.js?v=37e73826ea",
-  "./app/story.js?v=bc89b34813",
-  "./app/groupe-orga.js?v=5c9082b46f",
-  "./app/groupe-invite.js?v=0f928d30f2",
+  "./app/scenes.js?v=7028073faf",
+  "./app/creer.js?v=e3d7cd1e78",
+  "./app/demo.js?v=69261d0320",
+  "./app/scanner.js?v=e0a728b274",
+  "./app/story.js?v=944253ddb4",
+  "./app/groupe-orga.js?v=8107b2da42",
+  "./app/groupe-invite.js?v=edf7daa856",
   "./app/groupe-commun.js?v=66e41f012b",
   "./app/mascotte.js?v=2a0d05d102",
   "./app/mascotte-amour.js?v=1a0b341c7f",
@@ -32,10 +32,10 @@ const CORE = [
   "./app/mascotte-surprises.js?v=797a854f33",
   "./app/mascotte-musique.js?v=d81590a839",
   "./app/mascotte-halloween.js?v=14d66a36ae",
-  "./app/mascotte-groupe.js?v=599d5f81b9",
+  "./app/mascotte-groupe.js?v=02e3d92d0f",
   "./app/mascotte-souvenirs.js?v=b15db67c8f",
   "./app/mascotte-ecrans.js?v=a81701c4bf",
-  "./app/mascotte-accueil.js?v=3cb23380ef",
+  "./app/mascotte-accueil.js?v=e1bc86b472",
   "./app/mascotte-famille.js?v=288e5ea016",
   "./app/mascotte-annonce.js?v=301bc232b1",
   "./app/mascotte-anniv.js?v=f31db918ec",
@@ -93,6 +93,8 @@ self.addEventListener("fetch", event => {
    La clé est sur cet appareil (IndexedDB « ose-notifs », magasin « cles ») : la réponse est déchiffrée ici,
    enregistrée dans « reponses » (la page l'ajoute à « Mes invitations »), puis affichée. Rien n'est envoyé nulle part. */
 const NOTIF_DB = "ose-notifs";
+/* Textes des notifications : le français sert de clé à la traduction, comme Tx() dans index.html. {nom} = variable. */
+function Tx(s, v) { return v ? s.replace(/\{(\w+)\}/g, (m, k) => k in v ? v[k] : m) : s; }
 const b64d = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - s.length % 4) % 4)), c => c.charCodeAt(0));
 function notifDb() {
   return new Promise((res, rej) => {
@@ -131,16 +133,17 @@ async function onReveal(id) {
     const vieilles = (await notifStore("revelations", "readonly", st => st.getAll())).filter(e => e.heure < Date.now() - 7 * 864e5);
     if (vieilles.length) await notifStore("revelations", "readwrite", st => { for (const e of vieilles) st.delete(e.id); });
   } catch (e) {}
-  await self.registration.showNotification("🔓 Ta surprise est prête !", { body: "Touche pour la découvrir.", icon: "icons/icon-192.png", badge: "icons/favicon-64.png", tag: "rv-" + id, data: { url } });
+  await self.registration.showNotification(Tx("🔓 Ta surprise est prête !"), { body: Tx("Touche pour la découvrir."), icon: "icons/icon-192.png", badge: "icons/favicon-64.png", tag: "rv-" + id, data: { url } });
 }
 /* Rappel « 3 h avant » : le message ne contient que l'identifiant ; titre, heure et lieu ont été rangés sur cet appareil.
    Sans eux (données effacées entre-temps), une notification générique. */
 const hFr = ms => { const x = new Date(ms); return x.getHours() + " h" + (x.getMinutes() ? " " + String(x.getMinutes()).padStart(2, "0") : ""); };
 const dansFr = min => { const m = Math.max(5, Math.round(min / 5) * 5), h = Math.floor(m / 60), r = m % 60; return h ? h + " h" + (r ? " " + String(r).padStart(2, "0") : "") : r + " min"; };
 function rdvTexte(x, now = Date.now()) {
-  if (!x || typeof x.titre !== "string" || !x.titre || !Number.isFinite(x.rdv)) return { title: "⏰ Ton rendez-vous approche", body: "Touche pour le retrouver dans « Mes invitations »." };
+  if (!x || typeof x.titre !== "string" || !x.titre || !Number.isFinite(x.rdv)) return { title: Tx("⏰ Ton rendez-vous approche"), body: Tx("Touche pour le retrouver dans « Mes invitations ».") };
   const min = (x.rdv - now) / 60000, lieu = typeof x.lieu === "string" ? x.lieu.slice(0, 80) : "";
-  return { title: `⏰ ${min >= 5 ? "Dans " + dansFr(min) : "C'est l'heure"} : ${x.titre.slice(0, 80)}`, body: `Rendez-vous à ${hFr(x.rdv)}${lieu ? ", " + lieu : ""}.` };
+  return { title: min >= 5 ? Tx("⏰ Dans {duree} : {titre}", { duree: dansFr(min), titre: x.titre.slice(0, 80) }) : Tx("⏰ C'est l'heure : {titre}", { titre: x.titre.slice(0, 80) }),
+    body: lieu ? Tx("Rendez-vous à {heure}, {lieu}.", { heure: hFr(x.rdv), lieu }) : Tx("Rendez-vous à {heure}.", { heure: hFr(x.rdv) }) };
 }
 async function onRdv(id) {
   let x = null;
@@ -156,12 +159,13 @@ async function onRdv(id) {
 /* Invitation de groupe : nouvelles réponses (au plus une notification toutes les 15 minutes par groupe). Le message ne contient
    que l'identifiant du groupe et le nombre ; la question et le nom du groupe ont été rangés sur cet appareil à l'activation. */
 function grpTexte(x, n) {
-  const k = Number.isInteger(n) && n > 0 && n <= 1000 ? n : 0, quoi = k > 1 ? `${k} nouvelles réponses` : "Nouvelle réponse";
+  const k = Number.isInteger(n) && n > 0 && n <= 1000 ? n : 0;
   if (x && typeof x.q === "string" && x.q) {
-    const pour = typeof x.t === "string" && x.t ? `Pour ${x.t.slice(0, 30)}. ` : "";
-    return { title: `${quoi} à « ${x.q.slice(0, 80)} »`, body: pour + "Touche pour les voir." };
+    const v = { n: k, question: x.q.slice(0, 80), groupe: typeof x.t === "string" ? x.t.slice(0, 30) : "" };
+    return { title: k > 1 ? Tx("{n} nouvelles réponses à « {question} »", v) : Tx("Nouvelle réponse à « {question} »", v),
+      body: v.groupe ? Tx("Pour {groupe}. Touche pour les voir.", v) : Tx("Touche pour les voir.") };
   }
-  return { title: `${quoi} à ton invitation`, body: "Touche pour les voir dans « Mes invitations »." };
+  return { title: k > 1 ? Tx("{n} nouvelles réponses à ton invitation", { n: k }) : Tx("Nouvelle réponse à ton invitation"), body: Tx("Touche pour les voir dans « Mes invitations ».") };
 }
 async function onGroupe(id, n) {
   let x = null;
@@ -176,7 +180,7 @@ async function onPush(event) {
   if (m && m.k === "rv") return onReveal(String(m.i || ""));
   if (m && m.k === "rdv") return onRdv(String(m.i || ""));
   if (m && m.k === "grp") return onGroupe(String(m.i || ""), m.n);
-  let title = "Ose Demander", body = "Tu as reçu une réponse à une de tes invitations.";
+  let title = "Ose Demander", body = Tx("Tu as reçu une réponse à une de tes invitations.");
   const nid = m && typeof m.i === "string" && /^[A-Za-z0-9_-]{22}$/.test(m.i) ? m.i : null;
   try {
     const info = nid && typeof m.c === "string" ? await notifStore("cles", "readonly", st => st.get(nid)) : null;
@@ -187,8 +191,8 @@ async function onPush(event) {
       self.clients.matchAll({ type: "window" }).then(l => l.forEach(c => c.postMessage({ type: "ose-reponse" }))).catch(() => {});
       const to = String(info.to || "").slice(0, 30), when = Array.isArray(info.when) ? info.when : [];
       const w = rep.s !== null && when[rep.s] ? when[rep.s] : when.length === 1 ? when[0] : null;
-      if (rep.r === "o") { title = `${to} a répondu oui 🎉`; body = w ? `Rendez-vous ${frWhen(w)}.` : "Retrouve sa réponse dans « Mes invitations »."; }
-      else { title = `${to} a répondu non`; body = "Merci d'avoir osé demander 💛"; }
+      if (rep.r === "o") { title = Tx("{prenom} a répondu oui 🎉", { prenom: to }); body = w ? Tx("Rendez-vous {quand}.", { quand: frWhen(w) }) : Tx("Retrouve sa réponse dans « Mes invitations »."); }
+      else { title = Tx("{prenom} a répondu non", { prenom: to }); body = Tx("Merci d'avoir osé demander 💛"); }
     }
   } catch (e) {}
   // Une notification est toujours affichée (exigé par les navigateurs pour chaque message reçu)

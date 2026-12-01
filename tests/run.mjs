@@ -20,6 +20,8 @@ const GRAINE = arg("graine", Date.now() % 1e9), NOMBRE = arg("nombre", 400);
 // Trois navigateurs simulés : récent, sans CompressionStream, sans DecompressionStream (décompression de secours)
 const L = charger(), Lplat = charger({ compression: false }), Lsecours = charger({ decompression: false });
 const DECODEURS = [["navigateur récent", L], ["décompression de secours", Lsecours]];
+// Fonction des textes de sw.js (Tx), à placer devant un morceau de sw.js évalué seul
+const TX_SW = (readFileSync(RACINE + "sw.js", "utf8").match(/function Tx\(s, v\) \{[^\n]*\}/) || [""])[0] + "\n";
 
 /* ---------- Mini-lanceur ---------- */
 let ok = 0, ko = 0, section = "";
@@ -1841,7 +1843,7 @@ await test("« Mes invitations » : lien court, lien complet et jeton validés s
   assert.ok(!ok({ ...base, link: long, jeton: "C".repeat(43) }), "jeton sans lien court");
   assert.ok(!ok({ ...base, link: `${LOCAL}/#s=court.cle` }));
   const rh = PAGE.lire("histCardEnv").toString(); // carte d'une invitation envoyée (onglet Envoyées)
-  assert.ok(rh.includes('${it.jeton && !it.gone ? `<button type="button" class="btn sm danger" data-act="unpub">Supprimer le lien en ligne</button>` : ""}'));
+  assert.ok(rh.includes('${it.jeton && !it.gone ? `<button type="button" class="btn sm danger" data-act="unpub">${Tx("Supprimer le lien en ligne")}</button>` : ""}'));
   assert.ok(PAGE.lire("duplicateInvitation").toString().includes("linkData(invLink(it))"), "dupliquer relit le lien complet (sans le service)");
 });
 
@@ -2105,9 +2107,9 @@ await essaiWorker("« Retirer mes coordonnées » : lien court séparé, sans le
 await test("Panneau : mention de confidentialité, image indisponible, Safari (aucune attente avant le partage), une action principale", () => {
   const src = PAGE.lire("openImageSheet").toString();
   assert.ok(src.includes("Toute personne qui scanne ce code peut ouvrir l'invitation, avec son lieu et sa date. Pour une story publique, pense à qui pourra la voir."));
-  assert.ok(src.includes(`<p class="img-q" id="imgWhoLbl">Pour qui est cette image ?</p>`), "une seule question");
-  assert.ok(src.includes(`<button type="button" data-who="groupe" aria-pressed="true">Pour une story ou un groupe</button>`), "« story ou groupe » par défaut");
-  assert.ok(src.includes('<button type="button" data-who="perso" aria-pressed="false">Pour ${esc(S.to)} uniquement</button>'));
+  assert.ok(src.includes(`<p class="img-q" id="imgWhoLbl">${"${"}Tx("Pour qui est cette image ?")}</p>`), "une seule question");
+  assert.ok(src.includes(`<button type="button" data-who="groupe" aria-pressed="true">${"${"}Tx("Pour une story ou un groupe")}</button>`), "« story ou groupe » par défaut");
+  assert.ok(src.includes('<button type="button" data-who="perso" aria-pressed="false">${Tx("Pour {pour} uniquement", {pour:esc(S.to)})}</button>'));
   assert.ok(src.includes('const hasId=!grp && !!S.chId, hasNz=!grp && !!S.nz, ask=hasId||hasNz, st={fmt:"story", strip:true'), "seulement s'il y a des coordonnées ou une notification (jamais pour un groupe)");
   assert.ok(!src.includes("imgStrip"), "plus de case séparée");
   assert.equal(PAGE.lire("IMG_UNAVAILABLE"), "L'image n'est pas disponible pour le moment. Réessaie dans quelques minutes.");
@@ -2738,7 +2740,7 @@ await test("Personne invitée : « Prévenir … de ma réponse » en bouton sec
   } finally { PAGE.ecrire("D", D0); PAGE.ecrire("notifSent", ""); }
   assert.ok(PAGE.lire("sendHTML").toString().includes('afterMode==="yes" ? `<div class="notif-box" id="notifBox">${notifBtnHTML("o")}</div>`'), "après le Oui (jamais depuis le rappel)");
   assert.ok(PAGE.lire("openRefuse").toString().includes('notifBtnHTML("n")'), "après un vrai refus");
-  assert.ok(PAGE.lire("notifyReply").toString().includes('toast("Choisis d\'abord ton créneau")'), "créneau choisi d'abord");
+  assert.ok(PAGE.lire("notifyReply").toString().includes('toast(Tx("Choisis d\'abord ton créneau"))'), "créneau choisi d'abord");
 });
 await test("Mes invitations : statut « Répondu : Oui / Non » gardé sur l'appareil, validé strictement, exporté", async () => {
   const lien = LOCAL + "/#i=" + await L.encodeData(INV({ nz: NZ_EX, sl: [["2027-03-12", "20:00"], ["2027-03-13", "19:30"]], d: undefined, h: undefined }));
@@ -3081,7 +3083,7 @@ await test("iPhone hors de l'appli, navigateurs intégrés : pas de case désact
 });
 await test("sw.js : « 🔓 Ta surprise est prête ! », rien de la surprise, aucune requête, le lien rangé sur l'appareil (même site) ; IndexedDB version 4 des deux côtés", () => {
   const sw = readFileSync(RACINE + "sw.js", "utf8"), rv = sw.slice(sw.indexOf("async function onReveal"), sw.indexOf("async function onPush"));
-  assert.ok(rv.includes('showNotification("🔓 Ta surprise est prête !", { body: "Touche pour la découvrir."'));
+  assert.ok(rv.includes('showNotification(Tx("🔓 Ta surprise est prête !"), { body: Tx("Touche pour la découvrir.")'));
   assert.ok(!/\bfetch\(/.test(rv), "aucune requête");
   assert.ok(rv.includes("new URL(x.lien).origin === self.location.origin"), "n'ouvre qu'une page du site");
   assert.ok(sw.includes('if (m && m.k === "rv") return onReveal(String(m.i || ""));'));
@@ -3096,7 +3098,7 @@ await test("Création : phrase d'honnêteté sous « Révélé plus tard » (act
   const H = "Le contenu est dans le lien, caché pour qu'on ne le voie pas par accident. Pour un secret absolu, choisis « Surprise » : rien n'est alors dans le lien.";
   const idx = readFileSync(RACINE + "app/creer.js", "utf8");
   assert.equal(idx.split(H).length - 1, 2, "élément simple et étape de programme");
-  assert.ok(idx.includes('${it.v==="r" ? `<p class="vis-note">' + H), "seulement quand « Révélé plus tard » est choisi");
+  assert.ok(idx.includes('${it.v==="r" ? `<p class="vis-note">${Tx("' + H), "seulement quand « Révélé plus tard » est choisi");
 });
 
 await test("Mentions légales et page de suppression : la notification de révélation (rien que l'abonnement, l'heure, un identifiant ; durées ; iPhone)", () => {
@@ -3723,7 +3725,7 @@ await test("Cartes : « Marquer comme acceptée », Acceptée (notification ou �
   assert.ok(h.includes("Acceptée 🎉, vendredi 12 mars à 20 h") && h.includes('data-act="cal"'));
   h = carteR({ ...rec, rep: "n", repAt: "2026-11-21T10:00:00.000Z" });
   assert.ok(h.includes('class="rep rep-n">Refusée</p>') && !h.includes('data-act="cal"'), "Refusée : ni compte à rebours ni agenda");
-  assert.ok(P.lire("renderHistory").toString().includes('choixSheet("Quel créneau ?"'), "plusieurs créneaux : on demande lequel");
+  assert.ok(P.lire("renderHistory").toString().includes('choixSheet(Tx("Quel créneau ?")'), "plusieurs créneaux : on demande lequel");
 });
 await test("Agenda : fichier .ics avec une alerte 3 h avant ; Reçues = ce que la personne invitée a vu ; Envoyées = ce qui a été écrit", async () => {
   const P = chargerPage(), ics = P.lire("icsText");
@@ -3880,8 +3882,8 @@ await test("Fichier à part : versionné, précaché par sw.js, textes regroupé
   assert.ok(gzipSync(demo).length < 3000, "petit fichier");
 });
 await test("« Voir un exemple » (pied de page) et « Revoir l'exemple » (Mes invitations) mènent à l'exemple", () => {
-  assert.ok(PAGE.lire("renderHistory").toString().includes('<a href="#exemple">Revoir l\'exemple</a>'));
-  assert.ok(PAGE.lire("footerHTML").toString().includes('"/#exemple","Voir un exemple"') || readFileSync(RACINE + "app/creer.js", "utf8").includes('"/#exemple","Voir un exemple"'));
+  assert.ok(PAGE.lire("renderHistory").toString().includes('<a href="#exemple">${Tx("Revoir l\'exemple")}</a>'));
+  assert.ok(PAGE.lire("footerHTML").toString().includes('"/#exemple",Tx("Voir un exemple")') || readFileSync(RACINE + "app/creer.js", "utf8").includes('"/#exemple",Tx("Voir un exemple")'));
 });
 
 /* =========================================================
@@ -4100,7 +4102,7 @@ await test("État de la case : iPhone hors appli et navigateurs intégrés sans 
 await test("sw.js : texte composé sur l'appareil (« ⏰ Dans 3 h : … », heure, lieu), générique sans données ; aucune requête ; « Mes invitations »", () => {
   const sw = readFileSync(RACINE + "sw.js", "utf8");
   const bloc = sw.slice(sw.indexOf("const hFr"), sw.indexOf("async function onRdv"));
-  const texte = new Function(bloc + "\nreturn rdvTexte;")();
+  const texte = new Function(TX_SW + bloc + "\nreturn rdvTexte;")();
   const rdv = new Date(2026, 11, 24, 20, 0).getTime();
   assert.deepEqual(texte({ titre: "Dîner avec Sam", lieu: "Café de l'Exemple", rdv }, rdv - 3 * 3600e3), { title: "⏰ Dans 3 h : Dîner avec Sam", body: "Rendez-vous à 20 h, Café de l'Exemple." });
   assert.deepEqual(texte({ titre: "Surprise avec Alex", lieu: "", rdv: rdv + 30 * 60e3 }, rdv - 2 * 3600e3 + 30 * 60e3 + 60e3), { title: "⏰ Dans 2 h : Surprise avec Alex", body: "Rendez-vous à 20 h 30." }, "envoi retardé : la durée suit");
@@ -4848,7 +4850,7 @@ await essaiWorker("Activer : l'abonnement part au service avec la clé de gestio
 await test("sw.js : « 3 nouvelles réponses à « … » », « Pour {groupe}. Touche pour les voir. » ; générique sans données ; ouvre les réponses ; aucune requête", () => {
   const sw = readFileSync(RACINE + "sw.js", "utf8");
   const bloc = sw.slice(sw.indexOf("function grpTexte"), sw.indexOf("async function onGroupe"));
-  const t = new Function(bloc + "\nreturn grpTexte;")(), x = { q: "Tu viens à ma soirée ?", t: "La bande" };
+  const t = new Function(TX_SW + bloc + "\nreturn grpTexte;")(), x = { q: "Tu viens à ma soirée ?", t: "La bande" };
   assert.deepEqual(t(x, 3), { title: "3 nouvelles réponses à « Tu viens à ma soirée ? »", body: "Pour La bande. Touche pour les voir." });
   assert.equal(t(x, 1).title, "Nouvelle réponse à « Tu viens à ma soirée ? »");
   assert.equal(t(x, "9").title, "Nouvelle réponse à « Tu viens à ma soirée ? »", "nombre invalide : ignoré");
@@ -5114,7 +5116,7 @@ await test("Lien « Accueil » : après le Oui, le vrai refus, le formulaire de 
   const src = n => PAGE.lire(n).toString();
   const lien = src("lienAccueil");
   assert.ok(lien.includes('if(EXAMPLE || document.getElementById("homeLink")) return;'), "pas dans l'exemple, jamais en double");
-  assert.ok(lien.includes('<a class="home-lien" id="homeLink" href="./" aria-label="Aller à l\'accueil">${HOME_ICONE}<span>Accueil</span></a>'));
+  assert.ok(lien.includes('<a class="home-lien" id="homeLink" href="./" aria-label="${Tx("Aller à l\'accueil")}">${HOME_ICONE}<span>${Tx("Accueil")}</span></a>'));
   assert.equal(PAGE.lire("HOME_ICONE").replace(/<[^>]+>/g, "").trim(), "", "icône sans texte (aria-hidden)");
   assert.ok(PAGE.lire("HOME_ICONE").includes('aria-hidden="true"'));
   const oui = src("sayYes"), refus = src("openRefuse");
@@ -5223,11 +5225,11 @@ await test("Familles prêtes : Amour (rendez-vous, Saint-Valentin, anniversaire 
 await test("Création : case « Afficher les chatons » cochée par défaut, proposée seulement pour une occasion qui a sa famille, écrite dans le lien seulement alors, récapitulatif, duplication", () => {
   const cr = readFileSync(RACINE + "app/creer.js", "utf8").replace(/\r\n/g, "\n");
   assert.ok(cr.includes("intro:false, chatons:true, groupe:false,"), "cochée par défaut");
-  assert.ok(cr.includes('${own(MC_FAMILLES, S.occ) ? `<label class="check" style="margin-top:14px"><input type="checkbox" id="mcInv" ${S.chatons?"checked":""}><span>Afficher les chatons</span></label>` : ""}'), "seulement pour une famille prête, libellé seul");
-  assert.ok(cr.includes("<span>Sons dans l'invitation</span></label>"), "son : libellé seul");
+  assert.ok(cr.includes('${own(MC_FAMILLES, S.occ) ? `<label class="check" style="margin-top:14px"><input type="checkbox" id="mcInv" ${S.chatons?"checked":""}><span>${Tx("Afficher les chatons")}</span></label>` : ""}'), "seulement pour une famille prête, libellé seul");
+  assert.ok(cr.includes("<span>${Tx(\"Sons dans l'invitation\")}</span></label>"), "son : libellé seul");
   assert.ok(cr.includes("if(S.chatons && own(MC_FAMILLES, S.occ)) d.mc=1;"), "dans le lien seulement pour une famille prête");
   assert.ok(cr.includes('if($("#mcInv")) S.chatons=$("#mcInv").checked;') && cr.includes('$("#mcInv")?.addEventListener("change"'), "relue, aperçu refait");
-  assert.ok(cr.includes('own(MC_FAMILLES, S.occ) ? recapRow("Chatons", '), "ligne du récapitulatif");
+  assert.ok(cr.includes('own(MC_FAMILLES, S.occ) ? recapRow(Tx("Chatons"), '), "ligne du récapitulatif");
   assert.ok(cr.includes("snd:d.so!==0, chatons:d.mc===1"), "duplication : réglage repris du lien");
 });
 
@@ -5463,7 +5465,7 @@ titre("67. Partager en story (côté personne invitée)");
 // app/story.js chargé hors navigateur : fausse page minimale, couleurs et accents de la vraie page
 const STORY = (() => {
   const src = readFileSync(RACINE + "app/story.js", "utf8"), w = {};
-  Function("window", "document", "THEMES", "accentVars", "oseLoaded", "DECOR", "Decor", src)(w, { head: { insertAdjacentHTML(){} } }, PAGE.lire("THEMES"), PAGE.lire("accentVars"), () => {}, PAGE.lire("DECOR"), PAGE.lire("Decor"));
+  Function("window", "document", "THEMES", "accentVars", "oseLoaded", "DECOR", "Decor", "Tx", src)(w, { head: { insertAdjacentHTML(){} } }, PAGE.lire("THEMES"), PAGE.lire("accentVars"), () => {}, PAGE.lire("DECOR"), PAGE.lire("Decor"), PAGE.lire("Tx"));
   return w.Story;
 })();
 // Les dessins de l'invitation (app/creer.js), comme dans la page
@@ -5630,10 +5632,71 @@ await test("Coucou de Lilas : une seule fois en arrivant sur l'accueil, bulle «
   const ma = readFileSync(RACINE + "app/mascotte-accueil.js", "utf8"), cr = readFileSync(RACINE + "app/creer.js", "utf8").replace(/\r\n/g, "\n");
   assert.ok(cr.includes("if(mcArrivee){ mcArrivee=false; MascotteAccueil.coucou(l, z, mcEnergie()); }") && cr.includes('mcAccueilVider(); if(S.step==="home") mcAccueilPoser(); else mcArrivee=true;'), "à l'arrivée seulement");
   assert.ok(ma.includes('if(energie === "0" || reduit()) return;'), "ni coucou ni bulle si immobile");
-  assert.ok(ma.includes('b.textContent = "Coucou\\u00A0!";') && ma.includes("ensuite(() => b.classList.add(\"mca-fin\"), 2350);"), "texte posé en texte, retiré après 2 s");
+  assert.ok(ma.includes('b.textContent = Tx("Coucou\\u00A0!");') && ma.includes("ensuite(() => b.classList.add(\"mca-fin\"), 2350);"), "texte posé en texte, retiré après 2 s");
   assert.ok(cr.includes('z.className="mc-zone mc-z-billet mc-touchable"; z.setAttribute("aria-hidden","true");'), "bulle dans la zone aria-hidden");
   assert.ok(!/setInterval/.test(ma), "aucune boucle");
 });
+
+/* =========================================================
+   70. Textes affichés : tous passent par Tx() (traduction, lang/en.json), affichage français inchangé
+   ========================================================= */
+titre("70. Textes affichés (Tx)");
+{
+  const { textesEnDur } = await import("./textes.mjs");
+  const { relever, empreinte } = await import("./affichage.mjs");
+  // Tables de données : textes français de référence, traduits à l'affichage par leur valeur (Tx(o.label))
+  const TABLES = ["OCCASIONS", "SEASONS", "LOGO_PERIODS", "THEMES", "ACCENTS", "MSG_SUGG", "NO_MODES", "NO_TONES", "CHANNELS", "STEP_TITLES",
+    "LINK_PHRASES", "LINK_INTRO", "REFUSE_CHOICES", "LINK_ERRORS", "TEMPLATES", "HOME_CATS", "OCC_PAGES", "GRP_TEXTES", "ORGA_TEXTES",
+    "SCAN_TEXTES", "DEMO_TEXTES", "MCGR_TEXTES", "EMO"];
+  // Ce qui ressemble à du texte sans en être (avec la raison)
+  const PAS_DU_TEXTE = [
+    [/px "|cursive|sans-serif/, "police d'un canevas"],
+    [/^`-PT\$\{m\}M`$/, "durée d'une alerte .ics"],
+    [/^(Amour|Autre)$/, "identifiant de catégorie (HOME_CATS, MSG_SUGG)"],
+    [/^réponse$/, "message d'erreur interne (sw.js)"],
+    [/^Témoin$/, "réponse témoin chiffrée, jamais affichée (groupe-commun.js)"]
+  ];
+  const ignorer = t => PAS_DU_TEXTE.some(([re]) => re.test(t));
+  const fichiers = ["index.html", "sw.js", ...readdirSync(RACINE + "app").filter(f => f.endsWith(".js")).map(f => "app/" + f)];
+  await test("Aucun texte affiché écrit en dur : chacun passe par Tx(), Tl() ou une table de données", () => {
+    const restes = [];
+    for(const f of fichiers){
+      let src = readFileSync(RACINE + f, "utf8").replace(/\r\n/g, "\n");
+      if(f.endsWith(".html")) src = src.slice(src.indexOf("<script>") + 8, src.lastIndexOf("</script>"));
+      for(const r of textesEnDur(src, { tables: TABLES, ignorer })) restes.push(`${f} (ligne ${r.ligne} du script) [${r.genre}] ${r.texte.slice(0, 90)}`);
+    }
+    assert.deepEqual(restes, [], "textes à passer par Tx()");
+  });
+  await test("Le repérage des textes en dur voit bien les textes (et seulement eux)", () => {
+    const vus = src => textesEnDur(src).map(r => r.texte);
+    assert.deepEqual(vus('toast("Lien copié"); toast(Tx("Lien copié"));'), ["Lien copié"]);
+    assert.deepEqual(vus('h=`<p class="hint">Indice : ${esc(x)}</p><b>${Tx("Oui")}</b>`;'), ["Indice : \u0001"]);
+    assert.deepEqual(vus('h=`<button aria-label="Fermer le panneau">${Tx("Fermer")}</button>`;'), ["Fermer le panneau"]);
+    assert.deepEqual(vus('t=`Notification envoyée à ${who}.`;').length, 1);
+    assert.deepEqual(vus('el.className="btn sm primary"; k="ose-recues"; q=document.querySelector(".hist .rep"); r=/a"b/g; s="x";'), []);
+  });
+  await test("Tx : variables remplacées telles quelles, une seule fois ; même fonction dans index.html et sw.js", () => {
+    const Tx = PAGE.lire("Tx");
+    assert.equal(Tx("Pour {pour}"), "Pour {pour}");
+    assert.equal(Tx("Pour {pour}, de {de}", { pour: "Sam", de: "Alex" }), "Pour Sam, de Alex");
+    assert.equal(Tx("{a} et {b}", { a: "{b}", b: "$&" }), "{b} et $&", "pas de seconde substitution, pas de motif spécial");
+    assert.equal(Tx("{n} sur {total}", { n: 0, total: 3 }), "0 sur 3");
+    assert.equal(Tx("{inconnu}", {}), "{inconnu}");
+    const sw = readFileSync(RACINE + "sw.js", "utf8").match(/function Tx\(s, v\) \{ (.*) \}/)[1].replace(/\s/g, "");
+    const page = readFileSync(RACINE + "index.html", "utf8").match(/function Tx\(s, v\)\{ (.*) \}/)[1].replace(/\s/g, "");
+    assert.equal(sw, page);
+  });
+  await test("Affichage français identique au relevé de référence (tests/affichage-fr.json : 2 400 écrans et textes)", async () => {
+    const ref = JSON.parse(readFileSync(RACINE + "tests/affichage-fr.json", "utf8")), out = await relever();
+    const differents = Object.keys(ref).filter(k => k in out && empreinte(out[k]) !== ref[k]);
+    const absents = Object.keys(ref).filter(k => !(k in out)), nouveaux = Object.keys(out).filter(k => !(k in ref));
+    assert.ok(Object.keys(ref).length > 2000);
+    assert.deepEqual(differents, [], "écrans changés (si c'est voulu : node tests/affichage.mjs --ecrire)");
+    assert.deepEqual(absents, [], "relevés disparus");
+    assert.deepEqual(nouveaux, [], "nouveaux relevés : node tests/affichage.mjs --ecrire");
+    assert.ok(!Object.values(out).some(v => v.startsWith("ERREUR")), "aucun écran en erreur");
+  });
+}
 
 /* ---------- Bilan ---------- */
 console.log(`\n${ko ? "❌" : "✅"} ${ok} tests réussis, ${ko} en échec (graine ${GRAINE}${ko ? ` — pour rejouer : node tests/run.mjs --graine=${GRAINE}` : ""})`);
