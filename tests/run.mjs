@@ -21,7 +21,7 @@ const GRAINE = arg("graine", Date.now() % 1e9), NOMBRE = arg("nombre", 400);
 const L = charger(), Lplat = charger({ compression: false }), Lsecours = charger({ decompression: false });
 const DECODEURS = [["navigateur récent", L], ["décompression de secours", Lsecours]];
 // Fonction des textes de sw.js (Tx), à placer devant un morceau de sw.js évalué seul
-const TX_SW = (readFileSync(RACINE + "sw.js", "utf8").match(/function Tx\(s, v\) \{[^\n]*\}/) || [""])[0] + "\n";
+const TX_SW = (s => s.slice(s.indexOf("let EN = null, LOC"), s.indexOf("const b64d")))(readFileSync(RACINE + "sw.js", "utf8"));
 
 /* ---------- Mini-lanceur ---------- */
 let ok = 0, ko = 0, section = "";
@@ -1268,7 +1268,7 @@ await test("Écran des cartes : titre focalisable, une seule action principale, 
   assert.ok(+(regleCSS(".intro-skip").match(/min-height:(\d+)px/) || [])[1] >= 44, "« Passer » : 44 px au moins");
   assert.ok(/data-card="1" aria-hidden="true"/.test(h), "la carte suivante est cachée aux lecteurs d'écran");
   assert.ok(regleCSS(".intro-card.under .intro-text").includes("opacity:0"), "la carte suivante ne se lit pas par transparence");
-  assert.ok(h.includes(PAGE.lire("SAFETY")), "mention anti-phishing");
+  assert.ok(h.includes(PAGE.lire("SAFETY")()), "mention anti-phishing");
   assert.ok(!/[←→]| · /.test(h), "ni flèche ni « · »");
 });
 await test("Cartes : le prénom remplace {pour}, échappé", () => {
@@ -1546,7 +1546,7 @@ await test("Écran partagé : lecture seule, « Gardé secret 🤫 », une seule
   assert.ok(!/id="(yes|no|reply|copyR|refuse)"/.test(h), "aucun moyen de répondre");
   assert.ok(!h.includes("google.com/maps") && !h.includes("sourire"), "ni carte ni message caché");
   assert.ok(main.includes("«&nbsp;Ça te dit un rendez-vous avec moi ?&nbsp;»"), "la question citée, sans guillemet isolé en fin de ligne");
-  assert.ok(h.includes(PAGE.lire("SAFETY")), "mention anti-phishing");
+  assert.ok(h.includes(PAGE.lire("SAFETY")()), "mention anti-phishing");
   assert.ok(!/[←→]| · /.test(main), "ni flèche ni « · »");
   assert.ok(PAGE.lire("route").toString().includes("if(D.vu){ Sound.init(); renderShared(); }"), "le lien partagé ouvre cet écran");
 });
@@ -2112,7 +2112,7 @@ await test("Panneau : mention de confidentialité, image indisponible, Safari (a
   assert.ok(src.includes('<button type="button" data-who="perso" aria-pressed="false">${Tx("Pour {pour} uniquement", {pour:esc(S.to)})}</button>'));
   assert.ok(src.includes('const hasId=!grp && !!S.chId, hasNz=!grp && !!S.nz, ask=hasId||hasNz, st={fmt:"story", strip:true'), "seulement s'il y a des coordonnées ou une notification (jamais pour un groupe)");
   assert.ok(!src.includes("imgStrip"), "plus de case séparée");
-  assert.equal(PAGE.lire("IMG_UNAVAILABLE"), "L'image n'est pas disponible pour le moment. Réessaie dans quelques minutes.");
+  assert.equal(PAGE.lire("IMG_UNAVAILABLE")(), "L'image n'est pas disponible pour le moment. Réessaie dans quelques minutes.");
   const clic = src.slice(src.indexOf('send.addEventListener("click"'), src.indexOf('$("#imgClose", d)'));
   assert.ok(clic.includes("navigator.share({files:[st.file]") && !clic.includes("await"), "partage lancé pendant le toucher, fichier déjà prêt");
   assert.ok(src.includes('save.classList.toggle("primary", !canShare)') && src.includes("send.hidden=!canShare"), "une seule action principale");
@@ -3088,7 +3088,7 @@ await test("sw.js : « 🔓 Ta surprise est prête ! », rien de la surprise, au
   assert.ok(rv.includes("new URL(x.lien).origin === self.location.origin"), "n'ouvre qu'une page du site");
   assert.ok(sw.includes('if (m && m.k === "rv") return onReveal(String(m.i || ""));'));
   const idx = readFileSync(RACINE + "index.html", "utf8");
-  assert.ok(idx.includes("indexedDB.open(NOTIF_DB,4)") && sw.includes("indexedDB.open(NOTIF_DB, 4)"), "même version de la base");
+  assert.ok(idx.includes("indexedDB.open(NOTIF_DB,5)") && sw.includes("indexedDB.open(NOTIF_DB, 5)"), "même version de la base");
   assert.ok(idx.includes('mk("groupes","id")') && sw.includes('mk("groupes", "id")'), "magasin des groupes");
   assert.ok(idx.includes('mk("revelations","id")') && sw.includes('mk("revelations", "id")'));
   assert.ok(idx.includes('mk("rdv","id")') && sw.includes('mk("rdv", "id")'), "magasin des rappels 3 h avant");
@@ -4541,7 +4541,7 @@ await essaiWorker("Créer en groupe : paire de clés, invitation chiffrée avec 
   const P2 = chargerPage({ fichiers: ["scenes", "creer", "groupe-commun"] }); P2.ecrire("shortFetch", async () => { throw new TypeError("Failed to fetch"); });
   Object.assign(P2.lire("S"), { ...S, link: "", orgaLink: "" });
   await P2.lire("makeGroupe")();
-  assert.equal(P2.lire("S").link, ""); assert.equal(P2.lire("GROUPE_ERREUR"), "Le service des invitations de groupe ne répond pas. Réessaie dans un instant.");
+  assert.equal(P2.lire("S").link, ""); assert.equal(P2.lire("GROUPE_ERREUR")(), "Le service des invitations de groupe ne répond pas. Réessaie dans un instant.");
 });
 await test("Carte « Ton lien est prêt » en groupe : une seule action principale, le lien organisateur à part avec l'avertissement, pas d'image", () => {
   const P = chargerPage({ share: true }), S = P.lire("S");
@@ -5654,7 +5654,8 @@ titre("70. Textes affichés (Tx)");
     [/^`-PT\$\{m\}M`$/, "durée d'une alerte .ics"],
     [/^(Amour|Autre)$/, "identifiant de catégorie (HOME_CATS, MSG_SUGG)"],
     [/^réponse$/, "message d'erreur interne (sw.js)"],
-    [/^Témoin$/, "réponse témoin chiffrée, jamais affichée (groupe-commun.js)"]
+    [/^Témoin$/, "réponse témoin chiffrée, jamais affichée (groupe-commun.js)"],
+    [/^(Français|English|Language|Prefer English\?|Switch to English|No thanks)$/, "choix de la langue : chaque langue écrite dans sa langue, proposition toujours en anglais"]
   ];
   const ignorer = t => PAS_DU_TEXTE.some(([re]) => re.test(t));
   const fichiers = ["index.html", "sw.js", ...readdirSync(RACINE + "app").filter(f => f.endsWith(".js")).map(f => "app/" + f)];
@@ -5682,9 +5683,9 @@ titre("70. Textes affichés (Tx)");
     assert.equal(Tx("{a} et {b}", { a: "{b}", b: "$&" }), "{b} et $&", "pas de seconde substitution, pas de motif spécial");
     assert.equal(Tx("{n} sur {total}", { n: 0, total: 3 }), "0 sur 3");
     assert.equal(Tx("{inconnu}", {}), "{inconnu}");
-    const sw = readFileSync(RACINE + "sw.js", "utf8").match(/function Tx\(s, v\) \{ (.*) \}/)[1].replace(/\s/g, "");
-    const page = readFileSync(RACINE + "index.html", "utf8").match(/function Tx\(s, v\)\{ (.*) \}/)[1].replace(/\s/g, "");
-    assert.equal(sw, page);
+    const fn = (src, nom) => { const i = src.indexOf(`function ${nom}(`); return src.slice(i, src.indexOf("\n}\n", i) > 0 && nom !== "Tx" ? src.indexOf("\n}\n", i) : src.indexOf("\n", i)).replace(/\s/g, ""); };
+    const sw = readFileSync(RACINE + "sw.js", "utf8").replace(/\r\n/g, "\n"), page = readFileSync(RACINE + "index.html", "utf8").replace(/\r\n/g, "\n");
+    for(const nom of ["Tx", "langValider"]){ assert.ok(fn(page, nom).length > 40, nom); assert.equal(fn(sw, nom), fn(page, nom), `${nom} : même fonction`); }
   });
   await test("Affichage français identique au relevé de référence (tests/affichage-fr.json : 2 400 écrans et textes)", async () => {
     const ref = JSON.parse(readFileSync(RACINE + "tests/affichage-fr.json", "utf8")), out = await relever();
@@ -5695,6 +5696,108 @@ titre("70. Textes affichés (Tx)");
     assert.deepEqual(absents, [], "relevés disparus");
     assert.deepEqual(nouveaux, [], "nouveaux relevés : node tests/affichage.mjs --ecrire");
     assert.ok(!Object.values(out).some(v => v.startsWith("ERREUR")), "aucun écran en erreur");
+  });
+}
+
+/* =========================================================
+   71. Langue : choix (appareil, sélecteur, ?lang=), lang/en.json validé strictement, dates, sw.js
+   ========================================================= */
+titre("71. Langue (français, anglais)");
+{
+  const { lire, valeur } = await import("./textes.mjs");
+  const EN_JSON = JSON.parse(readFileSync(RACINE + "lang/en.json", "utf8"));
+  const lang = (o = {}) => { const P = chargerPage(o); P.ecrire("SEASON_TODAY", "2026-10-15"); return P; };
+  // Tous les textes français écrits dans le code (chaînes et gabarits sans variable) : les clés possibles de lang/en.json
+  const CONNUS = new Set();
+  for(const f of ["index.html", "sw.js", ...readdirSync(RACINE + "app").filter(f => f.endsWith(".js")).map(f => "app/" + f)]){
+    let src = readFileSync(RACINE + f, "utf8").replace(/\r\n/g, "\n");
+    if(f.endsWith(".html")) src = src.slice(src.indexOf("<script>") + 8, src.lastIndexOf("</script>"));
+    const j = []; lire(src, 0, null, j);
+    for(const t of j) if(t.k === "s" || !t.exprs.length){ try{ const v = valeur(src.slice(t.a, t.b)); if(typeof v === "string") CONNUS.add(v); }catch(e){} }
+  }
+  await test("lang/en.json : chaque entrée passe la validation et correspond à un texte français du code (aucune clé orpheline)", () => {
+    const m = PAGE.lire("langValider")(EN_JSON), cles = Object.keys(EN_JSON).filter(k => k !== "_v");
+    assert.ok(/^[0-9a-f]{10}$/.test(EN_JSON._v), "version posée par outils/csp.mjs");
+    assert.deepEqual(cles.filter(k => !m.has(k)), [], "entrées refusées par la validation");
+    assert.deepEqual(cles.filter(k => !CONNUS.has(k)), [], "clés sans texte français dans le code");
+    console.log(`      (${cles.length} textes anglais)`);
+  });
+  await test("Validation stricte : chaînes seulement, rien qui devienne du HTML, mêmes variables et mêmes lignes, longueur bornée", () => {
+    const V = PAGE.lire("langValider");
+    const m = V({ "Pour {pour}": "For {pour}", "Oui": "<b>Yes</b>", "Non": "No &amp;", "De {de}": "From", "A|B": "A", "Court": "x".repeat(60),
+      "Nombre": 3, "Vide": " ", "Guillemets": "Say \"yes\"", "Barre": "a\\b", "__proto__": "x" });
+    assert.deepEqual([...m.keys()], ["Pour {pour}"]);
+    assert.equal(V(null).size, 0); assert.equal(V([["a", "b"]]).size, 0); assert.equal(V("texte").size, 0);
+    const Tx = PAGE.lire("Tx"); PAGE.ecrire("EN", m);
+    try{ assert.equal(Tx("Pour {pour}", { pour: "Sam" }), "For Sam"); assert.equal(Tx("Oui"), "Oui", "non traduit : le français"); }
+    finally{ PAGE.ecrire("EN", null); }
+  });
+  await test("Langue sans choix : invitation dans la langue de l'appareil, accueil en français avec « Prefer English? » (anglophone seulement)", () => {
+    const code = "#i=" + REFERENCES[0].lien;
+    assert.equal(lang({ langues: ["en-US", "fr"], hash: code }).lire("LANG"), "en", "invitation, appareil anglophone");
+    assert.equal(lang({ langues: ["fr-FR", "en"], hash: code }).lire("LANG"), "fr", "invitation, appareil francophone");
+    assert.equal(lang({ langues: ["en-GB"], hash: "#s=" + "A".repeat(22) + "." + "B".repeat(22) }).lire("LANG"), "en", "lien court");
+    const A = lang({ langues: ["en-US"] });
+    assert.equal(A.lire("LANG"), "fr", "accueil : français");
+    const h = A.lire("homeHTML")();
+    assert.ok(h.startsWith('<aside class="lang-suggest" lang="en" aria-label="Language">') && h.includes("Prefer English?") && h.includes('href="/?lang=en"') && h.includes('id="langNon">No thanks'));
+    assert.ok(!lang({ langues: ["fr-FR"] }).lire("homeHTML")().includes("lang-suggest"), "appareil francophone : rien");
+    assert.ok(!lang({ langues: ["en-US"], stockage: new Map([["ose-lang", "fr"]]) }).lire("homeHTML")().includes("lang-suggest"), "français choisi : rien");
+    assert.equal(lang({ langues: ["de-DE", "en"] }).lire("langAppareil")(), "fr", "seule la première langue de l'appareil compte");
+  });
+  await test("Choix gardé (sélecteur, ?lang=) : prioritaire partout ; ?lang= retiré de l'adresse", () => {
+    const st = new Map([["ose-lang", "en"]]);
+    assert.equal(lang({ stockage: st }).lire("LANG"), "en", "accueil en anglais si choisi");
+    assert.equal(lang({ langues: ["en-US"], stockage: new Map([["ose-lang", "fr"]]), hash: "#i=" + REFERENCES[0].lien }).lire("LANG"), "fr", "le choix l'emporte sur l'appareil");
+    const s2 = new Map(), P = lang({ search: "?lang=en", stockage: s2 });
+    assert.equal(P.lire("LANG"), "en"); assert.equal(s2.get("ose-lang"), "en");
+    assert.equal(lang({ search: "?lang=xx", stockage: new Map() }).lire("LANG"), "fr", "valeur inconnue ignorée");
+    assert.ok(PAGE.lire("langDecider").toString().includes('history.replaceState(history.state, "", location.pathname + location.hash)'));
+  });
+  await test("Sélecteur FR / EN dans le pied de page de l'accueil : deux liens sans script, langue active signalée, absent des pages statiques", () => {
+    const h = lang({ stockage: new Map([["ose-lang", "en"]]) }).lire("footerHTML")({ logo: "", langues: true });
+    assert.ok(h.includes('<nav class="foot-langue" aria-label="Langue">'), "libellé (traduit avec le reste)");
+    assert.ok(h.includes('<a href="/?lang=fr" hreflang="fr" lang="fr" aria-label="Français">FR</a>'));
+    assert.ok(h.includes('<a href="/?lang=en" hreflang="en" lang="en" aria-label="English" aria-current="true">EN</a>'));
+    assert.ok(!PAGE.lire("footerHTML")({ logo: "" }).includes("foot-langue"), "pages statiques : pas encore (étape 5)");
+    const css = readFileSync(RACINE + "app/creer.css", "utf8");
+    assert.ok(/\.foot-langue a\{[^}]*min-height:44px/.test(css) && /\.lang-non\{[^}]*min-height:44px/.test(css) && /\.lang-suggest \.btn\.sm\{[^}]*min-height:44px/.test(css), "cibles de 44 px");
+    assert.ok(!/^\.(site-foot|sf-)[^{]*foot-langue/m.test(css), "règles hors de celles copiées par outils/pages.mjs");
+  });
+  await test("Anglais chargé : textes traduits, le reste en français ; constantes relues à chaque affichage", () => {
+    const P = lang({ stockage: new Map([["ose-lang", "en"]]) });
+    P.ecrire("EN", P.lire("langValider")(EN_JSON));
+    const h = P.lire("homeHTML")();
+    assert.ok(h.includes("Got something to ask?") && h.includes("Do it differently.") && h.includes(">Yes</button>"));
+    assert.equal(P.lire("SAFETY")(), "An invitation will never ask you for a password, a code or a payment.");
+    assert.equal(typeof P.lire("GROUPE_ERREUR"), "function"); assert.equal(typeof P.lire("IMG_UNAVAILABLE"), "function");
+    assert.ok(Object.getOwnPropertyDescriptor(P.lire("IMG_FORMATS").story, "label").get, "libellé relu");
+    assert.ok(PAGE.lire("route").toString().includes("await langCharger();"), "traduction attendue avant le premier écran");
+    assert.ok(PAGE.lire("langCharger").toString().includes("setTimeout(r, 3000)"), "3 s au plus, puis le français");
+  });
+  await test("Dates et heures : français inchangé ; anglais selon la variante de l'appareil (en-US, en-GB)", () => {
+    const n = s => s.replace(/[  ]/g, " ");
+    assert.equal(PAGE.lire("frDate")("2026-11-14"), "samedi 14 novembre"); assert.equal(PAGE.lire("frTime")("20:00"), "20 h"); assert.equal(PAGE.lire("frTime")("19:30"), "19 h 30");
+    const US = lang({ langues: ["en-US"], stockage: new Map([["ose-lang", "en"]]) }), GB = lang({ langues: ["en-GB"], stockage: new Map([["ose-lang", "en"]]) });
+    assert.equal(US.lire("frDate")("2026-11-14"), "Saturday, November 14"); assert.equal(n(US.lire("frTime")("20:00")), "8:00 PM");
+    assert.equal(GB.lire("frDate")("2026-11-14"), "Saturday 14 November"); assert.equal(GB.lire("frTime")("20:00"), "20:00");
+    US.ecrire("EN", US.lire("langValider")(EN_JSON));
+    assert.equal(n(US.lire("Tx")("{date} à {heure}", { date: US.lire("frDate")("2026-11-14"), heure: US.lire("frTime")("20:00") })), "Saturday, November 14 at 8:00 PM");
+  });
+  await test("sw.js : mêmes Tx et validation que la page ; anglais lu dans son cache (aucune requête) ; heures selon la langue ; IndexedDB « reglages »", () => {
+    const sw = readFileSync(RACINE + "sw.js", "utf8"), html = readFileSync(RACINE + "index.html", "utf8");
+    assert.ok(/"\.\/lang\/en\.json\?v=[0-9a-f]{10}"/.test(sw), "gardé dès l'installation");
+    const lg = sw.slice(sw.indexOf("async function langue"), sw.indexOf("const heureL"));
+    assert.ok(!/\bfetch\(/.test(lg) && lg.includes("caches.match("), "lu dans le cache seulement");
+    assert.ok(sw.includes('await langue("invite");') && sw.includes('await langue("createur");'));
+    assert.ok(sw.includes('mk("reglages", "k")') && html.includes('mk("reglages","k")'));
+    const F = Function("self", "caches", "fetch", "indexedDB", sw + "\nreturn { frWhen, hFr, dansFr, regler: (l, m) => { LOC = l; EN = m; }, langValider };")({ addEventListener(){}, registration: {} }, {}, () => {}, {});
+    const n = s => s.replace(/[  ]/g, " ");
+    assert.equal(F.frWhen(["2026-11-14", "20:05"]), "samedi 14 novembre à 20 h 05"); assert.equal(F.dansFr(125), "2 h 05"); assert.equal(F.dansFr(45), "45 min");
+    F.regler("en-US", F.langValider(EN_JSON));
+    assert.equal(n(F.frWhen(["2026-11-14", "20:05"])), "Saturday, November 14 at 8:05 PM"); assert.equal(F.dansFr(125), "2 hr 05 min"); assert.equal(F.dansFr(180), "3 hr");
+    F.regler("en-GB", F.langValider(EN_JSON)); assert.equal(F.frWhen(["2026-11-14", "20:00"]), "Saturday 14 November at 20:00");
+    assert.ok(PAGE.lire("langNoterSw").toString().includes('Notification.permission!=="granted"'), "rangée seulement si les notifications sont autorisées");
   });
 }
 

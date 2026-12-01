@@ -68,7 +68,9 @@ export const FICHIERS = [
   { nom: "mascotteGroupe", chemin: "app/mascotte-groupe.js", marque: /oseLoaded\("mascotteGroupe", "[0-9a-f]*"\)/, pose: v => `oseLoaded("mascotteGroupe", "${v}")` },
   { nom: "mascotteSouvenirs", chemin: "app/mascotte-souvenirs.js", marque: /oseLoaded\("mascotteSouvenirs", "[0-9a-f]*"\)/, pose: v => `oseLoaded("mascotteSouvenirs", "${v}")` },
   { nom: "mascotteEcrans", chemin: "app/mascotte-ecrans.js", marque: /oseLoaded\("mascotteEcrans", "[0-9a-f]*"\)/, pose: v => `oseLoaded("mascotteEcrans", "${v}")` },
-  { nom: "mascotteAccueil", chemin: "app/mascotte-accueil.js", marque: /oseLoaded\("mascotteAccueil", "[0-9a-f]*"\)/, pose: v => `oseLoaded("mascotteAccueil", "${v}")` }
+  { nom: "mascotteAccueil", chemin: "app/mascotte-accueil.js", marque: /oseLoaded\("mascotteAccueil", "[0-9a-f]*"\)/, pose: v => `oseLoaded("mascotteAccueil", "${v}")` },
+  // Traduction anglaise (données seulement, chargée par fetch) : sa version est dans le champ « _v », ignoré à la lecture
+  { nom: "langEn", chemin: "lang/en.json", marque: /"_v": "[0-9a-f]*"/, pose: v => `"_v": "${v}"` }
 ];
 export function versionDe(f, contenu){
   const t = contenu.replace(/\r\n?/g, "\n");

@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-cKR6/2jeZLNROAY5AWeQxFA8OBE0kpLGVvPSKvy9J88=' 'sha256-TSWq91EcRDVuxPVzDiwwWkapqbybOM9aPmyuUsf3f0I='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://ose-liens.osedemander.workers.dev; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-a81p28CHkP0mlLPWuyDrFY8nxYlkweVdXQS79iWYxKI=' 'sha256-PXdpUle2Y05g8P6hiWpamITJbgKGZe/X1MQcEAYhaZM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://ose-liens.osedemander.workers.dev; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title>Ose Demander — crée une invitation à laquelle on ne dit pas non</title>
@@ -35,7 +35,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Ose Demander","url":"https://osedemander.fr/","description":"Crée gratuitement une invitation animée à envoyer par lien : rendez-vous, anniversaire, témoin, fêtes de l'année. Le bouton Non résiste, mais un vrai refus reste possible.","applicationCategory":"LifestyleApplication","operatingSystem":"Tous (navigateur web)","inLanguage":"fr","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
 <link rel="preload" href="fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="app/scenes.js?v=7028073faf" as="script">
-<script data-tete>if(!/^#(i|s)=|^#exemple$/.test(location.hash))for(const[h,a]of[["app/creer.js?v=e3d7cd1e78","script"],["app/creer.css?v=70e16d48d9","style"]]){const l=document.createElement("link");l.rel="preload";l.as=a;l.href=h;document.head.appendChild(l)}</script>
+<script data-tete>if(!/^#(i|s)=|^#exemple$/.test(location.hash))for(const[h,a]of[["app/creer.js?v=dcb45fa554","script"],["app/creer.css?v=c0de04a413","style"]]){const l=document.createElement("link");l.rel="preload";l.as=a;l.href=h;document.head.appendChild(l)}</script>
 <style>
 /* ---------- Polices (hébergées sur le site, aucun appel à Google) ---------- */
 @font-face{font-family:"Bricolage Grotesque";font-style:normal;font-display:swap;font-weight:200 800;font-stretch:75% 100%;
@@ -847,7 +847,45 @@ textarea.refuse-input{font-family:var(--hand);font-size:23px;line-height:1.2;min
 /* ---------- Textes affichés ----------
    Tout texte affiché passe par Tx("texte français", {variable}) : le français est écrit ici même, dans le code, et sert de clé
    à la traduction (lang/en.json, chargée à la demande). {nom} = variable, remplacée telle quelle (l'appelant l'échappe). */
-function Tx(s, v){ return v ? s.replace(/\{(\w+)\}/g, (m, k) => k in v ? v[k] : m) : s; }
+let EN = null; // traduction anglaise validée (Map : texte français -> texte anglais), seulement si la langue est l'anglais
+function Tx(s, v){ const t = EN && EN.get(s); if(t) s = t; return v ? s.replace(/\{(\w+)\}/g, (m, k) => k in v ? v[k] : m) : s; }
+/* Validation stricte de lang/en.json (même fonction dans sw.js) : chaînes seulement, longueur bornée, mêmes variables {…} et mêmes
+   lignes « | » que le français, aucun caractère qui pourrait devenir du HTML (le texte est inséré tel quel). Le reste est ignoré :
+   le français s'affiche à sa place. Une clé inconnue ne sert jamais (seul un texte français du code peut la demander). */
+function langValider(o){
+  const m = new Map(), vars = s => (s.match(/\{\w+\}/g) || []).sort().join();
+  if(!o || typeof o !== "object" || Array.isArray(o)) return m;
+  for(const [k, v] of Object.entries(o)){
+    if(m.size >= 5000) break;
+    if(typeof v !== "string" || k.length > 600 || !v.trim() || v.length > k.length * 3 + 40 || /[<>&"`\\]/.test(v)
+      || vars(v) !== vars(k) || v.split("|").length !== k.split("|").length) continue;
+    m.set(k, v);
+  }
+  return m;
+}
+
+/* ---------- Langue ----------
+   Choix gardé sur l'appareil (« ose-lang », posé par le sélecteur FR / EN ou par ?lang= dans l'adresse) ; sans choix, une invitation
+   (#i=, #s=, #g=) s'affiche dans la langue de l'appareil, et tout le reste (accueil, création) en français, avec la proposition
+   « Prefer English? » sur un appareil anglophone. Rien n'est ajouté aux liens. */
+const LANG_KEY = "ose-lang";
+const langListe = () => { try{ return [...(navigator.languages || []), navigator.language || ""].filter(Boolean); }catch(e){ return []; } };
+const langAppareil = () => /^en(-|$)/i.test(langListe()[0] || "") ? "en" : "fr";
+// Variante d'anglais de l'appareil (formats de date, fête des mères) : en-GB, en-US…, anglais américain par défaut
+const langLocaleEn = () => langListe().find(l => /^en(-|$)/i.test(l)) || "en-US";
+function langChoisie(){ try{ const v = localStorage.getItem(LANG_KEY); return v === "fr" || v === "en" ? v : null; }catch(e){ return null; } }
+function langDecider(){
+  try{
+    const q = new URLSearchParams(location.search || "").get("lang");
+    if(q === "fr" || q === "en"){
+      try{ localStorage.setItem(LANG_KEY, q); }catch(e){}
+      history.replaceState(history.state, "", location.pathname + location.hash); // l'adresse redevient celle d'origine
+    }
+    return langChoisie() || (/^#(i|s|g)=/.test(location.hash) ? langAppareil() : "fr");
+  }catch(e){ return "fr"; }
+}
+let LANG = langDecider();
+const langLocale = () => LANG === "en" ? langLocaleEn() : "fr-FR";
 
 /* ---------- Données ---------- */
 const OCCASIONS = [
@@ -1195,12 +1233,33 @@ const STEP_TITLES = ["Le modèle","Les prénoms","Quand et où","L'aperçu"];
 // demo : la démo du premier lancement (app/demo.js), chargée seulement quand elle sert (demoAVoir, exemple)
 // scanner : scanner une invitation depuis un QR code (app/scanner.js), chargé au toucher de l'icône
 // groupeCommun : invitations de groupe, chiffrement et service (app/groupe-commun.js), chargé seulement pour un lien #g= ou #ga= ou la création d'un groupe
-const OSE_FILES = {creer:"e3d7cd1e78", scenes:"7028073faf", creerCss:"70e16d48d9", demo:"69261d0320", groupeCommun:"66e41f012b", groupeInvite:"edf7daa856", groupeOrga:"8107b2da42", scanner:"e0a728b274", story:"944253ddb4", mascotte:"2a0d05d102", mascotteAmour:"1a0b341c7f", mascotteNoel:"333cca8d65", mascotteNeutre:"639426aca2", mascotteReveillon:"bfe3ce99d4", mascotteGalette:"3ce6f5a9ac", mascotteAnniv:"f31db918ec", mascotteAnnonce:"301bc232b1", mascotteFamille:"288e5ea016", mascotteBebe:"8ead6835c3", mascotteHonneur:"090c7a1757", mascottePaques:"8fae96399e", mascotteAmis:"33350a37f7", mascotteSurprises:"797a854f33", mascotteMusique:"d81590a839", mascotteHalloween:"14d66a36ae", mascotteGroupe:"02e3d92d0f", mascotteSouvenirs:"b15db67c8f", mascotteEcrans:"a81701c4bf", mascotteAccueil:"e1bc86b472"};
+const OSE_FILES = {creer:"dcb45fa554", scenes:"7028073faf", creerCss:"c0de04a413", demo:"69261d0320", groupeCommun:"66e41f012b", groupeInvite:"edf7daa856", groupeOrga:"8107b2da42", scanner:"e0a728b274", story:"944253ddb4", mascotte:"2a0d05d102", mascotteAmour:"1a0b341c7f", mascotteNoel:"333cca8d65", mascotteNeutre:"639426aca2", mascotteReveillon:"bfe3ce99d4", mascotteGalette:"3ce6f5a9ac", mascotteAnniv:"f31db918ec", mascotteAnnonce:"301bc232b1", mascotteFamille:"288e5ea016", mascotteBebe:"8ead6835c3", mascotteHonneur:"090c7a1757", mascottePaques:"8fae96399e", mascotteAmis:"33350a37f7", mascotteSurprises:"797a854f33", mascotteMusique:"d81590a839", mascotteHalloween:"14d66a36ae", mascotteGroupe:"02e3d92d0f", mascotteSouvenirs:"b15db67c8f", mascotteEcrans:"a81701c4bf", mascotteAccueil:"e1bc86b472", langEn:"e4da8fad46"};
 const oseGot = {}, oseNeeds = {};
 const oseLoaded = (name, v) => { oseGot[name]=v; };
 const oseUrl = name => `app/${name==="creerCss" ? "creer.css" : name.replace(/[A-Z]/g, c=>"-"+c.toLowerCase())+".js"}?v=${OSE_FILES[name]}`; // groupeCommun -> groupe-commun.js
 function oseCssV(){ try{ return getComputedStyle(document.documentElement).getPropertyValue("--ose-creer-css").replace(/["\s]/g, ""); }catch(e){ return ""; } }
 const oseHas = name => name==="creerCss" ? oseCssV()===OSE_FILES.creerCss : oseGot[name]===OSE_FILES[name];
+/* Anglais : lang/en.json (version dans OSE_FILES.langEn, gardé par sw.js), chargé une fois avant le premier écran, 3 s au plus ;
+   sans lui (hors connexion à la première visite, fichier refusé), tout s'affiche en français. */
+let langPret=null;
+function langCharger(){
+  if(langPret) return langPret;
+  if(LANG!=="en"){ langAppliquer(); return langPret=Promise.resolve(); }
+  let fini=false;
+  const lu=fetch("lang/en.json?v=e4da8fad46"+OSE_FILES.langEn).then(r=>r.ok ? r.json() : Promise.reject(new Error("en"))).then(o=>{ if(!fini){ const m=langValider(o); if(m.size) EN=m; } });
+  return langPret=Promise.race([lu, new Promise(r=>setTimeout(r, 3000))]).catch(()=>{}).then(()=>{ fini=true; if(!EN) LANG="fr"; langAppliquer(); });
+}
+function langAppliquer(){ try{ document.documentElement.lang=LANG; }catch(e){} langNoterSw(); }
+/* Pour les notifications (texte composé par sw.js) : la langue choisie, celle de l'appareil et sa variante d'anglais, rangées
+   dans IndexedDB (magasin « reglages ») seulement si les notifications sont autorisées, et seulement quand elles changent */
+function langNoterSw(){
+  try{
+    if(typeof indexedDB==="undefined" || typeof Notification==="undefined" || Notification.permission!=="granted") return;
+    const r={k:"langue", choix:langChoisie(), appareil:langAppareil(), locale:langLocaleEn()}, cle=JSON.stringify(r);
+    if(localStorage.getItem("ose-lang-sw")===cle) return;
+    notifStore("reglages","readwrite",st=>st.put(r)).then(()=>{ try{ localStorage.setItem("ose-lang-sw", cle); }catch(e){} }).catch(()=>{});
+  }catch(e){}
+}
 /* Charge un fichier une seule fois ; échec : {kind:"charge"} (on pourra réessayer), autre version : {kind:"version"} */
 function need(name){
   if(oseHas(name)) return Promise.resolve();
@@ -1268,12 +1327,19 @@ async function copyText(txt){
   try{ await navigator.clipboard.writeText(txt); return true; }
   catch(e){ const ta=document.createElement("textarea"); ta.value=txt; document.body.appendChild(ta); ta.select(); let ok=false; try{ok=document.execCommand("copy");}catch(_){} ta.remove(); return ok; }
 }
+/* Dates et heures dans la langue de l'affichage : « samedi 14 novembre », « 20 h » ; en anglais, selon la variante de l'appareil
+   (« Saturday, November 14 », « 8:00 PM » ; en-GB : « Saturday 14 November », « 20:00 ») */
 function frDate(iso){
   if(!iso) return "";
   const [y,m,d] = iso.split("-").map(Number);
-  return new Date(y,m-1,d).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
+  return new Date(y,m-1,d).toLocaleDateString(langLocale(),{weekday:"long",day:"numeric",month:"long"});
 }
-function frTime(t){ return t ? t.replace(":", " h ").replace(" h 00"," h") : ""; }
+function frTime(t){
+  if(!t) return "";
+  if(LANG!=="en") return t.replace(":", " h ").replace(" h 00"," h");
+  const [h,m]=t.split(":").map(Number);
+  return new Date(2000,0,1,h,m).toLocaleTimeString(langLocale(),{hour:"numeric",minute:"2-digit"});
+}
 
 /* Encodage du lien : JSON -> compression (deflate) -> base64url
    Préfixes : « y » (format compact, compressé), « x » (format compact, non compressé),
@@ -1419,9 +1485,9 @@ function notifSupport(){
 }
 function notifDb(){
   return new Promise((res,rej)=>{
-    const r=indexedDB.open(NOTIF_DB,4); // 2 : notifications de révélation (« revelations ») ; 3 : rappels 3 h avant (« rdv ») ; 4 : groupes (« groupes »)
+    const r=indexedDB.open(NOTIF_DB,5); // 2 : notifications de révélation (« revelations ») ; 3 : rappels 3 h avant (« rdv ») ; 4 : groupes (« groupes ») ; 5 : langue (« reglages »)
     r.onupgradeneeded=()=>{ const db=r.result, mk=(n,k)=>{ if(!db.objectStoreNames.contains(n)) db.createObjectStore(n,{keyPath:k}); };
-      mk("cles","nid"); mk("reponses","nid"); mk("revelations","id"); mk("rdv","id"); mk("groupes","id"); };
+      mk("cles","nid"); mk("reponses","nid"); mk("revelations","id"); mk("rdv","id"); mk("groupes","id"); mk("reglages","k"); };
     r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error);
   });
 }
@@ -1432,6 +1498,7 @@ async function notifStore(store, mode, fn){
 }
 /* Abonnement Web Push de cet appareil (l'autorisation doit déjà être accordée) : {endpoint, keys} ou null */
 async function pushAbo(){
+  try{ localStorage.removeItem("ose-lang-sw"); }catch(e){} setTimeout(langNoterSw, 2000); // autorisation tout juste accordée : la langue pour sw.js
   const reg=await Promise.race([navigator.serviceWorker.ready, new Promise(r=>setTimeout(()=>r(null),SHORT_TIMEOUT))]);
   if(!reg) return null;
   const opts={userVisibleOnly:true, applicationServerKey:unb64url(PUSH_PUB)};
@@ -2074,7 +2141,7 @@ let notifSent=""; // notification de réponse : "" | "wait" | "ok" | "deja" | "f
 // Vrai refus : proposé après 3 tentatives sur le Non ou 10 s sans réponse (le premier des deux)
 let noTries=0, refuseTimer=null, refused=false, refuseOffered=false, refuseWhy="non";
 const REFUSE_TRIES=3, REFUSE_DELAY=10000;
-const SAFETY = Tx("Une invitation ne vous demandera jamais de mot de passe, de code ni de paiement.");
+const SAFETY = () => Tx("Une invitation ne vous demandera jamais de mot de passe, de code ni de paiement.");
 // « Voir un exemple » : une vraie invitation, mais aucune réponse n'est envoyée
 let EXAMPLE=false;
 function demoData(){
@@ -2521,7 +2588,7 @@ function renderEnvelope(){
       ${envDecoHTML(envDecoOcc(D.o, D.th), invAnim())}
     </button>
     <p class="env-hint">${Tx("Touche l'enveloppe pour l'ouvrir")}</p>
-    <p class="safety">${SAFETY}</p>
+    <p class="safety">${SAFETY()}</p>
   </main>`;
   bindSound();
   let opened=false;
@@ -2555,7 +2622,7 @@ function renderIntro(){
       <button type="button" class="btn primary" id="introNext">${cards.length>1 ? Tx("La suite") : Tx("Voir la question")}</button>
       <button type="button" class="btn ghost intro-skip" id="introSkip" aria-label="${Tx("Passer l'introduction")}">${Tx("Passer")}</button>
     </div>
-    <p class="safety">${SAFETY}</p>
+    <p class="safety">${SAFETY()}</p>
   </main>`;
   bindSound();
   $("#introNext").addEventListener("click", introNext);
@@ -2600,7 +2667,7 @@ function ticketHTML(inner){
       <div class="perf" aria-hidden="true"></div>
       <div class="main" id="main">${inner}</div>
     </div>
-    <p class="foot"><span class="safety">${SAFETY}</span><br>${Tx("Invitation créée avec Ose Demander.")}<br><a href="./">${Tx("Crée la tienne")}</a> · <a href="mentions-legales.html#signaler">${Tx("Signaler un abus")}</a></p>
+    <p class="foot"><span class="safety">${SAFETY()}</span><br>${Tx("Invitation créée avec Ose Demander.")}<br><a href="./">${Tx("Crée la tienne")}</a> · <a href="mentions-legales.html#signaler">${Tx("Signaler un abus")}</a></p>
   </main>`;
 }
 function renderInvite(){
@@ -2887,7 +2954,8 @@ function revealable(at){ return at && new Date(at) <= new Date(); }
 function countdown(at){
   let s=Math.max(0,Math.floor((new Date(at)-new Date())/1000));
   const d=Math.floor(s/86400); s%=86400; const h=Math.floor(s/3600); s%=3600; const m=Math.floor(s/60); s%=60;
-  return (d?d+" j ":"")+String(h).padStart(2,"0")+" h "+String(m).padStart(2,"0")+" min "+String(s).padStart(2,"0")+" s";
+  const p=n=>String(n).padStart(2,"0");
+  return (d?d+" "+Tx("j")+" ":"")+p(h)+" "+Tx("h")+" "+p(m)+" "+Tx("min")+" "+p(s)+" "+Tx("s");
 }
 function mapsLink(place){ return `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}" target="_blank" rel="noopener">${esc(place)}</a><br><small>${Tx("Voir sur la carte")}</small>`; }
 function lockedHTML(label, hint, at){
@@ -3696,6 +3764,7 @@ function setNoindex(on){
 }
 async function route(){
   NAV.hash=location.hash; const premier=!NAV.vu; NAV.vu=1;
+  await langCharger(); // la traduction avant le premier écran (anglais seulement)
   scenesReady().catch(()=>{}); // jamais bloquant ici
   const mg=location.hash.match(GRP_HASH), ms=mg || location.hash.match(SHORT_HASH), m=ms ? null : location.hash.match(/^#i=(.+)$/);
   GRP=null;
