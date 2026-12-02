@@ -44,7 +44,7 @@ const CORE = [
   "./app/mascotte-neutre.js?v=639426aca2",
   "./app/mascotte-noel.js?v=333cca8d65",
   "./app/creer.css?v=c0de04a413",
-  "./lang/en.json?v=ff4eda048b"
+  "./lang/en.json?v=26436c537e"
 ];
 
 self.addEventListener("install", event => {
