@@ -7,12 +7,31 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { chargerPage } from "../tests/page.mjs";
 import { PAGES, FAQ_COMMUNE, MISE_A_JOUR } from "./pages-data.mjs";
+import { PAGES_EN, ACCUEIL_EN, FAQ_COMMUNE_EN, MISE_A_JOUR_EN } from "./pages-data-en.mjs";
 import { CSP_STATIQUE, balise } from "./csp.mjs";
 
 const RACINE = fileURLToPath(new URL("..", import.meta.url)), SITE = "https://osedemander.fr/";
 const P = chargerPage();
 const esc = P.lire("esc"), SCENES = P.lire("SCENES"), TEMPLATES = P.lire("TEMPLATES"), THEMES = P.lire("THEMES"), OCC = P.lire("OCC"), HOME_SCENE = P.lire("HOME_SCENE");
 const footerHTML = P.lire("footerHTML"), readable = P.lire("readable"), FOOT_BG = P.lire("FOOT_BG");
+/* Pages anglaises : la même page chargée en anglais (lang/en.json), scènes redessinées avec leurs textes anglais */
+const EN_JSON = JSON.parse(readFileSync(RACINE + "lang/en.json", "utf8"));
+const PE = chargerPage();
+PE.ecrire("EN", PE.lire("langValider")(EN_JSON)); PE.ecrire("LANG", "en");
+PE.lire(readFileSync(RACINE + "app/scenes.js", "utf8"));
+const SCENES_EN = PE.lire("SCENES"), footerEN = PE.lire("footerHTML");
+const en = s => EN_JSON[s] ?? s;
+// Texte visible en anglais : échappé seulement (pas de typographie française)
+const te = s => esc(s);
+/* Textes de la mise en page, par langue */
+const UI = {
+  fr: { lang: "fr", skip: "Aller au contenu", cta: "Créer mon invitation", exemple: "Exemple d'invitation", comment: "Comment ça marche", faq: "Questions fréquentes",
+    de: "De", pour: "Pour", oui: "Oui", non: "Non", app: "/", accueil: SITE, ou: "ou", t: s => t(s), trad: s => s, locale: "fr_FR", scenes: SCENES },
+  en: { lang: "en", skip: "Skip to content", cta: "Create my invitation", exemple: "Sample invitation", comment: "How it works", faq: "Frequently asked questions",
+    de: "From", pour: "To", oui: "Yes", non: "No", app: "/?lang=en", accueil: SITE + "en/", ou: "or", t: te, trad: en, locale: "en_US", scenes: SCENES_EN }
+};
+// Page équivalente dans l'autre langue (liens hreflang et sélecteur du pied de page) : [adresse fr, adresse en]
+const paire = p => p.fr !== undefined ? [`${SITE}${p.fr ? p.fr + "/" : ""}`, `${SITE}${p.path}/`] : (q => q ? [`${SITE}${p.path}/`, `${SITE}${q.path}/`] : null)(PAGES_EN.find(x => x.fr === p.path));
 /* Texte visible : échappé, puis typographie française (espaces insécables devant ? ! : ; et dans les guillemets),
    mots composés jamais coupés en fin de ligne */
 const INSECABLES = ["Saint-Valentin", "Nouvel An", "jour J"];
@@ -97,17 +116,18 @@ h2,.handnote,.question,.lead{text-wrap:balance}
   return [...polices, ...couleurs, ...scene, ...images, mise, ...pied].join("\n");
 }
 /* CSS du pied de page, repris tel quel du site (règles .site-foot / .sf-, et leurs @media) */
-const cssPied = () => B.filter(b => /^\.site-foot|^\.sf-/.test(sel(b)) || (b.startsWith("@media") && b.includes(".sf-")));
+const cssPied = () => B.filter(b => /^\.site-foot|^\.sf-|^\.foot-/.test(sel(b)) || (b.startsWith("@media") && b.includes(".sf-")));
 /* Pied de page des pages statiques : logo habituel (sans script, pas de décor de saison figé), titres à l'accent du thème lisible sur le fond sombre */
-const piedDePage = theme => {
-  const t = THEMES.find(x => x.id === theme) || THEMES[0];
-  return footerHTML({ logo: `<a class="logo" href="/">Ose Demander<span class="q" aria-hidden="true">?</span></a>`, acc: readable(t.a, [FOOT_BG], 4.5) });
+const piedDePage = (theme, L = UI.fr, liens = null) => {
+  const t = THEMES.find(x => x.id === theme) || THEMES[0], f = L.lang === "en" ? footerEN : footerHTML;
+  return f({ logo: `<a class="logo" href="${L.lang === "en" ? "/en/" : "/"}">Ose Demander<span class="q" aria-hidden="true">?</span></a>`, acc: readable(t.a, [FOOT_BG], 4.5),
+    app: L.app, langues: liens ? { fr: liens[0].replace(SITE, "/"), en: liens[1].replace(SITE, "/") } : false });
 };
 
-const tete = ({ titre, description, canonique, theme, robots, jsonld, css = "" }) => {
+const tete = ({ titre, description, canonique, theme, robots, jsonld, css = "", L = UI.fr, liens = null }) => {
   const t = THEMES.find(x => x.id === theme) || THEMES[0];
   return `<!doctype html>
-<html lang="fr" data-theme="${theme === "base" ? "" : theme}">
+<html lang="${L.lang}" data-theme="${theme === "base" ? "" : theme}">
 <head>
 <meta charset="utf-8">
 ${balise(CSP_STATIQUE)}
@@ -118,7 +138,10 @@ ${balise(CSP_STATIQUE)}
 ${robots ? `<meta name="robots" content="${robots}">\n` : ""}${canonique ? `<link rel="canonical" href="${canonique}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Ose Demander">
-<meta property="og:locale" content="fr_FR">
+<meta property="og:locale" content="${L.locale}">
+${liens ? `<link rel="alternate" hreflang="fr" href="${liens[0]}">
+<link rel="alternate" hreflang="en" href="${liens[1]}">
+<link rel="alternate" hreflang="x-default" href="${liens[0]}">` : ""}
 <meta property="og:url" content="${canonique}">
 <meta property="og:title" content="${esc(titre)}">
 <meta property="og:description" content="${esc(description)}">
@@ -136,42 +159,86 @@ ${cssPage(theme)}${css ? "\n" + css : ""}
 </head>`;
 };
 
-function pageOccasion(p){
-  const tpl = TEMPLATES.find(t => t.id === p.tpl), theme = tpl.theme, url = `${SITE}${p.path}/`, faq = [...p.faq, ...FAQ_COMMUNE];
+/* Une page d'occasion, en français (PAGES) ou en anglais (PAGES_EN) : même mise en page, textes de la langue */
+function pageOccasion(p, L = UI.fr){
+  const tpl = TEMPLATES.find(t => t.id === p.tpl), theme = tpl.theme, url = `${SITE}${p.path}/`, T = L.t;
+  const faq = [...p.faq, ...(L.lang === "en" ? FAQ_COMMUNE_EN : FAQ_COMMUNE)], liens = paire(p);
   const jsonld = { "@context": "https://schema.org", "@graph": [
-    { "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Ose Demander", item: SITE }, { "@type": "ListItem", position: 2, name: p.label, item: url }] },
+    { "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Ose Demander", item: L.accueil }, { "@type": "ListItem", position: 2, name: p.label, item: url }] },
     { "@type": "FAQPage", mainEntity: faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }
   ] };
-  const lien = `/#modele=${p.tpl}`;
-  return `${tete({ titre: p.title, description: p.description, canonique: url, theme, jsonld })}
+  const lien = `${L.app}#modele=${p.tpl}`;
+  return `${tete({ titre: p.title, description: p.description, canonique: url, theme, jsonld, L, liens })}
 <body>
-<a class="skip" href="#contenu">Aller au contenu</a>
-<div id="scene" aria-hidden="true">${SCENES[theme].wall}</div>
+<a class="skip" href="#contenu">${L.skip}</a>
+<div id="scene" aria-hidden="true">${L.scenes[theme].wall}</div>
 <div class="wrap">
-<header class="top"><a class="logo" href="/">Ose Demander<span class="q" aria-hidden="true">?</span></a></header>
+<header class="top"><a class="logo" href="${L.lang === "en" ? "/en/" : "/"}">Ose Demander<span class="q" aria-hidden="true">?</span></a></header>
 <main id="contenu">
 <section class="panel hero">
-<div class="scene-sign anim-n" aria-hidden="true">${SCENES[theme].sign}</div>
-<h1>${t(p.h1)}</h1>
-<p class="lead">${t(p.lead)}</p>
-<p class="cta"><a class="btn primary" href="${lien}">Créer mon invitation</a></p>
-${(p.autresModeles || []).length ? `<p class="alt">${t(p.autresIntro)} ${p.autresModeles.map(([id, txt]) => `<a href="/#modele=${id}">${t(txt)}</a>`).join(" ou ")}</p>` : ""}
+<div class="scene-sign anim-n" aria-hidden="true">${L.scenes[theme].sign}</div>
+<h1>${T(p.h1)}</h1>
+<p class="lead">${T(p.lead)}</p>
+<p class="cta"><a class="btn primary" href="${lien}">${L.cta}</a></p>
+${(p.autresModeles || []).length ? `<p class="alt">${T(p.autresIntro)} ${p.autresModeles.map(([id, txt]) => `<a href="${L.app}#modele=${id}">${T(txt)}</a>`).join(` ${L.ou} `)}</p>` : ""}
 </section>
-<section class="panel"><h2>${t(p.ideesTitre)}</h2>
-<ul class="list">${p.idees.map(i => `<li>${t(i)}</li>`).join("")}</ul></section>
-<section class="example" aria-labelledby="exemple"><h2 id="exemple">Exemple d'invitation</h2>
-<div class="ticket"><div class="stub"><div>De<b>${esc(p.exemple.de)}</b></div><div>Pour<b>${esc(p.exemple.pour)}</b></div></div><div class="perf" aria-hidden="true"></div>
-<div class="tmain"><p class="occ">${t(OCC[tpl.occ].label)}</p><p class="question">${t(tpl.q)}</p>${tpl.msg ? `<p class="handnote">${t(tpl.msg)}</p>` : ""}
-<div class="answer" aria-hidden="true"><span class="yes">Oui</span><span class="no">Non</span></div></div></div>
-<p class="note">${t(p.exemple.note)}</p></section>
-<section class="panel"><h2>Comment ça marche</h2>
-<ol class="steps">${p.etapes.map(e => `<li>${t(e)}</li>`).join("")}</ol></section>
-<section class="panel"><h2>Questions fréquentes</h2>
-${faq.map(([q, a]) => `<details><summary>${t(q)}</summary><p>${t(a)}</p></details>`).join("\n")}</section>
-<section class="panel hero"><h2>${t(p.fin)}</h2><p class="cta"><a class="btn" href="${lien}">Créer mon invitation</a></p></section>
+<section class="panel"><h2>${T(p.ideesTitre)}</h2>
+<ul class="list">${p.idees.map(i => `<li>${T(i)}</li>`).join("")}</ul></section>
+${exempleHTML(tpl, p.exemple, L)}
+<section class="panel"><h2>${L.comment}</h2>
+<ol class="steps">${p.etapes.map(e => `<li>${T(e)}</li>`).join("")}</ol></section>
+<section class="panel"><h2>${L.faq}</h2>
+${faq.map(([q, a]) => `<details><summary>${T(q)}</summary><p>${T(a)}</p></details>`).join("\n")}</section>
+<section class="panel hero"><h2>${T(p.fin)}</h2><p class="cta"><a class="btn" href="${lien}">${L.cta}</a></p></section>
 </main>
 </div>
-${piedDePage(theme)}
+${piedDePage(theme, L, liens)}
+</body>
+</html>
+`;
+}
+/* Exemple d'invitation (billet) : la question et le message du modèle, dans la langue de la page */
+const exempleHTML = (tpl, ex, L) => `<section class="example" aria-labelledby="exemple"><h2 id="exemple">${L.exemple}</h2>
+<div class="ticket"><div class="stub"><div>${L.de}<b>${esc(ex.de)}</b></div><div>${L.pour}<b>${esc(ex.pour)}</b></div></div><div class="perf" aria-hidden="true"></div>
+<div class="tmain"><p class="occ">${L.t(L.trad(OCC[tpl.occ].label))}</p><p class="question">${L.t(L.trad(tpl.q))}</p>${tpl.msg ? `<p class="handnote">${L.t(L.trad(tpl.msg))}</p>` : ""}
+<div class="answer" aria-hidden="true"><span class="yes">${L.oui}</span><span class="no">${L.non}</span></div></div></div>
+<p class="note">${L.t(ex.note)}</p></section>`;
+
+/* Accueil anglais (/en/) : ce qu'est Ose Demander, les idées (pages anglaises), un exemple, les étapes, les questions */
+function pageAccueilEn(){
+  const p = ACCUEIL_EN, L = UI.en, T = L.t, url = `${SITE}en/`, liens = paire(p), faq = [...p.faq, ...FAQ_COMMUNE_EN];
+  const jsonld = { "@context": "https://schema.org", "@graph": [
+    { "@type": "WebApplication", name: "Ose Demander", url, inLanguage: "en", description: p.description, applicationCategory: "LifestyleApplication",
+      operatingSystem: "Any (web browser)", isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "USD" } },
+    { "@type": "FAQPage", mainEntity: faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }
+  ] };
+  const exemple = TEMPLATES.find(t => t.id === "rdv");
+  return `${tete({ titre: p.title, description: p.description, canonique: url, theme: "base", jsonld, L, liens })}
+<body>
+<a class="skip" href="#contenu">${L.skip}</a>
+<div id="scene" class="scene-home" aria-hidden="true">${HOME_SCENE}</div>
+<div class="wrap">
+<header class="top"><a class="logo" href="/en/">Ose Demander<span class="q" aria-hidden="true">?</span></a></header>
+<main id="contenu">
+<section class="panel hero">
+<div class="scene-sign anim-n" aria-hidden="true">${SCENES_EN.base.sign}</div>
+<h1>${T(p.h1)}</h1>
+<p class="lead">${T(p.lead)}</p>
+<p class="cta"><a class="btn primary" href="${L.app}#choisir">${L.cta}</a><a class="btn" href="${L.app}#exemple">${T(en("Voir un exemple"))}</a></p>
+</section>
+<section class="panel"><h2>${T(p.ideesTitre)}</h2>
+<ul class="list">${PAGES_EN.map(q => `<li><a href="/${q.path}/">${T(q.label)}</a></li>`).join("")}</ul></section>
+${exempleHTML(exemple, { de: "Alex", pour: "Sam", note: "You can change every word: keep the example or write your own." }, L)}
+<section class="panel"><h2>${L.comment}</h2>
+<ol class="steps">${p.etapes.map(e => `<li>${T(e)}</li>`).join("")}</ol></section>
+<section class="panel"><h2>${T(p.pourquoiTitre)}</h2>
+<ul class="list">${p.pourquoi.map(i => `<li>${T(i)}</li>`).join("")}</ul></section>
+<section class="panel"><h2>${L.faq}</h2>
+${faq.map(([q, a]) => `<details><summary>${T(q)}</summary><p>${T(a)}</p></details>`).join("\n")}</section>
+<section class="panel hero"><h2>${T(p.fin)}</h2><p class="cta"><a class="btn" href="${L.app}#choisir">${L.cta}</a></p></section>
+</main>
+</div>
+${piedDePage("base", L, liens)}
 </body>
 </html>
 `;
@@ -298,10 +365,14 @@ ${piedDePage("base")}
 }
 
 function plan(){
-  const adresses = [[SITE, MISE_A_JOUR], ...PAGES.map(p => [`${SITE}${p.path}/`, MISE_A_JOUR]), [`${SITE}mentions-legales.html`, MISE_A_JOUR], [`${SITE}${SUPPRESSION.path}/`, SUPPRESSION.maj]];
+  const adresses = [[SITE, MISE_A_JOUR], ...PAGES.map(p => [`${SITE}${p.path}/`, MISE_A_JOUR]), [`${SITE}mentions-legales.html`, MISE_A_JOUR], [`${SITE}${SUPPRESSION.path}/`, SUPPRESSION.maj],
+    [`${SITE}en/`, MISE_A_JOUR_EN], ...PAGES_EN.map(p => [`${SITE}${p.path}/`, MISE_A_JOUR_EN])];
+  // Paires français / anglais : chaque adresse annonce les deux langues (et le français par défaut)
+  const paires = [paire(ACCUEIL_EN), ...PAGES_EN.map(paire)];
+  const alt = a => { const q = paires.find(x => x.includes(a)); return q ? `\n    <xhtml:link rel="alternate" hreflang="fr" href="${q[0]}"/>\n    <xhtml:link rel="alternate" hreflang="en" href="${q[1]}"/>\n    <xhtml:link rel="alternate" hreflang="x-default" href="${q[0]}"/>\n  ` : ""; };
   return `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${adresses.map(([a, d]) => `  <url><loc>${a}</loc><lastmod>${d}</lastmod></url>`).join("\n")}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${adresses.map(([a, d]) => `  <url><loc>${a}</loc><lastmod>${d}</lastmod>${alt(a)}</url>`).join("\n")}
 </urlset>
 `;
 }
@@ -317,6 +388,8 @@ export function piedMentions(html){
 export function fichiers(){
   const f = { "404.html": page404(), "sitemap.xml": plan() };
   for(const p of PAGES) f[`${p.path}/index.html`] = pageOccasion(p);
+  f["en/index.html"] = pageAccueilEn();
+  for(const p of PAGES_EN) f[`${p.path}/index.html`] = pageOccasion(p, UI.en);
   f[`${SUPPRESSION.path}/index.html`] = pageSuppression();
   return f;
 }

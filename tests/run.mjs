@@ -2149,7 +2149,7 @@ await test("robots.txt : tout autorisé sauf tests, worker et outils ; adresse d
 });
 await test("sitemap.xml : bien formé, adresses du site seulement, jamais d'invitation", () => {
   const x = lireFichier("sitemap.xml");
-  assert.ok(x.startsWith('<?xml version="1.0" encoding="UTF-8"?>') && x.includes('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">') && x.trim().endsWith("</urlset>"));
+  assert.ok(x.startsWith('<?xml version="1.0" encoding="UTF-8"?>') && x.includes('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">') && x.trim().endsWith("</urlset>"));
   const locs = pagesDuPlan();
   assert.ok(locs.includes(SITE_URL) && locs.includes(SITE_URL + "mentions-legales.html"));
   assert.equal(new Set(locs).size, locs.length, "aucune adresse en double");
@@ -2257,7 +2257,7 @@ await test("Pages légères, sans appel extérieur, sans aucun lien d'invitation
     if(!nom.endsWith(".html")) continue;
     assert.ok(gzipSync(h).length < 20000, `${nom} : ${gzipSync(h).length} octets compressés`);
     for(const [, u] of h.matchAll(/(?:src|href)="([^"]+)"/g)) assert.ok(u.startsWith("/") || u.startsWith("#") || u.startsWith(SITE_URL) || u.startsWith("mailto:contact" + "@osedemander.fr"), `${nom} : ressource extérieure ${u}`);
-    assert.ok(!/#i=|#s=/.test(h.replace(/href="\/#exemple"/g, "")) && !/#exemple/.test(h.replace(/href="\/#exemple"/g, "")), `${nom} : aucun lien d'invitation (seulement la démonstration « Voir un exemple »)`);
+    assert.ok(!/#i=|#s=/.test(h.replace(/href="\/(\?lang=en)?#exemple"/g, "")) && !/#exemple/.test(h.replace(/href="\/(\?lang=en)?#exemple"/g, "")), `${nom} : aucun lien d'invitation (seulement la démonstration « Voir un exemple »)`);
     assert.ok(!/<script(?! type="application\/ld\+json")/.test(h), `${nom} : aucun script (contenu lisible sans JavaScript)`);
     const texte = h.replace(/<style>[\s\S]*?<\/style>|<script[\s\S]*?<\/script>|<svg[\s\S]*?<\/svg>/g, "");
     assert.ok(!/[←→]| · /.test(texte), `${nom} : ni flèche ni « · »`);
@@ -3883,7 +3883,7 @@ await test("Fichier à part : versionné, précaché par sw.js, textes regroupé
 });
 await test("« Voir un exemple » (pied de page) et « Revoir l'exemple » (Mes invitations) mènent à l'exemple", () => {
   assert.ok(PAGE.lire("renderHistory").toString().includes('<a href="#exemple">${Tx("Revoir l\'exemple")}</a>'));
-  assert.ok(PAGE.lire("footerHTML").toString().includes('"/#exemple",Tx("Voir un exemple")') || readFileSync(RACINE + "app/creer.js", "utf8").includes('"/#exemple",Tx("Voir un exemple")'));
+  assert.ok(PAGE.lire("footerHTML").toString().includes('lien(app+"#exemple",Tx("Voir un exemple"))') && readFileSync(RACINE + "app/creer.js", "utf8").includes('app="/"'));
 });
 
 /* =========================================================
@@ -5988,6 +5988,55 @@ titre("72. En anglais : image QR, story, agenda, notifications, partage");
     assert.equal(P.lire("replyText")().replace(/[  ]/g, " "), "Yes! ✅ Sam accepts your invitation (a date). See you Saturday, November 14 at 8:00 PM. 💌");
     assert.equal(P.lire("refuseDefault")("non", "Alex", false), "Thanks for the invitation, Alex. My answer is no, but thank you for daring to ask 💛");
     assert.equal(P.lire("phr")(d.q), "Une question libre ?", "texte libre jamais traduit");
+  });
+}
+
+/* =========================================================
+   73. Pages anglaises (/en/) et référencement : hreflang réciproques, plan du site, textes anglais, liens vers l'appli en anglais
+   ========================================================= */
+titre("73. Pages anglaises et référencement");
+{
+  const { PAGES_EN, ACCUEIL_EN } = await import(new URL("../outils/pages-data-en.mjs", import.meta.url).href);
+  const FAB_EN = fabriquer(), plan = lireFichier("sitemap.xml");
+  const pages = [[ACCUEIL_EN, FAB_EN["en/index.html"]], ...PAGES_EN.map(p => [p, FAB_EN[`${p.path}/index.html`]])];
+  const alt = (h, l) => (h.match(new RegExp(`<link rel="alternate" hreflang="${l}" href="([^"]+)">`)) || [])[1];
+  await test("Chaque page anglaise : lang=\"en\", titre et description uniques et de bonne longueur, canonique, un seul h1, dans le plan du site", () => {
+    const vus = new Set();
+    for(const [p, h] of pages){
+      assert.ok(h, `${p.path} : fabriquée`);
+      const titre = h.match(/<title>([^<]+)<\/title>/)[1], desc = h.match(/<meta name="description" content="([^"]+)">/)[1];
+      assert.ok(h.startsWith('<!doctype html>\n<html lang="en"'), `${p.path} : langue`);
+      assert.ok(titre.length >= 30 && titre.length <= 65, `${p.path} : titre de ${titre.length} caractères`);
+      assert.ok(desc.length >= 110 && desc.length <= 170, `${p.path} : description de ${desc.length} caractères`);
+      assert.ok(!vus.has(titre) && !vus.has(desc)); vus.add(titre); vus.add(desc);
+      assert.ok(h.includes(`<link rel="canonical" href="${SITE_URL}${p.path}/">`) && h.includes('<meta property="og:locale" content="en_US">'));
+      assert.equal((h.match(/<h1[ >]/g) || []).length, 1);
+      assert.ok(plan.includes(`<loc>${SITE_URL}${p.path}/</loc>`), `${p.path} : plan du site`);
+    }
+  });
+  await test("hreflang réciproques (fr, en, x-default = français) sur chaque paire, dans les pages, l'accueil et le plan du site", () => {
+    for(const [p, h] of pages){
+      const fr = `${SITE_URL}${p.fr ? p.fr + "/" : ""}`, en = `${SITE_URL}${p.path}/`;
+      assert.equal(alt(h, "fr"), fr, p.path); assert.equal(alt(h, "en"), en, p.path); assert.equal(alt(h, "x-default"), fr, p.path);
+      const hfr = p.fr ? FAB_EN[`${p.fr}/index.html`] : lireFichier("index.html");
+      assert.equal(alt(hfr, "en"), en, `${p.fr || "accueil"} : lien vers l'anglais`); assert.equal(alt(hfr, "fr"), fr); assert.equal(alt(hfr, "x-default"), fr);
+      assert.ok(plan.includes(`<xhtml:link rel="alternate" hreflang="en" href="${en}"/>`) && plan.includes(`<xhtml:link rel="alternate" hreflang="fr" href="${fr}"/>`), `${p.path} : plan du site`);
+    }
+    assert.equal(PAGE.lire("OCC_PAGES").filter(o => PAGES_EN.some(p => p.path === o.en && p.fr === o.path && p.tpl === o.tpl)).length, 6, "OCC_PAGES : chaque page française a son équivalent anglais");
+  });
+  await test("Textes anglais seulement (aucun accent ni guillemet français visible), liens vers l'appli en anglais, une seule action principale", () => {
+    for(const [p, h] of pages){
+      const visible = h.replace(/<style>[\s\S]*?<\/style>|<script[\s\S]*?<\/script>|<svg[\s\S]*?<\/svg>/g, "").replace(/<[^>]+>/g, " ");
+      assert.ok(!/[àâçéèêëîïôùûœ«»]/i.test(visible), `${p.path} : texte français ? ${(visible.match(/\S*[àâçéèêëîïôùûœ«»]\S*/i) || [])[0]}`);
+      assert.deepEqual(principales(h), ["Create my invitation"], p.path);
+      const liens = [...h.matchAll(/href="(\/[^"]*)"/g)].map(m => m[1]).filter(u => /#(modele|choisir|exemple|mes-invitations|installer)/.test(u));
+      assert.ok(liens.length && liens.every(u => u.startsWith("/?lang=en#")), `${p.path} : ${liens.filter(u => !u.startsWith("/?lang=en#"))}`);
+      if(p.tpl) assert.ok(h.includes(`<a class="btn primary" href="/?lang=en#modele=${p.tpl}">Create my invitation</a>`));
+      assert.ok(h.includes('<nav class="foot-langue" aria-label="Language">') && h.includes(`href="/${p.fr ? p.fr + "/" : ""}" hreflang="fr"`) && h.includes(`aria-label="English" aria-current="true"`), `${p.path} : sélecteur de langue`);
+      assert.ok(h.includes("Legal notice (in French)"), "pages légales encore en français");
+    }
+    const fr = FAB_EN["invitation-saint-valentin/index.html"];
+    assert.ok(fr.includes('href="/en/valentines-day-invitation/" hreflang="en"') && fr.includes('aria-label="Français" aria-current="true"'), "page française : lien vers la page anglaise");
   });
 }
 
