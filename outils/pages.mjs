@@ -152,7 +152,7 @@ ${liens ? `<link rel="alternate" hreflang="fr" href="${liens[0]}">
 ` : ""}<meta name="theme-color" content="${t.c}">
 <link rel="icon" type="image/png" sizes="64x64" href="/icons/favicon-64.png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
-<link rel="manifest" href="/manifest.webmanifest">
+<link rel="manifest" href="/${L.lang === "en" ? "manifest-en" : "manifest"}.webmanifest">
 <meta name="referrer" content="no-referrer">
 <link rel="preload" href="/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
 ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld)}</script>\n` : ""}<style>

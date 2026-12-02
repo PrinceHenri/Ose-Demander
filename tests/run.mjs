@@ -6100,6 +6100,39 @@ titre("74. Pages légales en anglais");
   });
 }
 
+/* =========================================================
+   75. Appli en anglais : manifeste anglais, fiche Play Store anglaise
+   ========================================================= */
+titre("75. Manifeste et fiche Play Store en anglais");
+{
+  const EN_JSON = JSON.parse(readFileSync(RACINE + "lang/en.json", "utf8"));
+  await test("Manifeste anglais : même appli (identifiant, adresses, icônes, couleurs), seules la description et la langue changent ; choisi par la page en anglais", () => {
+    const fr = JSON.parse(lireFichier("manifest.webmanifest")), en = JSON.parse(lireFichier("manifest-en.webmanifest"));
+    assert.equal(en.lang, "en"); assert.equal(fr.lang, "fr");
+    assert.deepEqual({ ...en, description: "", lang: "" }, { ...fr, description: "", lang: "" }, "même id, start_url, scope, icônes, couleurs");
+    assert.ok(en.description.length <= 132 && !/[àâçéèêîôùû]/.test(en.description) && en.description.includes("nothing is ever stored online unencrypted"));
+    const sw = lireFichier("sw.js"); assert.ok(sw.includes('"./manifest.webmanifest",') && sw.includes('"./manifest-en.webmanifest",'), "précachés");
+    assert.ok(lireFichier("index.html").includes('m.setAttribute("href", LANG==="en" ? "manifest-en.webmanifest" : "manifest.webmanifest")'), "langAppliquer");
+    const FAB7 = fabriquer();
+    assert.ok(FAB7["en/index.html"].includes('<link rel="manifest" href="/manifest-en.webmanifest">') && FAB7["invitation-saint-valentin/index.html"].includes('<link rel="manifest" href="/manifest.webmanifest">'));
+    assert.equal(TWA.webManifestUrl, SITE_URL + "manifest.webmanifest", "l'appli Android garde le manifeste français (sa fiche a ses propres textes)");
+  });
+  await test("Fiche Play Store anglaise (android/fiche/play-store-en.md) : longueurs de Google, rien d'inexact, liens anglais", () => {
+    const md = lireFichier("android/fiche/play-store-en.md").replace(/\r\n/g, "\n");
+    const bloc = n => { const i = md.indexOf(`<!-- ${n} -->\n`), j = md.indexOf(`\n<!-- /${n} -->`); assert.ok(i >= 0 && j > i, n); return md.slice(i + `<!-- ${n} -->\n`.length, j); };
+    const nom = bloc("nom"), courte = bloc("courte"), complete = bloc("complete"), nouv = bloc("nouveautes");
+    assert.ok(nom.length <= 30 && !/free|\p{Extended_Pictographic}/iu.test(nom), `nom : ${nom.length}`);
+    assert.ok(courte.length <= 80, `description courte : ${courte.length}`);
+    assert.ok(complete.length <= 4000, `description complète : ${complete.length}`);
+    assert.ok(nouv.length <= 500, `nouveautés : ${nouv.length}`);
+    for(const x of [courte, complete, nouv]) assert.ok(!/[àâçéèêîôùû«»]/.test(x), "anglais seulement");
+    assert.ok(complete.includes("Say no, for real") && EN_JSON["Répondre non, pour de vrai"] === "Say no, for real", "libellé du vrai refus identique à l'appli");
+    assert.ok(complete.includes("“My invitations”") && EN_JSON["Mes invitations"] === "My invitations");
+    assert.ok(complete.includes("nothing is ever stored online unencrypted") && !/never stores|no server/i.test(complete));
+    assert.ok(md.includes("https://osedemander.fr/en/legal/#confidentialite") && md.includes("https://osedemander.fr/en/delete-my-data/"));
+  });
+}
+
 /* ---------- Bilan ---------- */
 console.log(`\n${ko ? "❌" : "✅"} ${ok} tests réussis, ${ko} en échec (graine ${GRAINE}${ko ? ` — pour rejouer : node tests/run.mjs --graine=${GRAINE}` : ""})`);
 if(ko){ console.log(echecs.map(e => "  - " + e).join("\n")); process.exitCode = 1; }

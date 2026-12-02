@@ -7,6 +7,7 @@ const CORE = [
   "./index.html",
   "./mentions-legales.html",
   "./manifest.webmanifest",
+  "./manifest-en.webmanifest",
   "./fonts/bricolage-grotesque.woff2",
   "./fonts/caveat.woff2",
   "./icons/icon-192.png",
