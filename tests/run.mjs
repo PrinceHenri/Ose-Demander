@@ -918,8 +918,12 @@ await test("Scène de l'accueil : couleur de la catégorie au survol, au focus e
   assert.ok(regleCSS(".hs-tint").includes("fill:var(--tint,none)") && regleCSS(".hs-tint").includes("opacity:0"), "voile invisible au repos");
   assert.ok(CSS.includes("#scene.tinted .sc-line,#scene.tinted .sc-out{stroke:var(--tint)}"), "contours fins à la couleur de la catégorie (aucun texte ne repose dessus)");
   const mix = (f, c) => "#" + [1, 3, 5].map(i => Math.round(parseInt(f.slice(i, i + 2), 16) * (1 - a) + parseInt(c.slice(i, i + 2), 16) * a).toString(16).padStart(2, "0")).join("").toUpperCase();
-  for(const cat of PAGE.lire("HOME_CATS")){
-    const teinte = L.THEMES.find(t => t.id === cat.theme).a;
+  // couleurs des catégories, et des thèmes de saison (bandeau de saison de l'accueil)
+  const voiles = [...PAGE.lire("HOME_CATS").map(c => ({cat: c.cat, teinte: L.THEMES.find(t => t.id === c.theme).a})),
+    ...L.THEMES.filter(t => t.season).map(t => ({cat: t.name, teinte: t.a}))];
+  assert.ok(voiles.length >= 13, "catégories et saisons");
+  for(const cat of voiles){
+    const teinte = cat.teinte;
     for(const t of L.THEMES){ const v = THEME_CSS[t.id];
       for(const c of ["bg", "soft", "surface"]){
         exige(`${t.name}, voile ${cat.cat} : encre sur --${c}`, v.ink, mix(v[c], teinte), 4.5);
@@ -929,6 +933,7 @@ await test("Scène de l'accueil : couleur de la catégorie au survol, au focus e
   }
   const src = PAGE.lire("bindCreator").toString();
   for(const ev of ["pointerenter", "pointerleave", "focus", "blur", "touchstart"]) assert.ok(src.includes(`"${ev}"`), `carte de catégorie : ${ev}`);
+  assert.ok(src.includes('$$(".season [data-season]")') && src.includes('teinte(b.closest(".season"), t.theme, b)'), "bandeau de saison : même couleur de scène");
   assert.ok(PAGE.lire("tintScene").toString().includes('"scene-home"'), "voile seulement sur la scène de l'accueil");
 });
 await test("Accueil : plus de bloc « Privé par conception », lien « Confidentialité » vers les mentions légales", () => {

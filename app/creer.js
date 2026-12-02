@@ -903,16 +903,19 @@ function bindCreator(){
   const fixAccent=()=>{ if(S.ac && !accentOk(S.theme,S.ac)) S.ac=""; };
 
   // Accueil et modèles
+  // La scène prend la couleur d'une carte de l'accueil (catégorie ou bandeau de saison) : le temps du survol ou du focus, ou un instant au toucher
+  const teinte=(zone, th, cible=zone)=>{
+    zone.addEventListener("pointerenter",e=>{ if(e.pointerType==="mouse") tintScene(th); });
+    zone.addEventListener("pointerleave",e=>{ if(e.pointerType==="mouse") tintScene(null); });
+    cible.addEventListener("focus",()=>tintScene(th));
+    cible.addEventListener("blur",()=>tintScene(null));
+    zone.addEventListener("touchstart",()=>{ tintScene(th); tintTimer=setTimeout(()=>tintScene(null),900); },{passive:true});
+  };
   $$("[data-home]").forEach(b=>{
-    const th=HOME_CATS.find(c=>c.cat===b.dataset.home).theme;
     b.addEventListener("click",()=>{ S.tplCat=b.dataset.home; go(1); });
-    // La scène prend la couleur de la catégorie : le temps du survol ou du focus, ou un instant au toucher
-    b.addEventListener("pointerenter",e=>{ if(e.pointerType==="mouse") tintScene(th); });
-    b.addEventListener("pointerleave",e=>{ if(e.pointerType==="mouse") tintScene(null); });
-    b.addEventListener("focus",()=>tintScene(th));
-    b.addEventListener("blur",()=>tintScene(null));
-    b.addEventListener("touchstart",()=>{ tintScene(th); tintTimer=setTimeout(()=>tintScene(null),900); },{passive:true});
+    teinte(b, HOME_CATS.find(c=>c.cat===b.dataset.home).theme);
   });
+  $$(".season [data-season]").forEach(b=>{ const t=TEMPLATES.find(x=>x.id===b.dataset.season); if(t) teinte(b.closest(".season"), t.theme, b); });
   $("#fromScratch")?.addEventListener("click",()=>{ applyTemplate("zero"); S.tplCat="Amour"; go(2); });
   bindDemoTicket();
   on("[data-cat]", b=>{ S.tplCat=b.dataset.cat; });
@@ -2199,4 +2202,4 @@ async function importHistory(file){
   toast(msg);
 }
 
-oseLoaded("creer", "0ff552304f");
+oseLoaded("creer", "6e672563cd");

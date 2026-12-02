@@ -17,7 +17,7 @@ const CORE = [
   // Fichiers chargés à part par index.html : l'empreinte de leur contenu (?v=) est écrite par node outils/csp.mjs.
   // Gardés dès l'installation : une invitation ouverte une fois s'affiche sans réseau, scènes comprises.
   "./app/scenes.js?v=58f19c207f",
-  "./app/creer.js?v=0ff552304f",
+  "./app/creer.js?v=6e672563cd",
   "./app/demo.js?v=d7cad7a9e1",
   "./app/scanner.js?v=e0a728b274",
   "./app/story.js?v=8941d5c67a",
