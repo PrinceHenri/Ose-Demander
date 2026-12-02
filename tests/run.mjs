@@ -918,8 +918,21 @@ await test("Scène de l'accueil : couleur de la catégorie au survol, au focus e
   assert.ok(regleCSS(".hs-tint").includes("fill:var(--tint,none)") && regleCSS(".hs-tint").includes("opacity:0"), "voile invisible au repos");
   assert.ok(CSS.includes("#scene.tinted .sc-line,#scene.tinted .sc-out{stroke:var(--tint)}"), "contours fins à la couleur de la catégorie (aucun texte ne repose dessus)");
   const mix = (f, c) => "#" + [1, 3, 5].map(i => Math.round(parseInt(f.slice(i, i + 2), 16) * (1 - a) + parseInt(c.slice(i, i + 2), 16) * a).toString(16).padStart(2, "0")).join("").toUpperCase();
-  for(const cat of PAGE.lire("HOME_CATS")){
-    const teinte = L.THEMES.find(t => t.id === cat.theme).a;
+  // couleurs des catégories, et des thèmes de saison (bandeau de saison de l'accueil)
+  const voiles = [...PAGE.lire("HOME_CATS").map(c => ({cat: c.cat, teinte: PAGE.lire("TEINTE_FAMILLE")[c.cat] || L.THEMES.find(t => t.id === c.theme).a})),
+    ...L.THEMES.filter(t => t.season).map(t => ({cat: t.name, teinte: PAGE.lire("TEINTE_SAISON")[t.id] || t.a}))];
+  assert.ok(voiles.length >= 13, "catégories et saisons");
+  // reflets bien distincts (distance OKLab) : entre familles, et de chaque saison à chaque famille (une seule saison affichée à la fois)
+  const lin = v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
+  const oklab = h => { const [r, g, b] = [1, 3, 5].map(i => lin(parseInt(h.slice(i, i + 2), 16)));
+    const l = Math.cbrt(.4122214708 * r + .5363015252 * g + 5.14459929e-2 * b), m = Math.cbrt(.2119034982 * r + .6806995451 * g + .1073969566 * b), s = Math.cbrt(8.83024619e-2 * r + .2817188376 * g + .6299787005 * b);
+    return [.2104542553 * l + .793617785 * m - 4.0720468e-3 * s, 1.9779984951 * l - 2.428592205 * m + .4505937099 * s, 2.59040371e-2 * l + .7827717662 * m - .808675766 * s]; };
+  const ecart = (a, b) => { const x = oklab(a), y = oklab(b); return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]); };
+  const nf = PAGE.lire("HOME_CATS").length;
+  for(let i = 0; i < voiles.length; i++) for(let j = i + 1; j < Math.min(voiles.length, i < nf ? voiles.length : nf); j++)
+    assert.ok(ecart(voiles[i].teinte, voiles[j].teinte) >= .07, `reflets trop proches : ${voiles[i].cat} et ${voiles[j].cat}`);
+  for(const cat of voiles){
+    const teinte = cat.teinte;
     for(const t of L.THEMES){ const v = THEME_CSS[t.id];
       for(const c of ["bg", "soft", "surface"]){
         exige(`${t.name}, voile ${cat.cat} : encre sur --${c}`, v.ink, mix(v[c], teinte), 4.5);
@@ -929,6 +942,7 @@ await test("Scène de l'accueil : couleur de la catégorie au survol, au focus e
   }
   const src = PAGE.lire("bindCreator").toString();
   for(const ev of ["pointerenter", "pointerleave", "focus", "blur", "touchstart"]) assert.ok(src.includes(`"${ev}"`), `carte de catégorie : ${ev}`);
+  assert.ok(src.includes('$$(".season [data-season]")') && src.includes('teinte(b.closest(".season"), TEINTE_SAISON[t.theme] || t.theme, b)'), "bandeau de saison : même couleur de scène");
   assert.ok(PAGE.lire("tintScene").toString().includes('"scene-home"'), "voile seulement sur la scène de l'accueil");
 });
 await test("Accueil : plus de bloc « Privé par conception », lien « Confidentialité » vers les mentions légales", () => {

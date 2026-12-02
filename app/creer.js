@@ -151,6 +151,11 @@ const TEMPLATES = [
     q:"On sort pour la fête de la musique ?", msg:"Prépare tes oreilles, la soirée va être longue."}
 ];
 const INTROS = Object.fromEntries(Object.entries(INTRO_OCC).map(([o,c])=>[o, LINK_INTRO[c]]));
+/* Reflet de la scène de l'accueil au survol du bandeau de saison : une couleur du thème de saison qui ne ressemble à aucune famille
+   (l'accent de ces thèmes est trop proche d'Amour, Amis ou Surprise, affichées juste en dessous) ; sinon l'accent du thème */
+const TEINTE_SAISON = {noel:"#2E8A5A", valentin:"#9E1A3C", meres:"#8E3B6E", musique:"#1C9AA6", paques:"#5E9E35"};
+// Reflet d'une famille quand l'accent de son thème ressemble trop à une autre (Surprise : bleu, le fond de son thème, au lieu du rose proche d'Amour)
+const TEINTE_FAMILLE = {Surprise:"#2F7FD8"};
 const HOME_CATS = [
   {cat:"Amour", theme:"date", ico:"❤️"},
   {cat:"Famille", theme:"annivfam", ico:"🌷"},
@@ -903,16 +908,19 @@ function bindCreator(){
   const fixAccent=()=>{ if(S.ac && !accentOk(S.theme,S.ac)) S.ac=""; };
 
   // Accueil et modèles
+  // La scène prend la couleur d'une carte de l'accueil (catégorie ou bandeau de saison) : le temps du survol ou du focus, ou un instant au toucher
+  const teinte=(zone, th, cible=zone)=>{
+    zone.addEventListener("pointerenter",e=>{ if(e.pointerType==="mouse") tintScene(th); });
+    zone.addEventListener("pointerleave",e=>{ if(e.pointerType==="mouse") tintScene(null); });
+    cible.addEventListener("focus",()=>tintScene(th));
+    cible.addEventListener("blur",()=>tintScene(null));
+    zone.addEventListener("touchstart",()=>{ tintScene(th); tintTimer=setTimeout(()=>tintScene(null),900); },{passive:true});
+  };
   $$("[data-home]").forEach(b=>{
-    const th=HOME_CATS.find(c=>c.cat===b.dataset.home).theme;
     b.addEventListener("click",()=>{ S.tplCat=b.dataset.home; go(1); });
-    // La scène prend la couleur de la catégorie : le temps du survol ou du focus, ou un instant au toucher
-    b.addEventListener("pointerenter",e=>{ if(e.pointerType==="mouse") tintScene(th); });
-    b.addEventListener("pointerleave",e=>{ if(e.pointerType==="mouse") tintScene(null); });
-    b.addEventListener("focus",()=>tintScene(th));
-    b.addEventListener("blur",()=>tintScene(null));
-    b.addEventListener("touchstart",()=>{ tintScene(th); tintTimer=setTimeout(()=>tintScene(null),900); },{passive:true});
+    const c=HOME_CATS.find(c=>c.cat===b.dataset.home); teinte(b, TEINTE_FAMILLE[c.cat] || c.theme);
   });
+  $$(".season [data-season]").forEach(b=>{ const t=TEMPLATES.find(x=>x.id===b.dataset.season); if(t) teinte(b.closest(".season"), TEINTE_SAISON[t.theme] || t.theme, b); });
   $("#fromScratch")?.addEventListener("click",()=>{ applyTemplate("zero"); S.tplCat="Amour"; go(2); });
   bindDemoTicket();
   on("[data-cat]", b=>{ S.tplCat=b.dataset.cat; });
@@ -2199,4 +2207,4 @@ async function importHistory(file){
   toast(msg);
 }
 
-oseLoaded("creer", "0ff552304f");
+oseLoaded("creer", "8336f89a70");
