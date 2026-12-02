@@ -153,7 +153,8 @@ const TEMPLATES = [
 const INTROS = Object.fromEntries(Object.entries(INTRO_OCC).map(([o,c])=>[o, LINK_INTRO[c]]));
 /* Reflet de la scène de l'accueil au survol du bandeau de saison : une couleur du thème de saison qui ne ressemble à aucune famille
    (l'accent de ces thèmes est trop proche d'Amour, Amis ou Surprise, affichées juste en dessous) ; sinon l'accent du thème */
-const TEINTE_SAISON = {noel:"#2E8A5A", valentin:"#9E1A3C", meres:"#8E3B6E", musique:"#1C9AA6", paques:"#5E9E35"};
+// Une couleur par saison, distincte des familles ET des autres saisons (banc : écart OKLab ≥ 0,11)
+const TEINTE_SAISON = {halloween:"#FF8C2A", noel:"#1E7A46", reveillon:"#E6C200", galette:"#8B5A2B", valentin:"#9E1A3C", paques:"#5FC25A", meres:"#E86FB0", peres:"#26408B", musique:"#14B8C8"};
 // Reflet d'une famille quand l'accent de son thème ressemble trop à une autre (Surprise : bleu, le fond de son thème, au lieu du rose proche d'Amour)
 const TEINTE_FAMILLE = {Surprise:"#2F7FD8"};
 /* ---------- Fond de l'accueil et des écrans de création en Lilas (skill ose-design § 2 bis et § 7, exception du fond) ----------
@@ -2312,4 +2313,4 @@ async function importHistory(file){
   toast(msg);
 }
 
-oseLoaded("creer", "ee8ad48f91");
+oseLoaded("creer", "8dac61409a");
