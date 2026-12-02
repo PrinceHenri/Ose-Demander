@@ -17,11 +17,11 @@ const CORE = [
   // Fichiers chargés à part par index.html : l'empreinte de leur contenu (?v=) est écrite par node outils/csp.mjs.
   // Gardés dès l'installation : une invitation ouverte une fois s'affiche sans réseau, scènes comprises.
   "./app/scenes.js?v=7028073faf",
-  "./app/creer.js?v=52551ca71d",
+  "./app/creer.js?v=d2c9b2158d",
   "./app/demo.js?v=d7cad7a9e1",
   "./app/scanner.js?v=e0a728b274",
   "./app/story.js?v=944253ddb4",
-  "./app/groupe-orga.js?v=adcfb61fa6",
+  "./app/groupe-orga.js?v=1ee87fff80",
   "./app/groupe-invite.js?v=ac88f4dd0f",
   "./app/groupe-commun.js?v=66e41f012b",
   "./app/mascotte.js?v=2a0d05d102",
@@ -44,7 +44,7 @@ const CORE = [
   "./app/mascotte-reveillon.js?v=bfe3ce99d4",
   "./app/mascotte-neutre.js?v=639426aca2",
   "./app/mascotte-noel.js?v=333cca8d65",
-  "./app/creer.css?v=d9954c71e9",
+  "./app/creer.css?v=b01bea656f",
   "./lang/en.json?v=9dadf92c73"
 ];
 

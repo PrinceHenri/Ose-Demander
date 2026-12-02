@@ -51,7 +51,7 @@ const orgaPluriel = (k, n) => orgaT(k, {n, s: n>1 ? "s" : ""});
 async function renderTableau(arg){
   setTheme("base","n");
   document.title = Tx("Les réponses — Ose Demander");
-  const coquille = inner => { $("#app").innerHTML=`<div class="wrap">${retourHTML({href:"#mes-invitations"})}${topHTML(true)}<section class="panel">${inner}</section></div>`; refreshInstall(); bindSound(true); };
+  const coquille = inner => { $("#app").innerHTML=`<div class="wrap">${topHTML(true, "#mes-invitations")}<section class="panel">${inner}</section></div>`; refreshInstall(); bindSound(true); };
   let id=arg.id, key=arg.key, d=arg.d, entree=null;
   if(!d){
     entree = loadHistory().find(x=>x.orga && GRP_LINK.exec(hashOf(x.link))?.[1]===id);
@@ -170,4 +170,4 @@ function orgaGarderResume(invite, s){
   it.grs=grs; if(validEntry(it)) storeHistory(list);
 }
 
-oseLoaded("groupeOrga", "adcfb61fa6");
+oseLoaded("groupeOrga", "1ee87fff80");

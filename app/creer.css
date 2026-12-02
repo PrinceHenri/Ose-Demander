@@ -67,6 +67,9 @@
 #showLink{font-size:14px}
 /* Pastille « Retour » fixe en haut à gauche (retourHTML, index.html) : le logo se décale quand elle le recouvrirait */
 @media (max-width:880px){.wrap:has(> .retour-fixe) > .top > :first-child{margin-left:118px}}
+/* Mes invitations, tableau d'un groupe : « Retour » dans la ligne des boutons de l'en-tête, à gauche ; le logo ne bouge pas */
+.top-actions > .retour{margin-right:auto}
+@media (max-width:880px){.top-actions:has(> .retour){flex:1 1 100%}}
 /* Carte récap (Mes invitations, « Ouvrir ») */
 .recap-titre{margin-bottom:6px}
 .recap-o{color:var(--accent-text)}
@@ -198,7 +201,7 @@
 .img-btns .btn{flex:1 1 160px}
 .img-btns a.btn{display:block;text-align:center;text-decoration:none}
 .img-close{display:block;min-height:44px;margin:4px auto 0}
-:root{--ose-creer-css:"d9954c71e9"}
+:root{--ose-creer-css:"b01bea656f"}
 /* Invitation de groupe : lien organisateur à garder pour soi, pastille « Groupe » dans « Mes invitations » */
 .orga-box{margin:16px 0 6px;padding:12px 14px;border:2px dashed var(--ink);border-radius:14px;background:var(--surface)}
 .orga-box h4{margin:0 0 4px;font-size:16px}

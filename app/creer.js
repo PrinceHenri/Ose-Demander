@@ -245,13 +245,13 @@ if(typeof document!=="undefined" && document.addEventListener) document.addEvent
   const b=e.target && e.target.closest && e.target.closest("[data-scan]"); if(!b) return;
   need("scanner").then(()=>ouvrirScanner(b), ()=>toast(Tx("Le lecteur n'a pas pu se charger. Vérifie ta connexion, puis réessaie.")));
 });
-function topHTML(onHistory){
+function topHTML(onHistory, retour=""){ // retour : adresse de la pastille « Retour », dans la ligne des boutons (Mes invitations, tableau d'un groupe)
   const n = onHistory ? 0 : loadHistory().length + loadRecues().length;
   const accueil = !onHistory && S.step==="home"; // Praline endormie contre le « ? » (place réservée, décorative)
   return `<header class="top${accueil ? " top-home" : ""}">
       ${accueil ? `<div class="top-logo">${logoHTML(seasonToday(), S.anim!=="0")}<span class="mc-logo" aria-hidden="true"></span></div>` : logoHTML(seasonToday(), S.anim!=="0")}
       <div class="top-actions">
-        <button type="button" class="snd-inline" id="snd" aria-pressed="${Sound.on}" aria-label="${Sound.on?Tx("Couper le son"):Tx("Activer le son")}">${Sound.on?"🔊":"🔇"}</button>
+        ${retour ? retourHTML({href:retour, fixe:false}) : ""}<button type="button" class="snd-inline" id="snd" aria-pressed="${Sound.on}" aria-label="${Sound.on?Tx("Couper le son"):Tx("Activer le son")}">${Sound.on?"🔊":"🔇"}</button>
         ${!onHistory && S.step==="home" ? scanBtnHTML("snd-inline scan-btn") : ""}
         ${onHistory ? "" : `<a class="hist-btn" href="#mes-invitations">${Tx("Mes invitations")}<span class="badge ${n?"":"hidden"}" id="histBadge">${n}</span></a>`}
         <span id="installSlot"><small>${Tx("Gratuit, sans compte")}</small></span>
@@ -1839,8 +1839,7 @@ function renderHistory(){
   const tab=(id, label, n)=>`<button type="button" role="tab" id="tab-${id}" data-tab="${id}" aria-controls="histPanel" aria-selected="${histTab===id}" tabindex="${histTab===id?0:-1}">${label}<span class="tab-n">${n}</span></button>`;
   $("#app").innerHTML = `
   <div class="wrap">
-    ${retourHTML({href:"#"})}
-    ${topHTML(true)}
+    ${topHTML(true, "#")}
     <section class="panel">
       <h2 tabindex="-1">${Tx("Mes invitations")}</h2>
       <p class="lead">${Tx("Ton historique reste uniquement sur cet appareil.")}</p>
@@ -2196,4 +2195,4 @@ async function importHistory(file){
   toast(msg);
 }
 
-oseLoaded("creer", "52551ca71d");
+oseLoaded("creer", "d2c9b2158d");
