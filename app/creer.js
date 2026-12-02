@@ -279,7 +279,7 @@ function renderCreator(){
     </form>`}
     ${n==="home" ? "" : `<p class="foot">${Tx("Rien n'est stocké en clair en ligne : l'invitation tient dans son lien, chiffrée si le lien est court.")} <a href="mentions-legales.html#confidentialite">${Tx("Confidentialité")}</a><br><a href="mentions-legales.html">${Tx("Mentions légales")}</a></p>`}
   </div>
-  ${n==="home" ? footerHTML({logo:logoHTML(seasonToday(), false), installer:!isStandalone(), langues:true}) : ""}`;
+  ${n==="home" ? footerHTML({logo:logoHTML(seasonToday(), false), installer:!isStandalone(), langues:anglaisActif()}) : ""}`;
   S.err=""; S.errSec="";
   bindCreator();
   bindSound(true);
@@ -346,7 +346,7 @@ function mcApercu(){
 /* ---------- Accueil ---------- */
 /* Appareil anglophone, sans choix de langue : une proposition discrète en haut de l'accueil, en anglais (« No thanks » garde le français) */
 function langSuggestHTML(){
-  if(LANG!=="fr" || langChoisie() || langAppareil()!=="en") return "";
+  if(!anglaisActif() || LANG!=="fr" || langChoisie() || langAppareil()!=="en") return "";
   if(demoAVoir() || document.getElementById("demoAccueil")?.isConnected===true) return ""; // la fenêtre de bienvenue propose déjà la langue : jamais les deux
   return `<aside class="lang-suggest" lang="en" aria-label="Language">
       <p>Prefer English?</p>
@@ -2101,4 +2101,4 @@ async function importHistory(file){
   toast(msg);
 }
 
-oseLoaded("creer", "f17d6cf7ae");
+oseLoaded("creer", "f9c7c2f3cd");

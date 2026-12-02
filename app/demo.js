@@ -50,7 +50,7 @@ function demoFenetre(id, titre, texte, boutons, fermer, haut=""){
 }
 
 /* 1. Accueil du premier lancement */
-function demoAccueil(langue=!langChoisie() && langAppareil()==="en"){
+function demoAccueil(langue=anglaisActif() && !langChoisie() && langAppareil()==="en"){
   try{ localStorage.setItem(DEMO_KEY, "1"); }catch(e){} // déjà vu, quoi qu'on choisisse : la fenêtre ne revient pas
   // Fermée sans choix de langue : la proposition « Prefer English? » apparaît à sa place habituelle, puis le focus sur le titre
   const passer=()=>{ const h=$(".hero"); if(h && !$(".lang-suggest")) h.insertAdjacentHTML("beforebegin", langSuggestHTML()); focusScreen(".hero h1"); };
@@ -76,4 +76,4 @@ document.addEventListener("ose:exemple", e=>{
   demoFin.attente = setTimeout(demoFin, vite ? 0 : e.detail==="oui" ? 1800 : 1200);
 });
 
-oseLoaded("demo", "9ff37d9119");
+oseLoaded("demo", "d7cad7a9e1");

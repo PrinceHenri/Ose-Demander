@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-NNYLWgZvKTXRZBSzH5L1v/bnCJB8je8+9aTK0AoSMgY=' 'sha256-iW/yKn4O/P5mVmESF6vG0nGIqyQeRpRVgzokHwW2D9M='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://ose-liens.osedemander.workers.dev; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-uXjRqxYosjABHnwxKa2/Z5LX21Q5WwxZQZt7emMb6sc=' 'sha256-zgvvXOqxCL0cpGzHz4slYe9uDumlqC3blyG1PLZGRKs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://ose-liens.osedemander.workers.dev; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title>Ose Demander — crée une invitation à laquelle on ne dit pas non</title>
@@ -35,7 +35,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Ose Demander","url":"https://osedemander.fr/","description":"Crée gratuitement une invitation animée à envoyer par lien : rendez-vous, anniversaire, témoin, fêtes de l'année. Le bouton Non résiste, mais un vrai refus reste possible.","applicationCategory":"LifestyleApplication","operatingSystem":"Tous (navigateur web)","inLanguage":"fr","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
 <link rel="preload" href="fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="app/scenes.js?v=7028073faf" as="script">
-<script data-tete>if(!/^#(i|s)=|^#exemple$/.test(location.hash))for(const[h,a]of[["app/creer.js?v=f17d6cf7ae","script"],["app/creer.css?v=c0de04a413","style"]]){const l=document.createElement("link");l.rel="preload";l.as=a;l.href=h;document.head.appendChild(l)}</script>
+<script data-tete>if(!/^#(i|s)=|^#exemple$/.test(location.hash))for(const[h,a]of[["app/creer.js?v=f9c7c2f3cd","script"],["app/creer.css?v=c0de04a413","style"]]){const l=document.createElement("link");l.rel="preload";l.as=a;l.href=h;document.head.appendChild(l)}</script>
 <style>
 /* ---------- Polices (hébergées sur le site, aucun appel à Google) ---------- */
 @font-face{font-family:"Bricolage Grotesque";font-style:normal;font-display:swap;font-weight:200 800;font-stretch:75% 100%;
@@ -869,6 +869,10 @@ function langValider(o){
    (#i=, #s=, #g=) s'affiche dans la langue de l'appareil, et tout le reste (accueil, création) en français, avec la proposition
    « Prefer English? » sur un appareil anglophone. Rien n'est ajouté aux liens. */
 const LANG_KEY = "ose-lang";
+/* Interrupteur de la version anglaise : tant que toutes les traductions ne sont pas prêtes (étape 3), tout reste en français pour
+   tout le monde (ni détection, ni proposition, ni sélecteur). Essais sur un appareil : localStorage « ose-anglais-test » = « 1 ». */
+const ANGLAIS_PRET = false;
+const anglaisActif = () => { if(ANGLAIS_PRET) return true; try{ return localStorage.getItem("ose-anglais-test") === "1"; }catch(e){ return false; } };
 const langListe = () => { try{ return [...(navigator.languages || []), navigator.language || ""].filter(Boolean); }catch(e){ return []; } };
 const langAppareil = () => /^en(-|$)/i.test(langListe()[0] || "") ? "en" : "fr";
 // Variante d'anglais de l'appareil (formats de date, fête des mères) : en-GB, en-US…, anglais américain par défaut
@@ -876,6 +880,7 @@ const langLocaleEn = () => langListe().find(l => /^en(-|$)/i.test(l)) || "en-US"
 function langChoisie(){ try{ const v = localStorage.getItem(LANG_KEY); return v === "fr" || v === "en" ? v : null; }catch(e){ return null; } }
 function langDecider(){
   try{
+    if(!anglaisActif()) return "fr";
     const q = new URLSearchParams(location.search || "").get("lang");
     if(q === "fr" || q === "en"){
       try{ localStorage.setItem(LANG_KEY, q); }catch(e){}
@@ -1233,7 +1238,7 @@ const STEP_TITLES = ["Le modèle","Les prénoms","Quand et où","L'aperçu"];
 // demo : la démo du premier lancement (app/demo.js), chargée seulement quand elle sert (demoAVoir, exemple)
 // scanner : scanner une invitation depuis un QR code (app/scanner.js), chargé au toucher de l'icône
 // groupeCommun : invitations de groupe, chiffrement et service (app/groupe-commun.js), chargé seulement pour un lien #g= ou #ga= ou la création d'un groupe
-const OSE_FILES = {creer:"f17d6cf7ae", scenes:"7028073faf", creerCss:"c0de04a413", demo:"9ff37d9119", groupeCommun:"66e41f012b", groupeInvite:"edf7daa856", groupeOrga:"8107b2da42", scanner:"e0a728b274", story:"944253ddb4", mascotte:"2a0d05d102", mascotteAmour:"1a0b341c7f", mascotteNoel:"333cca8d65", mascotteNeutre:"639426aca2", mascotteReveillon:"bfe3ce99d4", mascotteGalette:"3ce6f5a9ac", mascotteAnniv:"f31db918ec", mascotteAnnonce:"301bc232b1", mascotteFamille:"288e5ea016", mascotteBebe:"8ead6835c3", mascotteHonneur:"090c7a1757", mascottePaques:"8fae96399e", mascotteAmis:"33350a37f7", mascotteSurprises:"797a854f33", mascotteMusique:"d81590a839", mascotteHalloween:"14d66a36ae", mascotteGroupe:"02e3d92d0f", mascotteSouvenirs:"b15db67c8f", mascotteEcrans:"a81701c4bf", mascotteAccueil:"e1bc86b472", langEn:"b5bf79f440"};
+const OSE_FILES = {creer:"f9c7c2f3cd", scenes:"7028073faf", creerCss:"c0de04a413", demo:"d7cad7a9e1", groupeCommun:"66e41f012b", groupeInvite:"edf7daa856", groupeOrga:"8107b2da42", scanner:"e0a728b274", story:"944253ddb4", mascotte:"2a0d05d102", mascotteAmour:"1a0b341c7f", mascotteNoel:"333cca8d65", mascotteNeutre:"639426aca2", mascotteReveillon:"bfe3ce99d4", mascotteGalette:"3ce6f5a9ac", mascotteAnniv:"f31db918ec", mascotteAnnonce:"301bc232b1", mascotteFamille:"288e5ea016", mascotteBebe:"8ead6835c3", mascotteHonneur:"090c7a1757", mascottePaques:"8fae96399e", mascotteAmis:"33350a37f7", mascotteSurprises:"797a854f33", mascotteMusique:"d81590a839", mascotteHalloween:"14d66a36ae", mascotteGroupe:"02e3d92d0f", mascotteSouvenirs:"b15db67c8f", mascotteEcrans:"a81701c4bf", mascotteAccueil:"e1bc86b472", langEn:"b5bf79f440"};
 const oseGot = {}, oseNeeds = {};
 const oseLoaded = (name, v) => { oseGot[name]=v; };
 const oseUrl = name => `app/${name==="creerCss" ? "creer.css" : name.replace(/[A-Z]/g, c=>"-"+c.toLowerCase())+".js"}?v=${OSE_FILES[name]}`; // groupeCommun -> groupe-commun.js
@@ -1255,7 +1260,7 @@ function langAppliquer(){ try{ document.documentElement.lang=LANG; }catch(e){} l
 function langNoterSw(){
   try{
     if(typeof indexedDB==="undefined" || typeof Notification==="undefined" || Notification.permission!=="granted") return;
-    const r={k:"langue", choix:langChoisie(), appareil:langAppareil(), locale:langLocaleEn()}, cle=JSON.stringify(r);
+    const r=anglaisActif() ? {k:"langue", choix:langChoisie(), appareil:langAppareil(), locale:langLocaleEn()} : {k:"langue", choix:"fr", appareil:"fr", locale:"en-US"}, cle=JSON.stringify(r);
     if(localStorage.getItem("ose-lang-sw")===cle) return;
     notifStore("reglages","readwrite",st=>st.put(r)).then(()=>{ try{ localStorage.setItem("ose-lang-sw", cle); }catch(e){} }).catch(()=>{});
   }catch(e){}

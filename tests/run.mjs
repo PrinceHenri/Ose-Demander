@@ -5706,7 +5706,20 @@ titre("71. Langue (français, anglais)");
 {
   const { lire, valeur } = await import("./textes.mjs");
   const EN_JSON = JSON.parse(readFileSync(RACINE + "lang/en.json", "utf8"));
-  const lang = (o = {}) => { const P = chargerPage(o); P.ecrire("SEASON_TODAY", "2026-10-15"); return P; };
+  // Anglais activé pour ces essais (sur le site, ANGLAIS_PRET reste false jusqu'à la fin de l'étape 3)
+  const lang = (o = {}) => { const stockage = o.stockage || new Map(); if(!stockage.has("ose-anglais-test")) stockage.set("ose-anglais-test", "1");
+    const P = chargerPage({ ...o, stockage }); P.ecrire("SEASON_TODAY", "2026-10-15"); return P; };
+  await test("Interrupteur : tant que l'anglais n'est pas prêt, tout reste en français pour tout le monde (ni détection, ni proposition, ni sélecteur)", () => {
+    const off = o => { const P = chargerPage(o); P.ecrire("SEASON_TODAY", "2026-10-15"); return P; };
+    assert.equal(PAGE.lire("ANGLAIS_PRET"), false, "à passer à true à la publication de l'étape 3");
+    assert.equal(off({ langues: ["en-US"], hash: "#i=" + REFERENCES[0].lien }).lire("LANG"), "fr", "invitation");
+    assert.equal(off({ search: "?lang=en", stockage: new Map() }).lire("LANG"), "fr", "?lang= ignoré");
+    assert.equal(off({ stockage: new Map([["ose-lang", "en"]]) }).lire("LANG"), "fr", "choix ignoré");
+    const P = off({ langues: ["en-US"], stockage: new Map([["ose-demo-vu", "1"]]) }); P.lire("S").step = "home"; P.lire("renderCreator")();
+    const h = P.zones["#app"].innerHTML;
+    assert.ok(!h.includes("lang-suggest") && !h.includes("foot-langue"), "ni proposition ni sélecteur");
+    assert.ok(readFileSync(RACINE + "app/demo.js", "utf8").includes("function demoAccueil(langue=anglaisActif() &&"), "pas de choix dans la fenêtre de bienvenue");
+  });
   // Tous les textes français écrits dans le code (chaînes et gabarits sans variable) : les clés possibles de lang/en.json
   const CONNUS = new Set();
   for(const f of ["index.html", "sw.js", ...readdirSync(RACINE + "app").filter(f => f.endsWith(".js")).map(f => "app/" + f)]){
@@ -5758,7 +5771,7 @@ titre("71. Langue (français, anglais)");
   });
   await test("Fenêtre de bienvenue (appareil anglophone, aucun choix) : « Français / English » en haut ; English retenu et tout réaffiché ; fermée sans choix : la bannière", () => {
     const d = readFileSync(RACINE + "app/demo.js", "utf8");
-    assert.ok(d.includes('function demoAccueil(langue=!langChoisie() && langAppareil()==="en")'), "seulement sur un appareil anglophone sans choix");
+    assert.ok(d.includes('function demoAccueil(langue=anglaisActif() && !langChoisie() && langAppareil()==="en")'), "seulement sur un appareil anglophone sans choix");
     assert.ok(d.includes('data-lang="${l}" aria-pressed="${LANG===l}">${nom}</button>') && d.includes('[["fr", "Français"], ["en", "English"]]'), "deux boutons, chaque langue dans sa langue");
     assert.ok(d.includes("localStorage.setItem(LANG_KEY, l);") && d.includes("await langCharger(); renderCreator(); }") && d.includes("demoAccueil(true);"), "choix retenu, accueil et fenêtre réaffichés");
     assert.ok(d.includes('h.insertAdjacentHTML("beforebegin", langSuggestHTML())'), "fermée sans choix : la bannière ensuite");
