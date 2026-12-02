@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-ObS9J9U++WELGuI7adx5Ed+6BR+mk9RnaFGGMVLUxcw=' 'sha256-1BNq5vgWw+P0lLGOqt8SBnk/qnUOPJCR/9rMrry65/o='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://ose-liens.osedemander.workers.dev; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-XCdVvH+RQBR0YXwRjXHcIKz3HjCoZoX8hyu+EFpHsBU=' 'sha256-1BNq5vgWw+P0lLGOqt8SBnk/qnUOPJCR/9rMrry65/o='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://ose-liens.osedemander.workers.dev; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title>Ose Demander — crée une invitation à laquelle on ne dit pas non</title>
@@ -880,8 +880,10 @@ const langLocaleEn = () => langListe().find(l => /^en(-|$)/i.test(l)) || "en-US"
 function langChoisie(){ try{ const v = localStorage.getItem(LANG_KEY); return v === "fr" || v === "en" ? v : null; }catch(e){ return null; } }
 function langDecider(){
   try{
-    if(!anglaisActif()) return "fr";
     const q = new URLSearchParams(location.search || "").get("lang");
+    // Tant que l'anglais n'est pas ouvert à tous : ?lang=en l'active sur cet appareil (essais), ?lang=fr revient au français
+    if(!ANGLAIS_PRET && (q === "en" || q === "fr")){ try{ if(q === "en") localStorage.setItem("ose-anglais-test", "1"); else localStorage.removeItem("ose-anglais-test"); }catch(e){} }
+    if(!anglaisActif()){ if(q) history.replaceState(history.state, "", location.pathname + location.hash); return "fr"; }
     if(q === "fr" || q === "en"){
       try{ localStorage.setItem(LANG_KEY, q); }catch(e){}
       history.replaceState(history.state, "", location.pathname + location.hash); // l'adresse redevient celle d'origine

@@ -5709,11 +5709,17 @@ titre("71. Langue (français, anglais)");
   // Anglais activé pour ces essais (sur le site, ANGLAIS_PRET reste false jusqu'à la fin de l'étape 3)
   const lang = (o = {}) => { const stockage = o.stockage || new Map(); if(!stockage.has("ose-anglais-test")) stockage.set("ose-anglais-test", "1");
     const P = chargerPage({ ...o, stockage }); P.ecrire("SEASON_TODAY", "2026-10-15"); return P; };
-  await test("Interrupteur : tant que l'anglais n'est pas prêt, tout reste en français pour tout le monde (ni détection, ni proposition, ni sélecteur)", () => {
+  await test("Interrupteur : tant que l'anglais n'est pas ouvert à tous, français pour tout le monde (ni détection, ni proposition, ni sélecteur) ; ?lang=en / ?lang=fr pour les essais", () => {
     const off = o => { const P = chargerPage(o); P.ecrire("SEASON_TODAY", "2026-10-15"); return P; };
     assert.equal(PAGE.lire("ANGLAIS_PRET"), false, "à passer à true à la publication de l'étape 3");
     assert.equal(off({ langues: ["en-US"], hash: "#i=" + REFERENCES[0].lien }).lire("LANG"), "fr", "invitation");
-    assert.equal(off({ search: "?lang=en", stockage: new Map() }).lire("LANG"), "fr", "?lang= ignoré");
+    // Essais : ?lang=en active l'anglais sur cet appareil seulement, ?lang=fr revient au français
+    const st = new Map(), E = off({ search: "?lang=en", stockage: st });
+    assert.equal(E.lire("LANG"), "en", "?lang=en : anglais sur cet appareil"); assert.equal(st.get("ose-anglais-test"), "1"); assert.equal(st.get("ose-lang"), "en");
+    assert.equal(off({ stockage: st }).lire("LANG"), "en", "gardé au chargement suivant");
+    const F = off({ search: "?lang=fr", stockage: st });
+    assert.equal(F.lire("LANG"), "fr", "?lang=fr : retour au français"); assert.ok(!st.has("ose-anglais-test"), "essai terminé");
+    assert.equal(off({ langues: ["en-US"], stockage: st }).lire("LANG"), "fr", "puis plus rien d'anglais");
     assert.equal(off({ stockage: new Map([["ose-lang", "en"]]) }).lire("LANG"), "fr", "choix ignoré");
     const P = off({ langues: ["en-US"], stockage: new Map([["ose-demo-vu", "1"]]) }); P.lire("S").step = "home"; P.lire("renderCreator")();
     const h = P.zones["#app"].innerHTML;
