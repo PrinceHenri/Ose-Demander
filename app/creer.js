@@ -202,7 +202,10 @@ const OCC_PAGES = [
    textes clairs (≥ 4,5:1, vérifié par le banc), titres de colonnes à l'accent du thème rendu lisible sur ce fond (acc).
    logo : celui de l'accueil (de saison) ou le logo habituel ; installer : lien « Installer l'appli » (masqué dans l'appli installée). */
 const FOOT_BG = "#1F1546";
-function footerHTML({logo, acc="", installer=true}={}){
+/* Sélecteur de langue (accueil de l'appli) : deux liens, sans script, ?lang= retenu au chargement ; chaque langue écrite dans sa langue */
+const LANG_NOMS = [["fr", "FR", "Français"], ["en", "EN", "English"]];
+const langSelHTML = () => `<nav class="foot-langue" aria-label="${Tx("Langue")}">${LANG_NOMS.map(([l, c, nom])=>`<a href="/?lang=${l}" hreflang="${l}" lang="${l}" aria-label="${nom}"${LANG===l ? ' aria-current="true"' : ""}>${c}</a>`).join("")}</nav>`;
+function footerHTML({logo, acc="", installer=true, langues=false}={}){
   const lien=(href, txt)=>`<li><a href="${href}">${txt}</a></li>`;
   return `<footer class="site-foot"${acc ? ` style="--f-acc:${acc}"` : ""}>
   <div class="sf-in">
@@ -211,7 +214,8 @@ function footerHTML({logo, acc="", installer=true}={}){
     <nav class="sf-col" aria-labelledby="sfIdees"><h2 id="sfIdees">${Tx("Idées")}</h2><ul>${OCC_PAGES.map(p=>lien(`/${p.path}/`, esc(p.label))).join("")}</ul></nav>
     <nav class="sf-col" aria-labelledby="sfInfos"><h2 id="sfInfos">${Tx("Informations")}</h2><ul>${lien("/mentions-legales.html",Tx("Mentions légales"))}${lien("/mentions-legales.html#confidentialite",Tx("Confidentialité"))}${lien("/supprimer-mes-donnees/",Tx("Supprimer mes données"))}<li><a href="mailto:contact@osedemander.fr">${Tx("Contact")}<span class="sf-mail">contact@osedemander.fr</span></a></li></ul></nav>
   </div>
-  <p class="sf-bas">${Tx("© 2026 Ose Demander — Rien n'est stocké en clair en ligne.")}</p>
+  ${langues ? `<div class="sf-bas foot-bas-l"><p>${Tx("© 2026 Ose Demander — Rien n'est stocké en clair en ligne.")}</p>${langSelHTML()}</div>`
+    : `<p class="sf-bas">${Tx("© 2026 Ose Demander — Rien n'est stocké en clair en ligne.")}</p>`}
 </footer>`;
 }
 function applyTemplate(id){
@@ -275,7 +279,7 @@ function renderCreator(){
     </form>`}
     ${n==="home" ? "" : `<p class="foot">${Tx("Rien n'est stocké en clair en ligne : l'invitation tient dans son lien, chiffrée si le lien est court.")} <a href="mentions-legales.html#confidentialite">${Tx("Confidentialité")}</a><br><a href="mentions-legales.html">${Tx("Mentions légales")}</a></p>`}
   </div>
-  ${n==="home" ? footerHTML({logo:logoHTML(seasonToday(), false), installer:!isStandalone()}) : ""}`;
+  ${n==="home" ? footerHTML({logo:logoHTML(seasonToday(), false), installer:!isStandalone(), langues:anglaisActif()}) : ""}`;
   S.err=""; S.errSec="";
   bindCreator();
   bindSound(true);
@@ -340,8 +344,23 @@ function mcApercu(){
 }
 
 /* ---------- Accueil ---------- */
+/* Appareil anglophone, sans choix de langue : une proposition discrète en haut de l'accueil, en anglais (« No thanks » garde le français) */
+function langSuggestHTML(){
+  if(!anglaisActif() || LANG!=="fr" || langChoisie() || langAppareil()!=="en") return "";
+  if(demoAVoir() || document.getElementById("demoAccueil")?.isConnected===true) return ""; // la fenêtre de bienvenue propose déjà la langue : jamais les deux
+  return `<aside class="lang-suggest" lang="en" aria-label="Language">
+      <p>Prefer English?</p>
+      <span class="lang-actions"><a class="btn sm" href="/?lang=en" hreflang="en">Switch to English</a>
+      <button type="button" class="lang-non" id="langNon">No thanks</button></span>
+    </aside>`;
+}
+document.addEventListener("click", e=>{
+  const b=e.target.closest && e.target.closest("#langNon"); if(!b) return;
+  try{ localStorage.setItem(LANG_KEY, "fr"); }catch(err){}
+  b.closest(".lang-suggest")?.remove(); $(".hero h1")?.focus({preventScroll:true});
+});
 function homeHTML(){
-  return `<section class="hero">
+  return `${langSuggestHTML()}<section class="hero">
       <h1 tabindex="-1"><span>${Tx("Tu as quelque chose à demander ?")}</span><span>${Tx("Fais-le autrement.")}</span></h1>
       <p>${Tx("Une invitation animée à envoyer par message. On te répond en un clic, et le Non résiste… un peu.")}</p>
     </section>
@@ -608,7 +627,7 @@ function whenHTML(){
 }
 function visBlock(key, label, ph, it, reveal=true){
   if(!reveal && it.v==="r")
-    return advNote(Tx("{quoi} : révélé le {quand}.", {quoi:label, quand:(it.at||"").replace("T"," à ")}), "plan");
+    return advNote(Tx("{quoi} : révélé le {quand}.", {quoi:label, quand:(it.at||"").replace("T"," "+Tx("à")+" ")}), "plan");
   return `<div class="vis-box" data-vis="${key}">
     <div class="field"><span>${label}</span>
       <div class="seg" role="group" aria-label="${Tx("Visibilité : {quoi}", {quoi:label})}">
@@ -727,7 +746,7 @@ function secReply(){
     <p class="hint">${Tx("Il sera inclus dans le lien, visible seulement par les personnes qui l'ont.")}</p>` : ""}`;
 }
 function occLabel(){ if(S.occ==="libre") return S.occFree || Tx("Autre"); return OCC[S.occ]?.label || ""; }
-function itemRecap(it){ return it.v==="s" ? (it.h ? Tx("Surprise (indice : {indice})", {indice:esc(it.h)}) : Tx("Surprise")) : it.v==="r" ? `${esc(it.x)} <em>${Tx("(révélé le {quand})", {quand:esc(it.at.replace("T"," à "))})}</em>` : esc(it.x); }
+function itemRecap(it){ return it.v==="s" ? (it.h ? Tx("Surprise (indice : {indice})", {indice:esc(it.h)}) : Tx("Surprise")) : it.v==="r" ? `${esc(it.x)} <em>${Tx("(révélé le {quand})", {quand:esc(it.at.replace("T"," "+Tx("à")+" "))})}</em>` : esc(it.x); }
 function recapPlan(){
   return S.steps.map(st=>`${esc(st.h||"?")} : ${st.v==="s"?Tx("Surprise"):esc(st.a)}${st.v==="r"?` <em>${Tx("(révélé plus tard)")}</em>`:""}`).join("<br>");
 }
@@ -1023,7 +1042,7 @@ async function makeGroupe(){
     if(r.etat==="ok" && perm) notif = (await perm)==="granted" ? await grpNotifActiver(r.id, cles.d, {q:d.q, t:d.t}) : "refuse";
   }catch(e){}
   mk.disabled=false; mk.textContent=Tx("Créer mon lien");
-  if(r.etat!=="ok"){ const el=$("#err"); el.textContent=GROUPE_ERREUR; el.classList.remove("hidden"); el.scrollIntoView({block:"center"}); return; }
+  if(r.etat!=="ok"){ const el=$("#err"); el.textContent=GROUPE_ERREUR(); el.classList.remove("hidden"); el.scrollIntoView({block:"center"}); return; }
   $("#err")?.classList.add("hidden");
   S.link=r.invite; S.orgaLink=r.orga;
   $("#linkbox").textContent=S.link; $("#result").classList.remove("hidden"); Sound.done();
@@ -1041,13 +1060,13 @@ async function makeGroupe(){
   if(badge){ badge.textContent=n; badge.classList.toggle("hidden",!n); }
   $("#result").scrollIntoView({block:"nearest"});
 }
-const GROUPE_ERREUR = Tx("Le service des invitations de groupe ne répond pas. Réessaie dans un instant.");
+const GROUPE_ERREUR = () => Tx("Le service des invitations de groupe ne répond pas. Réessaie dans un instant.");
 
 /* ---------- Partager en image : QR code et enveloppe de l'occasion, dessinés ici (rien n'est envoyé pour fabriquer l'image) ----------
    L'image ne contient que le prénom de la personne invitée, les couleurs du thème, l'enveloppe de l'occasion, le cachet et le lien.
    Jamais la question, le message, le lieu, la date, les surprises, ni le numéro ou le nom d'utilisateur de qui a créé l'invitation. */
-const IMG_FORMATS = {story:{w:1080, h:1920, label:Tx("Story")}, carre:{w:1080, h:1080, label:Tx("Carré")}};
-const IMG_UNAVAILABLE = Tx("L'image n'est pas disponible pour le moment. Réessaie dans quelques minutes.");
+const IMG_FORMATS = {story:{w:1080, h:1920, get label(){ return Tx("Story"); }}, carre:{w:1080, h:1080, get label(){ return Tx("Carré"); }}};
+const IMG_UNAVAILABLE = () => Tx("L'image n'est pas disponible pour le moment. Réessaie dans quelques minutes.");
 /* Version de l'invitation pour l'image quand on retire ses coordonnées : sans canal ni identifiant (réponse par le partage du téléphone) */
 /* Image « Pour une story ou un groupe » : sans coordonnées ni notification de réponse (le QR code peut circuler) ;
    la réponse se fait alors par le partage du téléphone */
@@ -1299,7 +1318,7 @@ function openImageSheet(opener, grp=null){
     const job=++st.job; btns.hidden=true; box.innerHTML=`<p class="img-wait" role="status">${Tx("Préparation de l'image…")}</p>`;
     let link=null; try{ link = grp ? grpImageLien(grp.link) : await imageLink(st.strip); }catch(e){}
     if(job!==st.job) return;
-    if(!link){ box.innerHTML=`<p class="img-wait" role="status">${IMG_UNAVAILABLE}</p>`; return; }
+    if(!link){ box.innerHTML=`<p class="img-wait" role="status">${IMG_UNAVAILABLE()}</p>`; return; }
     const {canvas}=await drawInviteImage(st.fmt, grp ? {to:grp.to, th:grp.th, ac:grp.ac, occ:grp.occ, em:grp.em, initial:(grp.from||"?").trim().charAt(0).toUpperCase(), link, groupe:true}
       : {to:S.to, th:S.theme, ac:S.ac, occ:S.occ, em:S.em, initial:(S.from||"?").trim().charAt(0).toUpperCase(), link});
     const blob=await new Promise(r=>canvas.toBlob(r, "image/png"));
@@ -1571,7 +1590,7 @@ async function addToHistory(link, sh=null, notif=null){
 function histOcc(it){ return it.occ==="libre" ? (it.occFree||Tx("Autre chose")) : OCC[it.occ].label; }
 function histWhen(it){
   if(it.when.length===1) return `${frDate(it.when[0][0])} à ${frTime(it.when[0][1])}`;
-  const short=iso=>{ const [y,m,d]=iso.split("-").map(Number); return new Date(y,m-1,d).toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"short"}); };
+  const short=iso=>{ const [y,m,d]=iso.split("-").map(Number); return new Date(y,m-1,d).toLocaleDateString(langLocale(),{weekday:"short",day:"numeric",month:"short"}); };
   return Tx("Au choix : {creneaux}", {creneaux:it.when.map(w=>`${short(w[0])} ${frTime(w[1])}`).join(", ")});
 }
 /* « Mes invitations » : deux onglets, Envoyées (créées sur cet appareil) et Reçues (ouvertes depuis leur lien).
@@ -1680,7 +1699,7 @@ function histCardEnv(it){
           ${s!==null ? `<div data-rdv3-slot="e:${esc(it.id)}">${rdv3HTML("e:"+it.id)}</div>` : ""}
           <p class="meta">${Tx("De {de} · {occasion}", {de:esc(it.from), occasion:esc(histOcc(it))})}</p>
           <p class="meta">${esc(histWhen(it))}</p>
-          <p class="meta">${Tx("Créée le {date}", {date:esc(new Date(it.created).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"}))})}</p>
+          <p class="meta">${Tx("Créée le {date}", {date:esc(new Date(it.created).toLocaleDateString(langLocale(),{day:"numeric",month:"long",year:"numeric"}))})}</p>
           ${it.long ? `<p class="meta">${it.gone ? Tx("Lien court supprimé en ligne : le lien complet reste dans ton historique") : Tx("Lien court, chiffré")}</p>` : ""}
           <div class="acts">
             <button type="button" class="btn sm primary" data-act="copy">${Tx("Copier le lien")}</button>
@@ -1706,7 +1725,7 @@ function histCardGroupe(it){
           ${it.grs ? `<p class="rep">${grsTexte(it.grs)}</p>` : ""}
           <p class="meta">${Tx("De {de} · {occasion}", {de:esc(it.from), occasion:esc(histOcc(it))})}</p>
           <p class="meta">${esc(histWhen(it))}</p>
-          <p class="meta">${Tx("Créée le {date}", {date:esc(new Date(it.created).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"}))})}</p>
+          <p class="meta">${Tx("Créée le {date}", {date:esc(new Date(it.created).toLocaleDateString(langLocale(),{day:"numeric",month:"long",year:"numeric"}))})}</p>
           <div class="acts">
             <button type="button" class="btn sm primary" data-act="voir">${Tx("Voir les réponses")}</button>
             <button type="button" class="btn sm" data-act="copy">${Tx("Copier le lien")}</button>
@@ -1735,7 +1754,7 @@ function histCardRecue(it){
           <p class="meta">${Tx("Pour {pour}", {pour:esc(it.to)})}</p>
           <p class="meta">${esc(histOcc(it))}</p>
           <p class="meta">${esc(histWhen(it))}</p>
-          <p class="meta">${Tx("Ouverte le {date}", {date:esc(new Date(it.created).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"}))})}</p>
+          <p class="meta">${Tx("Ouverte le {date}", {date:esc(new Date(it.created).toLocaleDateString(langLocale(),{day:"numeric",month:"long",year:"numeric"}))})}</p>
           <div class="acts">
             <button type="button" class="btn sm primary" data-act="open">${Tx("Ouvrir")}</button>
             ${rdvSlot(it, true)!==null && !rdvPasse(it, rdvSlot(it, true)) ? agendaBtns() : ""}
@@ -1885,7 +1904,7 @@ function renderHistory(){
     switch(b.dataset.act){
       case "orga": toast(await copyText(it.orga) ? Tx("Lien organisateur copié : garde-le pour toi") : Tx("Copie impossible")); break;
       case "voir": location.hash="#groupe="+GRP_LINK.exec(hashOf(it.link))[1]; break;
-      case "qr": { let ctx=null; try{ ctx=await grpImageCtx(it); }catch(err){} if(ctx) openImageSheet(b, ctx); else toast(IMG_UNAVAILABLE); break; }
+      case "qr": { let ctx=null; try{ ctx=await grpImageCtx(it); }catch(err){} if(ctx) openImageSheet(b, ctx); else toast(IMG_UNAVAILABLE()); break; }
       case "copy": { const l=it.gone ? it.long : it.link; toast(await copyText(l) ? (it.gone ? Tx("Lien complet copié (le lien court a été supprimé)") : Tx("Lien copié")) : Tx("Copie impossible")); break; }
       case "open": window.open(invLink(it),"_blank","noopener"); break;
       case "dup": duplicateInvitation(it); break;
@@ -2082,4 +2101,4 @@ async function importHistory(file){
   toast(msg);
 }
 
-oseLoaded("creer", "e3d7cd1e78");
+oseLoaded("creer", "f9c7c2f3cd");

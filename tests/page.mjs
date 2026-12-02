@@ -13,8 +13,9 @@ const lireApp = f => readFileSync(fileURLToPath(new URL(`../app/${f}`, import.me
    versions : versions déclarées par les fichiers (pour simuler un fichier d'une autre version que celle attendue).
    charge : réponse du « réseau » quand la page charge un fichier qui n'est pas là (url -> "ok" | "erreur", par défaut "erreur",
    comme réseau coupé) ; session : sessionStorage partagé entre deux chargements (rechargement simulé) ;
-   stockage : localStorage (vide par défaut), à préremplir ou à relire par le test. */
-export function chargerPage({ share = false, ios = false, fichiers = ["scenes", "creer"], versions = {}, charge = () => "erreur", session = new Map(), stockage = new Map() } = {}){
+   stockage : localStorage (vide par défaut), à préremplir ou à relire par le test ; langues : navigator.languages (langue de
+   l'appareil) ; search, hash : l'adresse au chargement (?lang=, #i=…). */
+export function chargerPage({ share = false, ios = false, fichiers = ["scenes", "creer"], versions = {}, charge = () => "erreur", session = new Map(), stockage = new Map(), langues = null, search = "", hash = "" } = {}){
   const html = readFileSync(INDEX, "utf8").replace(/\r\n/g, "\n");
   let src = html.slice(html.indexOf("<script>") + "<script>".length, html.lastIndexOf("</script>"));
   const fin = src.lastIndexOf("\nroute();");
@@ -43,10 +44,10 @@ export function chargerPage({ share = false, ios = false, fichiers = ["scenes", 
     head: { insertAdjacentHTML: rien, appendChild: el => { const u = el.src || el.href; demandes.push(u); queueMicrotask(() => charge(u) === "ok" ? el.onload?.() : el.onerror?.()); return el; } },
     addEventListener: rien, removeEventListener: rien
   };
-  const location = { origin: "http://localhost:8000", pathname: "/", hash: "", hostname: "localhost", protocol: "http:", href: "http://localhost:8000/",
+  const location = { origin: "http://localhost:8000", pathname: "/", hash, search, hostname: "localhost", protocol: "http:", href: "http://localhost:8000/",
     rechargements: 0, reload(){ this.rechargements++; } };
   const window = { CompressionStream, addEventListener: rien, devicePixelRatio: 1, location, scrollTo: rien };
-  const navigator = { userAgent: ios ? "iPhone" : "Android", platform: "", maxTouchPoints: 0, ...(share ? { share: async () => {} } : {}) };
+  const navigator = { userAgent: ios ? "iPhone" : "Android", platform: "", maxTouchPoints: 0, ...(share ? { share: async () => {} } : {}), ...(langues ? { languages: langues, language: langues[0] } : {}) };
   // Historique simulé : une pile d'entrées {état, ancre} ; back / go / forward sont notés (pas d'événement popstate ici)
   const ancre = u => { const s = String(u ?? ""), i = s.indexOf("#"); return i < 0 ? "" : s.slice(i); };
   const pile = [{ state: null }], deplacements = [];

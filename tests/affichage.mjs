@@ -160,7 +160,7 @@ export async function relever(){
     // sw.js entier, avec un faux « self » (ses écouteurs ne sont jamais appelés ici)
     const sw = readFileSync(RACINE + "sw.js", "utf8");
     const fns = Function("self", "caches", "fetch", "indexedDB", sw + "\nreturn { frWhen, rdvTexte, grpTexte, hFr, dansFr };")({ addEventListener(){}, registration: {}, location: new URL("https://osedemander.fr/sw.js") }, {}, () => {}, {});
-    await noter("sw date", () => ["2026-11-14T20:00", "2026-11-14T20:30", "2026-12-01T09:05"].map(fns.frWhen).join("|"));
+    await noter("sw date", () => [["2026-11-14", "20:00"], ["2026-11-14", "20:30"], ["2026-12-01", "09:05"]].map(fns.frWhen).join("|"));
     for(const x of [null, {}, { titre: "Dîner", rdv: MAINTENANT + 3 * 36e5, lieu: "Place de l'Exemple" }, { titre: "Dîner", rdv: MAINTENANT + 2 * 6e4 }, { titre: "Fête", rdv: MAINTENANT + 50 * 6e4, lieu: "" }])
       await noter(`sw rdv ${JSON.stringify(x)}`, () => fns.rdvTexte(x, MAINTENANT));
     for(const [x, n] of [[{ q: "Tu viens ?" }, 1], [{ q: "Tu viens ?" }, 3], [{}, 1], [{}, 2], [null, 1]])

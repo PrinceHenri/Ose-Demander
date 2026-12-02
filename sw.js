@@ -1,7 +1,7 @@
 /* Ose Demander — service worker
    Rend le site installable et utilisable hors connexion.
    Pour publier une mise à jour importante, change simplement la version ci-dessous. */
-const VERSION = "ose-v55";
+const VERSION = "ose-v56";
 const CORE = [
   "./",
   "./index.html",
@@ -16,8 +16,8 @@ const CORE = [
   // Fichiers chargés à part par index.html : l'empreinte de leur contenu (?v=) est écrite par node outils/csp.mjs.
   // Gardés dès l'installation : une invitation ouverte une fois s'affiche sans réseau, scènes comprises.
   "./app/scenes.js?v=7028073faf",
-  "./app/creer.js?v=e3d7cd1e78",
-  "./app/demo.js?v=69261d0320",
+  "./app/creer.js?v=f9c7c2f3cd",
+  "./app/demo.js?v=d7cad7a9e1",
   "./app/scanner.js?v=e0a728b274",
   "./app/story.js?v=944253ddb4",
   "./app/groupe-orga.js?v=8107b2da42",
@@ -43,7 +43,8 @@ const CORE = [
   "./app/mascotte-reveillon.js?v=bfe3ce99d4",
   "./app/mascotte-neutre.js?v=639426aca2",
   "./app/mascotte-noel.js?v=333cca8d65",
-  "./app/creer.css?v=70e16d48d9"
+  "./app/creer.css?v=c0de04a413",
+  "./lang/en.json?v=b5bf79f440"
 ];
 
 self.addEventListener("install", event => {
@@ -93,14 +94,43 @@ self.addEventListener("fetch", event => {
    La clé est sur cet appareil (IndexedDB « ose-notifs », magasin « cles ») : la réponse est déchiffrée ici,
    enregistrée dans « reponses » (la page l'ajoute à « Mes invitations »), puis affichée. Rien n'est envoyé nulle part. */
 const NOTIF_DB = "ose-notifs";
-/* Textes des notifications : le français sert de clé à la traduction, comme Tx() dans index.html. {nom} = variable. */
-function Tx(s, v) { return v ? s.replace(/\{(\w+)\}/g, (m, k) => k in v ? v[k] : m) : s; }
+/* Textes des notifications : le français sert de clé à la traduction, comme Tx() dans index.html. {nom} = variable.
+   Langue : celle rangée par la page dans IndexedDB (magasin « reglages ») ; la personne invitée (révélation, rappel 3 h avant) :
+   son choix, sinon la langue de son appareil ; la personne qui crée (réponses, groupe) : son choix, sinon le français. */
+let EN = null, LOC = "fr-FR";
+function Tx(s, v){ const t = EN && EN.get(s); if(t) s = t; return v ? s.replace(/\{(\w+)\}/g, (m, k) => k in v ? v[k] : m) : s; }
+function langValider(o){
+  const m = new Map(), vars = s => (s.match(/\{\w+\}/g) || []).sort().join();
+  if(!o || typeof o !== "object" || Array.isArray(o)) return m;
+  for(const [k, v] of Object.entries(o)){
+    if(m.size >= 5000) break;
+    if(typeof v !== "string" || k.length > 600 || !v.trim() || v.length > k.length * 3 + 40 || /[<>&"`\\]/.test(v)
+      || vars(v) !== vars(k) || v.split("|").length !== k.split("|").length) continue;
+    m.set(k, v);
+  }
+  return m;
+}
+async function langue(cote) {
+  let r = null;
+  try { r = await notifStore("reglages", "readonly", st => st.get("langue")); } catch (e) {}
+  const lang = r && (r.choix === "fr" || r.choix === "en") ? r.choix : cote === "invite" && r && r.appareil === "en" ? "en" : "fr";
+  EN = null; LOC = "fr-FR";
+  if (lang !== "en") return;
+  try {
+    // Gardé dès l'installation (CORE) : aucune requête au moment d'une notification ; absent, le texte reste en français
+    const res = await caches.match(CORE.find(c => c.startsWith("./lang/en.json")));
+    const m = langValider(await res.json());
+    if (m.size) { EN = m; LOC = r && typeof r.locale === "string" && /^en(-[A-Za-z0-9]{2,8})*$/.test(r.locale) ? r.locale : "en-US"; }
+  } catch (e) {}
+}
+// Heure : « 20 h », « 20 h 05 » ; en anglais selon la variante de l'appareil (« 8:05 PM », « 20:05 »)
+const heureL = (h, m) => LOC === "fr-FR" ? h + " h" + (m ? " " + String(m).padStart(2, "0") : "") : new Date(2000, 0, 1, h, m).toLocaleTimeString(LOC, { hour: "numeric", minute: "2-digit" });
 const b64d = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - s.length % 4) % 4)), c => c.charCodeAt(0));
 function notifDb() {
   return new Promise((res, rej) => {
-    const r = indexedDB.open(NOTIF_DB, 4); // 2 : notifications de révélation (« revelations ») ; 3 : rappels 3 h avant (« rdv ») ; 4 : groupes (« groupes »)
+    const r = indexedDB.open(NOTIF_DB, 5); // 2 : notifications de révélation (« revelations ») ; 3 : rappels 3 h avant (« rdv ») ; 4 : groupes (« groupes ») ; 5 : langue (« reglages »)
     r.onupgradeneeded = () => { const db = r.result, mk = (n, k) => { if (!db.objectStoreNames.contains(n)) db.createObjectStore(n, { keyPath: k }); };
-      mk("cles", "nid"); mk("reponses", "nid"); mk("revelations", "id"); mk("rdv", "id"); mk("groupes", "id"); };
+      mk("cles", "nid"); mk("reponses", "nid"); mk("revelations", "id"); mk("rdv", "id"); mk("groupes", "id"); mk("reglages", "k"); };
     r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
   });
 }
@@ -120,11 +150,12 @@ async function openReply(key, nid, c) {
 }
 const frWhen = w => {
   const [y, m, d] = w[0].split("-").map(Number), [h, mi] = w[1].split(":");
-  return new Date(y, m - 1, d).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) + " à " + (+h) + " h" + (mi === "00" ? "" : " " + mi);
+  return Tx("{date} à {heure}", { date: new Date(y, m - 1, d).toLocaleDateString(LOC, { weekday: "long", day: "numeric", month: "long" }), heure: heureL(+h, +mi) });
 };
 /* Notification de révélation : le message ne contient que l'identifiant ; le lien à rouvrir (le lien de rappel, qui joue la
    mise en scène des surprises) a été rangé sur cet appareil. Le texte ne dévoile jamais la surprise. */
 async function onReveal(id) {
+  await langue("invite");
   let url = "./";
   try {
     const x = /^[A-Za-z0-9_-]{22}$/.test(id) ? await notifStore("revelations", "readonly", st => st.get(id)) : null;
@@ -137,8 +168,9 @@ async function onReveal(id) {
 }
 /* Rappel « 3 h avant » : le message ne contient que l'identifiant ; titre, heure et lieu ont été rangés sur cet appareil.
    Sans eux (données effacées entre-temps), une notification générique. */
-const hFr = ms => { const x = new Date(ms); return x.getHours() + " h" + (x.getMinutes() ? " " + String(x.getMinutes()).padStart(2, "0") : ""); };
-const dansFr = min => { const m = Math.max(5, Math.round(min / 5) * 5), h = Math.floor(m / 60), r = m % 60; return h ? h + " h" + (r ? " " + String(r).padStart(2, "0") : "") : r + " min"; };
+const hFr = ms => { const x = new Date(ms); return heureL(x.getHours(), x.getMinutes()); };
+const dansFr = min => { const m = Math.max(5, Math.round(min / 5) * 5), h = Math.floor(m / 60), r = m % 60;
+  return h ? (r ? Tx("{h} h {m}", { h, m: String(r).padStart(2, "0") }) : Tx("{h} h", { h })) : Tx("{m} min", { m: r }); };
 function rdvTexte(x, now = Date.now()) {
   if (!x || typeof x.titre !== "string" || !x.titre || !Number.isFinite(x.rdv)) return { title: Tx("⏰ Ton rendez-vous approche"), body: Tx("Touche pour le retrouver dans « Mes invitations ».") };
   const min = (x.rdv - now) / 60000, lieu = typeof x.lieu === "string" ? x.lieu.slice(0, 80) : "";
@@ -146,6 +178,7 @@ function rdvTexte(x, now = Date.now()) {
     body: lieu ? Tx("Rendez-vous à {heure}, {lieu}.", { heure: hFr(x.rdv), lieu }) : Tx("Rendez-vous à {heure}.", { heure: hFr(x.rdv) }) };
 }
 async function onRdv(id) {
+  await langue("invite");
   let x = null;
   try {
     x = /^[A-Za-z0-9_-]{22}$/.test(id) ? await notifStore("rdv", "readonly", st => st.get(id)) : null;
@@ -168,6 +201,7 @@ function grpTexte(x, n) {
   return { title: k > 1 ? Tx("{n} nouvelles réponses à ton invitation", { n: k }) : Tx("Nouvelle réponse à ton invitation"), body: Tx("Touche pour les voir dans « Mes invitations ».") };
 }
 async function onGroupe(id, n) {
+  await langue("createur");
   let x = null;
   try { x = /^[A-Za-z0-9_-]{22}$/.test(id) ? await notifStore("groupes", "readonly", st => st.get(id)) : null; } catch (e) {}
   const t = grpTexte(x, n);
@@ -180,6 +214,7 @@ async function onPush(event) {
   if (m && m.k === "rv") return onReveal(String(m.i || ""));
   if (m && m.k === "rdv") return onRdv(String(m.i || ""));
   if (m && m.k === "grp") return onGroupe(String(m.i || ""), m.n);
+  await langue("createur"); // réponse à une invitation
   let title = "Ose Demander", body = Tx("Tu as reçu une réponse à une de tes invitations.");
   const nid = m && typeof m.i === "string" && /^[A-Za-z0-9_-]{22}$/.test(m.i) ? m.i : null;
   try {

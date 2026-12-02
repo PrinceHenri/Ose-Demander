@@ -190,7 +190,7 @@
 .img-btns .btn{flex:1 1 160px}
 .img-btns a.btn{display:block;text-align:center;text-decoration:none}
 .img-close{display:block;min-height:44px;margin:4px auto 0}
-:root{--ose-creer-css:"70e16d48d9"}
+:root{--ose-creer-css:"c0de04a413"}
 /* Invitation de groupe : lien organisateur à garder pour soi, pastille « Groupe » dans « Mes invitations » */
 .orga-box{margin:16px 0 6px;padding:12px 14px;border:2px dashed var(--ink);border-radius:14px;background:var(--surface)}
 .orga-box h4{margin:0 0 4px;font-size:16px}
@@ -200,3 +200,16 @@
 .hist-scan{display:flex;align-items:flex-start;gap:10px}.hist-scan .hint{flex:1;margin-top:0}
 .scan-discret{flex:none;width:44px;height:44px;display:grid;place-items:center;border:2px solid var(--line);border-radius:999px;background:none;color:var(--muted);cursor:pointer;padding:0}
 .scan-discret svg{width:20px;height:20px}.scan-discret:active{transform:translate(1px,1px)}
+/* Langue : proposition « Prefer English? » (accueil, appareil anglophone sans choix) et sélecteur FR / EN du pied de page */
+.lang-suggest{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:0 0 16px;padding:6px 6px 6px 16px;background:var(--surface);color:var(--ink);border:2px dashed var(--line);border-radius:14px}
+.lang-suggest p{margin:0;flex:1 1 140px;font-weight:700;font-size:15px}
+.lang-actions{display:flex;align-items:center;gap:2px;margin-left:auto}
+.lang-suggest .btn.sm{min-height:44px;display:inline-flex;align-items:center;text-decoration:none}
+.lang-non{min-height:44px;padding:0 10px;background:none;border:0;color:var(--muted);font:inherit;font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.foot-bas-l{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px}
+.foot-bas-l p{margin:0}
+.foot-langue{display:flex;gap:6px}
+.foot-langue a{display:inline-flex;align-items:center;justify-content:center;min-width:52px;min-height:44px;padding:0 12px;border:2px solid var(--f-line);border-radius:999px;color:var(--f-ink);font-weight:800;font-size:14px;letter-spacing:.04em;text-decoration:none}
+.foot-langue a:hover{border-color:var(--f-mut)}
+.foot-langue a[aria-current="true"]{background:var(--f-ink);border-color:var(--f-ink);color:var(--f-bg)}
+.foot-langue a:focus-visible{outline:3px solid var(--f-acc);outline-offset:2px}
