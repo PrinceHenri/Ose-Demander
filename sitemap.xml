@@ -35,8 +35,16 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://osedemander.fr/en/birthday-invitation/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://osedemander.fr/invitation-anniversaire/"/>
   </url>
-  <url><loc>https://osedemander.fr/mentions-legales.html</loc><lastmod>2026-10-18</lastmod></url>
-  <url><loc>https://osedemander.fr/supprimer-mes-donnees/</loc><lastmod>2026-10-22</lastmod></url>
+  <url><loc>https://osedemander.fr/mentions-legales.html</loc><lastmod>2026-10-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://osedemander.fr/mentions-legales.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://osedemander.fr/en/legal/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://osedemander.fr/mentions-legales.html"/>
+  </url>
+  <url><loc>https://osedemander.fr/supprimer-mes-donnees/</loc><lastmod>2026-10-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://osedemander.fr/supprimer-mes-donnees/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://osedemander.fr/en/delete-my-data/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://osedemander.fr/supprimer-mes-donnees/"/>
+  </url>
   <url><loc>https://osedemander.fr/en/</loc><lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="fr" href="https://osedemander.fr/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://osedemander.fr/en/"/>
@@ -71,5 +79,15 @@
     <xhtml:link rel="alternate" hreflang="fr" href="https://osedemander.fr/demande-parrain-marraine/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://osedemander.fr/en/godparent-proposal/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://osedemander.fr/demande-parrain-marraine/"/>
+  </url>
+  <url><loc>https://osedemander.fr/en/legal/</loc><lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://osedemander.fr/mentions-legales.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://osedemander.fr/en/legal/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://osedemander.fr/mentions-legales.html"/>
+  </url>
+  <url><loc>https://osedemander.fr/en/delete-my-data/</loc><lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://osedemander.fr/supprimer-mes-donnees/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://osedemander.fr/en/delete-my-data/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://osedemander.fr/supprimer-mes-donnees/"/>
   </url>
 </urlset>

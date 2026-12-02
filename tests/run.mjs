@@ -5567,7 +5567,7 @@ titre("68. Mentions légales en sections dépliables");
 
 // Empreinte du texte légal (balises retirées, espaces réduits), hors encadré « L'essentiel », bouton et script.
 // À mettre à jour seulement quand un texte légal change volontairement (jamais pour la présentation).
-const TEXTE_LEGAL_SHA = "6ec14c8bf3ddcdd83ee29c0926d2f9ae8d363c670fbab0b186f198f8e5597765";
+const TEXTE_LEGAL_SHA = "d04d9203861de7c0cea599e44f0d2d4a88674a54d9a2bd06b586cf3866d9208b"; // 2026-12-03 : choix de langue gardé sur l'appareil
 const texteLegal = html => html.slice(html.indexOf("<main>"), html.indexOf("</main>")).replace(/\r\n/g, "\n")
   .replace(/<aside class="essentiel"[\s\S]*?<\/aside>/, "").replace(/<p class="ml-outils"[\s\S]*?<\/p>/, "").replace(/<script>[\s\S]*?<\/script>/, "")
   .replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
@@ -5720,9 +5720,16 @@ titre("71. Langue (français, anglais)");
     const h = P.zones["#app"].innerHTML;
     assert.ok(h.includes("lang-suggest") && h.includes("foot-langue"), "proposition et sélecteur");
   });
-  await test("Pages légales encore en français (avant l'étape 6) : leurs liens portent « (in French) » en anglais, rien en français", () => {
-    for(const k of ["Mentions légales", "Confidentialité", "Supprimer mes données", "Signaler un abus", "En savoir plus"]) assert.ok(/\(in French\)$/.test(EN_JSON[k]), k);
-    assert.ok(!PAGE.lire("footerHTML")({ logo: "" }).includes("French"), "français : inchangé");
+  await test("Pages légales en anglais (étape 6) : plus de « (in French) », liens vers /en/legal/ et /en/delete-my-data/ en anglais, adresses françaises inchangées", () => {
+    for(const k of ["Mentions légales", "Confidentialité", "Supprimer mes données", "Signaler un abus", "En savoir plus"]) assert.ok(EN_JSON[k] && !/French/.test(EN_JSON[k]), k);
+    assert.ok(!Object.values(EN_JSON).some(v => /\(in French\)/.test(v)), "aucun « (in French) »");
+    const P2 = chargerPage(); P2.ecrire("EN", P2.lire("langValider")(EN_JSON)); P2.ecrire("LANG", "en");
+    const u = P2.lire("urlL");
+    assert.equal(u("mentions-legales.html#signaler"), "/en/legal/#signaler"); assert.equal(u("/mentions-legales.html#confidentialite"), "/en/legal/#confidentialite");
+    assert.equal(u("/mentions-legales.html"), "/en/legal/"); assert.equal(u("/supprimer-mes-donnees/"), "/en/delete-my-data/");
+    assert.equal(PAGE.lire("urlL")("mentions-legales.html#signaler"), "mentions-legales.html#signaler", "français : adresse inchangée");
+    const f = P2.lire("footerHTML")({ logo: "" });
+    assert.ok(f.includes('<a href="/en/legal/">Legal notice</a>') && f.includes('<a href="/en/legal/#confidentialite">Privacy</a>') && f.includes('<a href="/en/delete-my-data/">Delete my data</a>'), "pied de page anglais");
   });
   await test("Banderole des images : un prénom long rapetisse jusqu'à tenir dans la largeur (un mot trop long ne se coupe pas)", () => {
     let px = 0; const lignes = [];
@@ -6033,10 +6040,63 @@ titre("73. Pages anglaises et référencement");
       assert.ok(liens.length && liens.every(u => u.startsWith("/?lang=en#")), `${p.path} : ${liens.filter(u => !u.startsWith("/?lang=en#"))}`);
       if(p.tpl) assert.ok(h.includes(`<a class="btn primary" href="/?lang=en#modele=${p.tpl}">Create my invitation</a>`));
       assert.ok(h.includes('<nav class="foot-langue" aria-label="Language">') && h.includes(`href="/${p.fr ? p.fr + "/" : ""}" hreflang="fr"`) && h.includes(`aria-label="English" aria-current="true"`), `${p.path} : sélecteur de langue`);
-      assert.ok(h.includes("Legal notice (in French)"), "pages légales encore en français");
+      assert.ok(h.includes('<a href="/en/legal/">Legal notice</a>') && h.includes('<a href="/en/delete-my-data/">Delete my data</a>'), "pages légales en anglais");
     }
     const fr = FAB_EN["invitation-saint-valentin/index.html"];
     assert.ok(fr.includes('href="/en/valentines-day-invitation/" hreflang="en"') && fr.includes('aria-label="Français" aria-current="true"'), "page française : lien vers la page anglaise");
+  });
+}
+
+/* =========================================================
+   74. Pages légales en anglais (/en/legal/, /en/delete-my-data/) : fidèles à la version française (qui fait foi), icône sur chaque page
+   ========================================================= */
+titre("74. Pages légales en anglais");
+{
+  const FR = lireFichier("mentions-legales.html").replace(/\r\n/g, "\n"), EN = lireFichier("en/legal/index.html").replace(/\r\n/g, "\n");
+  const FAB6 = fabriquer(), SUPFR = FAB6["supprimer-mes-donnees/index.html"], SUPEN = FAB6["en/delete-my-data/index.html"], plan = lireFichier("sitemap.xml");
+  const corps = h => h.slice(h.indexOf("<main"), h.indexOf("</main>"));
+  // Squelette : chaque section, sous-section et paragraphe (balises seulement), identifiants compris
+  const squelette = h => [...corps(h).replace(/<p class="ml-ref"[\s\S]*?<\/p>|<p class="ref"[\s\S]*?<\/p>/g, "").matchAll(/<(details|h2|h3|p|li|ul|ol|aside|strong)(?=[ >])[^>]*?(?: id="([^"]+)")?[^>]*>/g)].map(m => m[1] + (m[2] ? "#" + m[2] : ""));
+  await test("Mentions légales anglaises : même structure que la version française (sections, paragraphes, ancres), mention « la version française fait foi »", () => {
+    assert.deepEqual(squelette(EN), squelette(FR));
+    const ids = h => [...h.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]).filter(i => !/^sf/.test(i)).sort();
+    assert.deepEqual(ids(corps(EN)), ids(corps(FR)), "mêmes ancres (les liens de l'appli gardent leur ancre)");
+    assert.ok(EN.startsWith('<!doctype html>\n<html lang="en">') && EN.includes('<p class="ml-ref" lang="en">This English version is a translation provided for convenience. The French version, <a href="/mentions-legales.html" hreflang="fr" lang="fr">Mentions légales</a>, is the legal reference'));
+    const texte = corps(EN).replace(/<script[\s\S]*?<\/script>/, "").replace(/<a [^>]*lang="fr"[^>]*>[^<]*<\/a>/g, "").replace(/<[^>]+>/g, " ");
+    assert.ok(!/[àâçéèêëîïôùûœ«»]/i.test(texte), `texte français ? ${(texte.match(/\S*[àâçéèêëîïôùûœ«»]\S*/i) || [])[0]}`);
+    for(const m of ["contact" + "@osedemander.fr", "AES-GCM", "128-bit", "one year", "seven days", "30 more days", "2 hours", "100 answers", "every 15 minutes", "within 7 days", "RFC 9116", "Apache 2.0", "SIL Open Font License 1.1", "LCEN"]) assert.ok(EN.includes(m), m);
+  });
+  await test("Mentions légales anglaises : sections dépliables (ouvertes sans JavaScript), boutons « Collapse all / Expand all », script autorisé par son empreinte", () => {
+    const main = corps(EN);
+    assert.equal([...main.matchAll(/<details(?![^>]* open)/g)].length, 0);
+    assert.ok(/<p class="ml-outils" hidden>/.test(main) && main.includes('b.textContent=t?"Collapse all":"Expand all"'));
+    const js = main.slice(main.indexOf("<script>")), jsFr = corps(FR).slice(corps(FR).indexOf("<script>"));
+    assert.equal(js.replace('"Collapse all":"Expand all"', '"Tout replier":"Tout afficher"'), jsFr, "même script, libellés anglais");
+    assert.ok(EN.includes(CSP.balise(CSP.cspMentions(CSP.empreinteMentions(EN)))), "relancer « node outils/csp.mjs »");
+    assert.ok(CSP.PAGES_LEGALES.includes("en/legal/index.html"));
+    assert.equal(EN, PIED.piedMentions(EN, PIED.UI.en), "pied de page à jour (relancer « node outils/pages.mjs »)");
+    assert.ok(EN.includes('<a href="/en/legal/">Legal notice</a>') && EN.includes("Nothing is ever stored online unencrypted."), "pied de page en anglais");
+  });
+  await test("Supprimer mes données en anglais : même structure que la version française, mention de la version de référence, liens anglais", () => {
+    const sq = h => [...corps(h).replace(/<p class="ref"[\s\S]*?<\/p>/, "").matchAll(/<(section|h1|h2|h3|p|li|ul|ol)(?=[ >])[^>]*?(?: id="([^"]+)")?[^>]*>/g)].map(m => m[1] + (m[2] ? "#" + m[2] : ""));
+    assert.deepEqual(sq(SUPEN), sq(SUPFR));
+    assert.ok(SUPEN.includes('<html lang="en"') && SUPEN.includes('href="/supprimer-mes-donnees/" hreflang="fr" lang="fr">Supprimer mes données</a>, is the reference'));
+    assert.ok(SUPEN.includes('href="/en/legal/#confidentialite"') && SUPEN.includes('href="/?lang=en#mes-invitations"') && SUPEN.includes("Open “My invitations”"));
+    assert.deepEqual(principales(SUPEN), principales(SUPFR).map(() => "Open “My invitations”"));
+    for(const m of ["one year", "7 days", "30 more days", "2 hours", "one month", "GDPR"]) assert.ok(SUPEN.includes(m), m);
+  });
+  await test("Liens entre langues : hreflang réciproques (x-default = français), sélecteur FR / EN, plan du site", () => {
+    const alt = (h, l) => (h.match(new RegExp(`<link rel="alternate" hreflang="${l}" href="([^"]+)">`)) || [])[1];
+    for(const [fr, en, hfr, hen] of [["mentions-legales.html", "en/legal/", FR, EN], ["supprimer-mes-donnees/", "en/delete-my-data/", SUPFR, SUPEN]]){
+      for(const h of [hfr, hen]){ assert.equal(alt(h, "fr"), SITE_URL + fr); assert.equal(alt(h, "en"), SITE_URL + en); assert.equal(alt(h, "x-default"), SITE_URL + fr); }
+      assert.ok(hfr.includes(`<a href="/${en}" hreflang="en" lang="en" aria-label="English">EN</a>`) && hen.includes(`<a href="/${fr}" hreflang="fr" lang="fr" aria-label="Français">FR</a>`), `${fr} : sélecteur`);
+      assert.ok(plan.includes(`<loc>${SITE_URL}${en}</loc>`) && plan.includes(`<xhtml:link rel="alternate" hreflang="en" href="${SITE_URL}${en}"/>`), `${en} : plan du site`);
+      assert.ok(hen.includes('<link rel="canonical" href="' + SITE_URL + en + '">'));
+    }
+  });
+  await test("Icône d'onglet sur chaque page publiée (plus de /favicon.ico en 404)", () => {
+    const pages = ["index.html", "mentions-legales.html", "en/legal/index.html", ...Object.keys(FAB6).filter(f => f.endsWith(".html"))];
+    for(const f of pages){ const h = FAB6[f] ?? lireFichier(f); assert.ok(/<link rel="icon"[^>]* href="\/?icons\/favicon-64\.png">/.test(h), f); }
   });
 }
 

@@ -24,12 +24,14 @@ const en = s => EN_JSON[s] ?? s;
 // Texte visible en anglais : échappé seulement (pas de typographie française)
 const te = s => esc(s);
 /* Textes de la mise en page, par langue */
-const UI = {
+export const UI = {
   fr: { lang: "fr", skip: "Aller au contenu", cta: "Créer mon invitation", exemple: "Exemple d'invitation", comment: "Comment ça marche", faq: "Questions fréquentes",
     de: "De", pour: "Pour", oui: "Oui", non: "Non", app: "/", accueil: SITE, ou: "ou", t: s => t(s), trad: s => s, locale: "fr_FR", scenes: SCENES },
   en: { lang: "en", skip: "Skip to content", cta: "Create my invitation", exemple: "Sample invitation", comment: "How it works", faq: "Frequently asked questions",
     de: "From", pour: "To", oui: "Yes", non: "No", app: "/?lang=en", accueil: SITE + "en/", ou: "or", t: te, trad: en, locale: "en_US", scenes: SCENES_EN }
 };
+/* Pages légales : la version française fait foi ; mêmes ancres dans les deux langues */
+export const LEGAL = [["mentions-legales.html", "en/legal/"], ["supprimer-mes-donnees/", "en/delete-my-data/"]].map(([fr, en]) => [SITE + fr, SITE + en]);
 // Page équivalente dans l'autre langue (liens hreflang et sélecteur du pied de page) : [adresse fr, adresse en]
 const paire = p => p.fr !== undefined ? [`${SITE}${p.fr ? p.fr + "/" : ""}`, `${SITE}${p.path}/`] : (q => q ? [`${SITE}${p.path}/`, `${SITE}${q.path}/`] : null)(PAGES_EN.find(x => x.fr === p.path));
 /* Texte visible : échappé, puis typographie française (espaces insécables devant ? ! : ; et dans les guillemets),
@@ -297,7 +299,7 @@ function pageSuppression(){
   const jsonld = { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
     { "@type": "ListItem", position: 1, name: "Ose Demander", item: SITE }, { "@type": "ListItem", position: 2, name: "Supprimer mes données", item: url }] };
   const mail = "mailto:contact@osedemander.fr?subject=" + encodeURIComponent("Suppression de mes données");
-  return `${tete({ titre: p.title, description: p.description, canonique: url, theme: "base", jsonld, css: "h3{font-size:18px;line-height:1.25;margin:20px 0 8px}\nh2+h3{margin-top:4px}" })}
+  return `${tete({ titre: p.title, description: p.description, canonique: url, theme: "base", jsonld, css: CSS_SUPPRESSION, liens: LEGAL[1] })}
 <body>
 <a class="skip" href="#contenu">Aller au contenu</a>
 <div id="scene" class="scene-home" aria-hidden="true">${HOME_SCENE}</div>
@@ -358,7 +360,85 @@ function pageSuppression(){
 </section>
 </main>
 </div>
-${piedDePage("base")}
+${piedDePage("base", UI.fr, LEGAL[1])}
+</body>
+</html>
+`;
+}
+
+const CSS_SUPPRESSION = "h3{font-size:18px;line-height:1.25;margin:20px 0 8px}\nh2+h3{margin-top:4px}\n.ref{font-size:15px;color:var(--muted);margin:14px 0 0}";
+/* « Delete my data » : traduction de la page de suppression, à garder fidèle à la version française (qui fait foi) */
+export const SUPPRESSION_EN = { path: "en/delete-my-data", maj: "2026-12-03",
+  title: "Delete my data | Ose Demander",
+  description: "How to delete your Ose Demander data, in the Android app and on the website: short links, answer notifications, history, or a request by email." };
+function pageSuppressionEn(){
+  const p = SUPPRESSION_EN, url = `${SITE}${p.path}/`, T = te;
+  const jsonld = { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Ose Demander", item: SITE + "en/" }, { "@type": "ListItem", position: 2, name: "Delete my data", item: url }] };
+  const mail = "mailto:contact@osedemander.fr?subject=" + encodeURIComponent("Delete my data");
+  return `${tete({ titre: p.title, description: p.description, canonique: url, theme: "base", jsonld, css: CSS_SUPPRESSION, L: UI.en, liens: LEGAL[1] })}
+<body>
+<a class="skip" href="#contenu">Skip to content</a>
+<div id="scene" class="scene-home" aria-hidden="true">${HOME_SCENE}</div>
+<div class="wrap">
+<header class="top"><a class="logo" href="/en/">Ose Demander<span class="q" aria-hidden="true">?</span></a></header>
+<main id="contenu">
+<section class="panel hero">
+<h1>Delete my data</h1>
+<p class="lead">${T("This page covers the “Ose Demander” app on Google Play and the osedemander.fr website. There is no account: almost everything can be deleted by you, in a few taps. You can also ask by email.")}</p>
+<p class="cta"><a class="btn primary" href="/?lang=en#mes-invitations">Open “My invitations”</a></p>
+<p class="ref">This English version is a translation provided for convenience. The French version, <a href="/supprimer-mes-donnees/" hreflang="fr" lang="fr">Supprimer mes données</a>, is the reference: if the two differ, the French version prevails.</p>
+</section>
+<section class="panel" aria-labelledby="toi-meme"><h2 id="toi-meme">Delete it yourself</h2>
+<h3>A short link</h3>
+<ol class="steps">
+<li>${T("Open the app or the website, then “My invitations”.")}</li>
+<li>${T("Under the invitation, tap “Delete the online link”, then confirm.")}</li>
+<li>${T("The encrypted content is erased right away: the link now shows “This invitation has been deleted”. The image link, if there is one, is deleted at the same time.")}</li>
+</ol>
+<p>${T("This button only works on the device that created the invitation: it keeps the deletion token. Otherwise, ask for deletion by email.")}</p>
+<h3>An answer notification subscription</h3>
+<p>${T("It is erased automatically as soon as the notification has been sent. To erase it sooner, remove the invitation from “My invitations” (the “Remove from history” button): the subscription is erased at the same time. You can also turn off notifications in your phone or browser settings.")}</p>
+<h3>A reveal notification</h3>
+<p>${T("If you checked “Let me know when the surprise is revealed”: it is erased automatically as soon as it has been sent. To cancel it sooner, reopen the invitation and uncheck the box. The invitation link, kept on your device to reopen it, is erased with the app's or the site's data.")}</p>
+<h3>A group invitation</h3>
+<p>${T("If you created it: in “My invitations”, tap “See the answers”, then “Delete the invitation”. The invitation and all its answers are erased online right away. The same dashboard also lets you delete a single answer.")}</p>
+<p>${T("If you answered it: on the device that sent your answer, tap “Delete my answer”, in the invitation or in “My invitations”, Received tab. It is erased online right away, even if answers are closed. From another device, only the organizer can delete it. Otherwise, it is erased automatically three months after the event, at most one year after the invitation was created.")}</p>
+<h3>A reminder 3 hours before</h3>
+<p>${T("If you checked “Remind me 3 hours before”: it is deleted as soon as it has been sent, or 2 hours after the planned time if it could not be sent. To cancel it sooner, uncheck the box in “My invitations” or remove the invitation from the history. The title, time and place, kept on your device to write the notification, are erased with the app's or the site's data.")}</p>
+<h3>The “My invitations” history</h3>
+<p>${T("It stays only on your device: Ose Demander has no copy of it. To erase it:")}</p>
+<ul class="list">
+<li>${T("in “My invitations”, “Remove from history” for one invitation, or “Clear all”;")}</li>
+<li>${T("or by clearing the app's data (Android Settings, Apps, Ose Demander, Storage, “Clear data”) or the osedemander.fr site data in your browser settings.")}</li>
+</ul>
+</section>
+<section class="panel" aria-labelledby="mail"><h2 id="mail">Ask for deletion by email</h2>
+<p>${T("Write to")} <a href="${mail}">contact@osedemander.fr</a> ${T("and include:")}</p>
+<ul class="list">
+<li>${T("the link of the invitation concerned, as you sent it, or the image link;")}</li>
+<li>${T("what you want deleted: the short link, the notification subscription, or both. A reveal notification or a reminder 3 hours before can only be canceled from your device: nothing allows them to be found without it.")}</li>
+</ul>
+<p>${T("Without the link, an invitation cannot be found: nothing is tied to a name, an email address or a device. You will get an answer within one month at most, as required by the GDPR.")}</p>
+<p class="cta"><a class="btn" href="${mail}">Write to contact@osedemander.fr</a></p>
+</section>
+<section class="panel" aria-labelledby="duree"><h2 id="duree">What is deleted, what is kept</h2>
+<ul class="list">
+<li>${T("Short link: the encrypted content is erased right away when you ask, otherwise automatically at most one year after the link was created. The link's identifier, with no content at all, is kept one more year, only to show “This invitation has expired” or “has been deleted”.")}</li>
+<li>${T("Notification subscription: erased as soon as the notification is sent, otherwise automatically 7 days after the last suggested time slot, and at the latest one year after creation. Its identifier, without the subscription, is kept 30 more days.")}</li>
+<li>${T("Answer sent as a notification: never kept. It is end-to-end encrypted and only passed along.")}</li>
+<li>${T("Reveal notification: the service only receives the subscription, the time and a randomly drawn identifier, never the link or the surprise. Erased as soon as it is sent, otherwise at the latest 7 days after the planned time; its identifier, without the subscription, is kept 30 more days.")}</li>
+<li>${T("Group invitation: the invitation and the answers are encrypted, unreadable to the service. Erased right away when the organizer asks (a single answer: also when the person who sent it asks), otherwise three months after the event (six months without a date), at most one year after creation; the identifier, with no content at all, is kept 30 more days.")}</li>
+<li>${T("Reminder 3 hours before: the service only receives the subscription, the sending time and a randomly drawn identifier, never the title, the place or the names. Deleted as soon as it is sent, otherwise at the latest 2 hours after the planned time, with nothing kept.")}</li>
+<li>${T("Logs: none. The IP address is only used, in the moment, to limit the number of requests; it is never recorded.")}</li>
+<li>${T("Full link, the long link used when the short link service does not respond: the whole invitation is in the link, nothing is kept online. To make it disappear, delete the messages that contain it.")}</li>
+<li>${T("Google Play may process data related to downloading the app, under its own privacy policy.")}</li>
+</ul>
+<p>${T("The details are in the")} <a href="/en/legal/#confidentialite">${T("legal notice, “Privacy” section")}</a>.</p>
+</section>
+</main>
+</div>
+${piedDePage("base", UI.en, LEGAL[1])}
 </body>
 </html>
 `;
@@ -366,9 +446,9 @@ ${piedDePage("base")}
 
 function plan(){
   const adresses = [[SITE, MISE_A_JOUR], ...PAGES.map(p => [`${SITE}${p.path}/`, MISE_A_JOUR]), [`${SITE}mentions-legales.html`, MISE_A_JOUR], [`${SITE}${SUPPRESSION.path}/`, SUPPRESSION.maj],
-    [`${SITE}en/`, MISE_A_JOUR_EN], ...PAGES_EN.map(p => [`${SITE}${p.path}/`, MISE_A_JOUR_EN])];
+    [`${SITE}en/`, MISE_A_JOUR_EN], ...PAGES_EN.map(p => [`${SITE}${p.path}/`, MISE_A_JOUR_EN]), [LEGAL[0][1], MISE_A_JOUR_EN], [LEGAL[1][1], SUPPRESSION_EN.maj]];
   // Paires français / anglais : chaque adresse annonce les deux langues (et le français par défaut)
-  const paires = [paire(ACCUEIL_EN), ...PAGES_EN.map(paire)];
+  const paires = [paire(ACCUEIL_EN), ...PAGES_EN.map(paire), ...LEGAL];
   const alt = a => { const q = paires.find(x => x.includes(a)); return q ? `\n    <xhtml:link rel="alternate" hreflang="fr" href="${q[0]}"/>\n    <xhtml:link rel="alternate" hreflang="en" href="${q[1]}"/>\n    <xhtml:link rel="alternate" hreflang="x-default" href="${q[0]}"/>\n  ` : ""; };
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
@@ -378,9 +458,9 @@ ${adresses.map(([a, d]) => `  <url><loc>${a}</loc><lastmod>${d}</lastmod>${alt(a
 }
 
 const DEBUT_PIED = "<!-- Pied de page : fabriqué par outils/pages.mjs, ne pas modifier ici -->", FIN_PIED = "<!-- /Pied de page -->";
-export function piedMentions(html){
+export function piedMentions(html, L = UI.fr){
   const polices = B.filter(b => sel(b) === "@font-face").map(b => b.replace(/url\("fonts\//g, 'url("/fonts/'));
-  const bloc = `${DEBUT_PIED}\n<style>\n${[...polices, ...cssPied()].join("\n")}\n</style>\n${piedDePage("base")}\n${FIN_PIED}`;
+  const bloc = `${DEBUT_PIED}\n<style>\n${[...polices, ...cssPied()].join("\n")}\n</style>\n${piedDePage("base", L, LEGAL[0])}\n${FIN_PIED}`;
   const i = html.indexOf(DEBUT_PIED), j = html.indexOf(FIN_PIED);
   if(i >= 0 && j > i) return html.slice(0, i) + bloc + html.slice(j + FIN_PIED.length);
   return html.replace("</main>\n", "</main>\n" + bloc + "\n");
@@ -391,6 +471,7 @@ export function fichiers(){
   f["en/index.html"] = pageAccueilEn();
   for(const p of PAGES_EN) f[`${p.path}/index.html`] = pageOccasion(p, UI.en);
   f[`${SUPPRESSION.path}/index.html`] = pageSuppression();
+  f[`${SUPPRESSION_EN.path}/index.html`] = pageSuppressionEn();
   return f;
 }
 
@@ -398,6 +479,8 @@ if(process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]){
   const f = fichiers(), verifier = process.argv.includes("--verifier"), ecarts = [];
   const ml = readFileSync(RACINE + "mentions-legales.html", "utf8").replace(/\r\n/g, "\n");
   f["mentions-legales.html"] = piedMentions(ml);
+  const mle = readFileSync(RACINE + "en/legal/index.html", "utf8").replace(/\r\n/g, "\n");
+  f["en/legal/index.html"] = piedMentions(mle, UI.en);
   for(const [nom, contenu] of Object.entries(f)){
     const chemin = RACINE + nom, actuel = existsSync(chemin) ? readFileSync(chemin, "utf8").replace(/\r\n/g, "\n") : null;
     if(actuel === contenu) continue;

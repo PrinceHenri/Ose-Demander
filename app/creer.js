@@ -215,7 +215,7 @@ function footerHTML({logo, acc="", installer=true, langues=false, app="/"}={}){
     <div class="sf-brand">${logo}<p>${Tx("Des invitations animées à envoyer par message. Gratuit, sans compte, sans pub.")}</p></div>
     <nav class="sf-col" aria-labelledby="sfSite"><h2 id="sfSite">Ose Demander</h2><ul>${lien(app+"#choisir",Tx("Créer une invitation"))}${lien(app+"#exemple",Tx("Voir un exemple"))}${lien(app+"#mes-invitations",Tx("Mes invitations"))}${installer ? lien(app+"#installer",Tx("Installer l'appli")) : ""}</ul></nav>
     <nav class="sf-col" aria-labelledby="sfIdees"><h2 id="sfIdees">${Tx("Idées")}</h2><ul>${OCC_PAGES.map(p=>lien(`/${LANG==="en" ? p.en : p.path}/`, esc(Tx(p.label)))).join("")}</ul></nav>
-    <nav class="sf-col" aria-labelledby="sfInfos"><h2 id="sfInfos">${Tx("Informations")}</h2><ul>${lien("/mentions-legales.html",Tx("Mentions légales"))}${lien("/mentions-legales.html#confidentialite",Tx("Confidentialité"))}${lien("/supprimer-mes-donnees/",Tx("Supprimer mes données"))}<li><a href="mailto:contact@osedemander.fr">${Tx("Contact")}<span class="sf-mail">contact@osedemander.fr</span></a></li></ul></nav>
+    <nav class="sf-col" aria-labelledby="sfInfos"><h2 id="sfInfos">${Tx("Informations")}</h2><ul>${lien(urlL("/mentions-legales.html"),Tx("Mentions légales"))}${lien(urlL("/mentions-legales.html#confidentialite"),Tx("Confidentialité"))}${lien(urlL("/supprimer-mes-donnees/"),Tx("Supprimer mes données"))}<li><a href="mailto:contact@osedemander.fr">${Tx("Contact")}<span class="sf-mail">contact@osedemander.fr</span></a></li></ul></nav>
   </div>
   ${langues ? `<div class="sf-bas foot-bas-l"><p>${Tx("© 2026 Ose Demander — Rien n'est stocké en clair en ligne.")}</p>${langSelHTML(langues===true ? {} : langues)}</div>`
     : `<p class="sf-bas">${Tx("© 2026 Ose Demander — Rien n'est stocké en clair en ligne.")}</p>`}
@@ -280,7 +280,7 @@ function renderCreator(){
         ${n===2||n===3 ? `<button type="submit" class="btn primary">${n===3 ? Tx("Voir l'aperçu") : Tx("Continuer")}</button>` : ""}
       </div>`}
     </form>`}
-    ${n==="home" ? "" : `<p class="foot">${Tx("Rien n'est stocké en clair en ligne : l'invitation tient dans son lien, chiffrée si le lien est court.")} <a href="mentions-legales.html#confidentialite">${Tx("Confidentialité")}</a><br><a href="mentions-legales.html">${Tx("Mentions légales")}</a></p>`}
+    ${n==="home" ? "" : `<p class="foot">${Tx("Rien n'est stocké en clair en ligne : l'invitation tient dans son lien, chiffrée si le lien est court.")} <a href="${urlL("mentions-legales.html#confidentialite")}">${Tx("Confidentialité")}</a><br><a href="mentions-legales.html">${Tx("Mentions légales")}</a></p>`}
   </div>
   ${n==="home" ? footerHTML({logo:logoHTML(seasonToday(), false), installer:!isStandalone(), langues:anglaisActif()}) : ""}`;
   S.err=""; S.errSec="";
@@ -1861,7 +1861,7 @@ function renderHistory(){
       <input type="file" id="histFile" accept=".json,application/json" class="hidden">
       <p class="hint">${Tx("L'export crée un fichier .json à garder pour toi : il contient tes liens, donc tes invitations envoyées et reçues, et de quoi supprimer tes liens courts. Pratique pour changer de téléphone ou passer du navigateur à l'appli.")}</p>
     </section>
-    <p class="foot">${Tx("Rien n'est envoyé en ligne : l'historique est enregistré dans ce navigateur.")}<br><a href="mentions-legales.html#historique">${Tx("En savoir plus")}</a><br><a href="#exemple">${Tx("Revoir l'exemple")}</a></p>
+    <p class="foot">${Tx("Rien n'est envoyé en ligne : l'historique est enregistré dans ce navigateur.")}<br><a href="${urlL("mentions-legales.html#historique")}">${Tx("En savoir plus")}</a><br><a href="#exemple">${Tx("Revoir l'exemple")}</a></p>
   </div>`;
   refreshInstall();
   bindSound(true);
@@ -2107,4 +2107,4 @@ async function importHistory(file){
   toast(msg);
 }
 
-oseLoaded("creer", "60be6732e3");
+oseLoaded("creer", "5334c6f9b7");
