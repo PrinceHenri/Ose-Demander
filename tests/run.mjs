@@ -6175,7 +6175,8 @@ titre("76. Image QR de l'expéditeur : pas de « story »");
    ========================================================= */
 titre("77. Carte récap, revisionnage et « Retour »");
 {
-  const attendre = async (P, f) => { for(let i = 0; i < 200 && !f(); i++) await new Promise(r => setImmediate(r)); };
+  // Jusqu'à 5 s (la décompression du lien est asynchrone, plus lente quand la machine est chargée)
+  const attendre = async (P, f) => { const fin = Date.now() + 5000; while(!f() && Date.now() < fin) await new Promise(r => setTimeout(r, 5)); };
   const app = P => P.zones["#app"].innerHTML;
   const FUTUR = { d: "2027-03-12", h: "20:00", mh: 1 }; // message caché jusqu'au Oui
   // Reçue avec une réponse (Oui ou vrai refus), sur cet appareil
