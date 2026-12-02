@@ -169,13 +169,16 @@ const Fond = (() => {
   const CONTENANTS=".ticket,.panel,.home-card,.season,.site-foot,.lang-suggest,.sheet-card,.orga-box,.home-actions";
   const FEUILLES=".logo,.top-actions>*,.retour,h1,h2,h3,p,label,legend,.btn,button,a,input,select,textarea,.mc-chat,.mc-logo,[class*='mc-zone'],[class*='mc-duo'],.mca-bulle";
   /* Zones interdites : contenants opaques entiers, puis chaque texte ou commande hors d'un contenant ; marge de m px.
-     doc = coordonnées de la page (autocollants), sinon de l'écran (canvas Decor) */
-  function zones(doc, m=12){
+     doc = coordonnées de la page. feuilles = sans les contenants : pour le canvas Decor, dessiné SOUS la page, que les cartes
+     opaques cachent déjà (sinon, sur téléphone, cartes pleine largeur, il ne restait que 0 à 8 % de l'écran aux « ? ») */
+  function zones(doc, m=12, feuilles=false){
     const sx=doc ? scrollX : 0, sy=doc ? scrollY : 0, out=[];
     const pose=e=>{ const r=e.getBoundingClientRect(); if(r.width>2 && r.height>2) out.push([r.left+sx-m, r.top+sy-m, r.right+sx+m, r.bottom+sy+m]); };
-    $$(CONTENANTS).forEach(pose);
-    $$(".demo-ticket").forEach(e=>{ const r=e.getBoundingClientRect(); out.push([r.left+sx-m, r.top+sy-80, r.right+sx+m, r.top+sy]); }); // place de Lilas, perché sur le billet
-    $$(FEUILLES).forEach(e=>{ if(!e.closest(CONTENANTS) && !e.closest("#fond-motifs")) pose(e); });
+    if(!feuilles) $$(CONTENANTS).forEach(pose);
+    if(!feuilles) $$(".demo-ticket").forEach(e=>{ const r=e.getBoundingClientRect(); out.push([r.left+sx-m, r.top+sy-80, r.right+sx+m, r.top+sy]); }); // place de Lilas, perché sur le billet
+    // canvas (feuilles) : un bouton à fond opaque ou un chaton cache déjà les « ? » qui passent dessous ; seuls les textes posés sur le fond
+    // comptent (l'espace entre le texte et la carte du chat reste libre pour eux)
+    $$(FEUILLES).forEach(e=>{ if(!e.closest(CONTENANTS) && !e.closest("#fond-motifs") && !(feuilles && (getComputedStyle(e).backgroundColor.startsWith("rgb(") || e.matches(".mc-chat,[class*='mc-zone'],[class*='mc-duo']")))) pose(e); });
     return out;
   }
   const libre=(b, Z)=>!Z.some(z=>b[0]<z[2] && b[2]>z[0] && b[1]<z[3] && b[3]>z[1]);
@@ -238,7 +241,9 @@ const Fond = (() => {
   }
   let modeNow=null, obs=null, raf=0;
   const plus_tard=()=>{ if(raf) return; raf=requestAnimationFrame(()=>{ raf=0; if(modeNow) poser(modeNow); }); };
-  addEventListener("resize", plus_tard, {passive:true});
+  // Téléphone : la barre d'adresse qui apparaît ou se cache au défilement change seulement la hauteur ; rien à reposer
+  let largeur=innerWidth;
+  addEventListener("resize", ()=>{ if(innerWidth===largeur) return; largeur=innerWidth; plus_tard(); }, {passive:true});
   return {
     zones,
     scene(el, mode, lv){
@@ -250,7 +255,7 @@ const Fond = (() => {
     // Après chaque affichage de l'accueil ou d'une étape en Lilas : les autocollants, et les zones du canvas
     motifs(mode){
       obs?.disconnect(); obs=null; modeNow=mode==="home" || mode==="calme" ? mode : null;
-      Decor.zones(modeNow ? ()=>zones(true, 10) : null);
+      Decor.zones(modeNow ? ()=>zones(true, 4, true) : null);
       if(!modeNow || typeof ResizeObserver==="undefined") return;
       poser(modeNow);
       obs=new ResizeObserver(plus_tard); $$(".wrap, .site-foot").forEach(e=>obs.observe(e));
@@ -2313,4 +2318,4 @@ async function importHistory(file){
   toast(msg);
 }
 
-oseLoaded("creer", "8dac61409a");
+oseLoaded("creer", "04fe3b0d8b");
