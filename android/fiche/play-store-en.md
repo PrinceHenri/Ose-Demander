@@ -36,7 +36,7 @@ WHAT YOU CAN DO
 • Keep the place or the activity a surprise, or reveal it later with a countdown
 • Add a message hidden until they say yes
 • Invite a whole group with one link, and read every answer on your organizer link
-• Share as an image with a QR code, ready for a story or a group chat
+• Share as an image with a QR code, ready to send to a group chat
 • Get a notification when they answer (optional)
 • Add accepted plans to your calendar, with a reminder 3 hours before (optional)
 • Keep track of the invitations you sent and received in “My invitations”
@@ -80,5 +80,5 @@ Appareil réglé en anglais, ou site ouvert une fois avec `https://osedemander.f
 4. The envelope of a received invitation (Christmas, for example);
 5. The question, with the No button running away;
 6. After the Yes: “Last step: send your answer to …”;
-7. Share as an image (story with the QR code);
+7. Share as an image (vertical image with the QR code);
 8. My invitations.

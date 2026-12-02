@@ -61,7 +61,7 @@ La petite icône de la barre d'état vient de `monochromeIconUrl` (`icons/monoch
   4. L'enveloppe d'une invitation reçue (par exemple Noël) ;
   5. La question, avec le bouton Non qui s'enfuit ;
   6. Après le Oui : « Dernière étape : envoie ta réponse » ;
-  7. Partager en image (story avec le QR code) ;
+  7. Partager en image (image verticale avec le QR code) ;
   8. Mes invitations.
 - Formulaire « Sécurité des données » : à mettre à jour si le traitement des données change (voir les mentions légales du site). Depuis les notifications de réponse (`enableNotifications: true`) :
   - Données collectées : « Identifiants de l'appareil ou autres » (l'abonnement aux notifications du navigateur). Collecte facultative (case décochée par défaut), usage « Fonctionnalité de l'application », non partagées, chiffrées en transit, supprimées automatiquement (après l'envoi, ou 7 jours après le dernier créneau, un an au plus) et sur demande (retirer l'invitation de « Mes invitations »).
