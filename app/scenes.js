@@ -126,12 +126,12 @@ Object.assign(SCENES, {
       at("80%","100%",`<g transform="translate(0 -200)"><path class="sc-a sc-out" d="M60 90l60 80H0z"/><path class="sc-a sc-out" d="M60 40l50 70H10z"/><path class="sc-a sc-out" d="M60 0l40 60H20z"/>
         <rect class="sc-b sc-out" x="50" y="170" width="20" height="30"/><path class="sc-b sc-out" d="M60-14l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z"/></g>`) +
       at("62%","100%",`<g transform="translate(0 -40)"><rect class="sc-b sc-out" width="44" height="40"/><path class="sc-line" d="M22 0v40M0 16h44"/><rect class="sc-a sc-out" x="50" y="14" width="30" height="26"/><path class="sc-line" d="M65 14v26"/></g>`)),
-    sign: sceneSign(180, `<path class="sg-ink sg-out" d="M84 20L130 76H112L146 116H126L162 154H6L42 116H22L56 76H38Z"/><rect class="sg-lin sg-out" x="74" y="154" width="20" height="14"/>
-      <path class="sg-lline" d="M58 70q30 14 56 0M44 108q42 18 84 0M30 146q56 16 110 0"/>
-      ${[[66,74],[98,76],[52,112],[86,118],[118,112],[40,150],[84,156],[128,150]].map(([x,y],i)=>`<circle class="sg-lamp ${i%2?"sg-surf":"sg-acc"} sg-out" style="animation-delay:${i*.4}s" cx="${x}" cy="${y}" r="6"/>`).join("")}
-      <path class="sg-surf sg-out sg-glow" d="M84 2l5 10 11 2-8 8 2 11-10-5-10 5 2-11-8-8 11-2z"/>
-      <rect class="sg-acc sg-out" x="118" y="140" width="40" height="34" rx="2"/><path class="sg-surf" d="M134 141h8v32h-8z"/>
-      <rect class="sg-soft sg-out" x="14" y="150" width="32" height="24" rx="2"/><path class="sg-acc" d="M27 151h6v22h-6z"/>
+    sign: sceneSign(180, `<path class="sg-sapin sg-out" d="M84 20L130 76H112L146 116H126L162 154H6L42 116H22L56 76H38Z"/><rect class="sg-lin sg-out" x="74" y="154" width="20" height="14"/>
+      <path class="sg-orline" d="M58 70q30 14 56 0M44 108q42 18 84 0M30 146q56 16 110 0"/>
+      ${[[66,74],[98,76],[52,112],[86,118],[118,112],[40,150],[84,156],[128,150]].map(([x,y],i)=>`<circle class="sg-lamp ${["sg-acc","sg-or","sg-acc","sg-ink"][i%4]} sg-out" style="animation-delay:${i*.4}s" cx="${x}" cy="${y}" r="8.5"/><circle class="sg-ink" opacity=".8" cx="${x-3}" cy="${y-3}" r="2.2"/>`).join("")}
+      <path class="sg-or sg-out sg-glow" d="M84 2l5 10 11 2-8 8 2 11-10-5-10 5 2-11-8-8 11-2z"/>
+      <rect class="sg-acc sg-out" x="118" y="140" width="40" height="34" rx="2"/><path class="sg-or" d="M134 141h8v32h-8z"/>
+      <rect class="sg-or sg-out" x="14" y="150" width="32" height="24" rx="2"/><path class="sg-acc" d="M27 151h6v22h-6z"/>
       <path class="sg-wire" d="M246 120v56"/>${panel(178,42,136,78,8)}${label(246,74,20,Tl("Il reste une|place à table",0))}${label(246,102,20,Tl("Il reste une|place à table",1))}`)
   },
   // Réveillon : ville de nuit, feux d'artifice au loin ; horloge sur minuit dont l'aiguille avance, coupes de champagne
@@ -535,4 +535,4 @@ Object.assign(SCENES, {
   }
 });
 for(const sc of Object.values(SCENES)){ sc.sign=sepText(sc.sign); sc.wall=sepText(sc.wall); }
-oseLoaded("scenes", "7028073faf");
+oseLoaded("scenes", "c7a8a27a6f");

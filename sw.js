@@ -16,7 +16,7 @@ const CORE = [
   "./icons/favicon-64.png",
   // Fichiers chargés à part par index.html : l'empreinte de leur contenu (?v=) est écrite par node outils/csp.mjs.
   // Gardés dès l'installation : une invitation ouverte une fois s'affiche sans réseau, scènes comprises.
-  "./app/scenes.js?v=7028073faf",
+  "./app/scenes.js?v=c7a8a27a6f",
   "./app/creer.js?v=d2c9b2158d",
   "./app/demo.js?v=d7cad7a9e1",
   "./app/scanner.js?v=e0a728b274",
