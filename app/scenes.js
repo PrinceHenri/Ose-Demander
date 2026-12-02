@@ -688,7 +688,7 @@ const FIL = {
     <path d="M300 160v50a10 10 0 1 1-6-9M300 160l40-10v44a10 10 0 1 1-6-9M300 172l40-10M80 80v40a9 9 0 1 1-6-8M80 80l14 6"/>`,
 };
 // Opacité du filigrane côté personne invitée, la plus forte qui garde le texte atténué lisible (≥ 4,5:1, vérifié par le banc) ; création : × 0,75
-const FIL_A = {base:.19, amour:.18, maman:.13, papa:.18, amis:.2, fete:.13, mystere:.13, halloween:.18, noel:.14, reveillon:.15, galette:.18, valentin:.19, paques:.13, meres:.15, peres:.13, musique:.16, date:.18, monanniv:.17, annivfam:.19, temoin:.17, fetesurprise:.2, annivamour:.18, couple:.17, weekend:.13, dinerspecial:.2, nouvelle:.17, parrain:.16, babyshower:.13, repasfam:.16, evc:.2, cremaillere:.16, soiree:.2, voyage:.16, journeesurprise:.18, voyagesurprise:.18};
+const FIL_A = {base:.19, amour:.19, maman:.2, papa:.195, amis:.2, fete:.2, mystere:.135, halloween:.18, noel:.14, reveillon:.15, galette:.205, valentin:.19, paques:.215, meres:.2, peres:.2, musique:.205, date:.195, monanniv:.19, annivfam:.195, temoin:.195, fetesurprise:.2, annivamour:.195, couple:.19, weekend:.2, dinerspecial:.2, nouvelle:.195, parrain:.2, babyshower:.205, repasfam:.2, evc:.2, cremaillere:.2, soiree:.2, voyage:.2, journeesurprise:.19, voyagesurprise:.195};
 for(const [k, v] of Object.entries(FIL)) if(SCENES[k]){ SCENES[k].fil = v; SCENES[k].fa = FIL_A[k]; }
 for(const sc of Object.values(SCENES)){ sc.sign=sepText(sc.sign); sc.wall=sepText(sc.wall); }
-oseLoaded("scenes", "db93c1dd59");
+oseLoaded("scenes", "ccbe65a613");

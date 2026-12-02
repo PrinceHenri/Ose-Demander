@@ -6327,7 +6327,7 @@ titre("78. Filigranes des cartes");
     assert.ok(/const FIL_CREATION = \.75;/.test(ix), "création plus pâle");
     for(const k of cles){
       const v = THEME_CSS[k], a = FA[k];
-      assert.ok(a >= .12 && a <= .2, `${k} : opacité ${a}`);
+      assert.ok(a >= .12 && a <= .22, `${k} : opacité ${a}`);
       exige(`${k} : texte atténué sur le trait`, v.muted, mel(v.surface, v.ink, a), 4.5);
       exige(`${k} : texte atténué sur la touche`, v.muted, mel(v.surface, v.accent, a * .6), 4.5);
       exige(`${k} : encre sur le trait`, v.ink, mel(v.surface, v.ink, a), 4.5);
