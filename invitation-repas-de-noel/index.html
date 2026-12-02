@@ -19,7 +19,7 @@
 <meta property="og:description" content="Invite tes proches au repas de Noël avec une invitation animée à envoyer par message : un sapin qui s&#39;illumine, un bouton Non qui résiste. Gratuit, sans compte.">
 <meta property="og:image" content="https://osedemander.fr/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#F8EEE2">
+<meta name="theme-color" content="#123A2A">
 <link rel="icon" type="image/png" sizes="64x64" href="/icons/favicon-64.png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -41,8 +41,8 @@
   --hand:"Caveat", "Comic Sans MS", cursive;
   --r:18px;
 }
-[data-theme="noel"]{--bg:#F8EEE2;--ink:#123B2A;--muted:#4E6A5C;--line:#E6CDB8;--accent:#D7263D;--soft:#FFF8F0;--accent-text:#D3213A;--accent-btn:#D7263D;--accent-seal:#E73A4A;
-  --pattern:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cpath d='M22 14v16M15 18l14 8M15 26l14-8' stroke='%237FA6BC' stroke-opacity='.35' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='66' cy='64' r='3' fill='%23D7263D' fill-opacity='.18'/%3E%3C/svg%3E");}
+[data-theme="noel"]{--bg:#123A2A;--surface:#1A4A37;--ink:#FFF4E6;--muted:#C7D8CC;--line:#3B6B55;--accent:#E8424F;--accent-ink:#FFFFFF;--soft:#164231;--accent-text:#FE8D8C;--accent-btn:#DB3545;--accent-seal:#E8424F;--sapin:#2E8A5A;--or:#F2C24E;
+  --pattern:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cpath d='M22 14v16M15 18l14 8M15 26l14-8' stroke='%23FFF4E6' stroke-opacity='.22' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='66' cy='64' r='3' fill='%23F2C24E' fill-opacity='.35'/%3E%3C/svg%3E");}
 #scene{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:var(--bg)}
 #scene:empty{display:none}
 #scene svg{display:block}
@@ -62,6 +62,9 @@
 .sg-acc{fill:var(--accent)}
 .sg-surf{fill:var(--surface)}
 .sg-soft{fill:var(--soft)}
+.sg-sapin{fill:var(--sapin,var(--ink))}
+.sg-or{fill:var(--or,var(--accent))}
+.sg-orline{fill:none;stroke:var(--or,var(--line));stroke-width:3.5;stroke-linecap:round}
 .sg-lin{fill:var(--line)}
 .sg-out{stroke:var(--ink);stroke-width:3;stroke-linejoin:round}
 .sg-wire{fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
@@ -283,12 +286,12 @@ h2,.handnote,.question,.lead{text-wrap:balance}
 <header class="top"><a class="logo" href="/">Ose Demander<span class="q" aria-hidden="true">?</span></a></header>
 <main id="contenu">
 <section class="panel hero">
-<div class="scene-sign anim-n" aria-hidden="true"><svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg" focusable="false"><path class="sg-ink sg-out" d="M84 20L130 76H112L146 116H126L162 154H6L42 116H22L56 76H38Z"/><rect class="sg-lin sg-out" x="74" y="154" width="20" height="14"/>
-      <path class="sg-lline" d="M58 70q30 14 56 0M44 108q42 18 84 0M30 146q56 16 110 0"/>
-      <circle class="sg-lamp sg-acc sg-out" style="animation-delay:0s" cx="66" cy="74" r="6"/><circle class="sg-lamp sg-surf sg-out" style="animation-delay:0.4s" cx="98" cy="76" r="6"/><circle class="sg-lamp sg-acc sg-out" style="animation-delay:0.8s" cx="52" cy="112" r="6"/><circle class="sg-lamp sg-surf sg-out" style="animation-delay:1.2000000000000002s" cx="86" cy="118" r="6"/><circle class="sg-lamp sg-acc sg-out" style="animation-delay:1.6s" cx="118" cy="112" r="6"/><circle class="sg-lamp sg-surf sg-out" style="animation-delay:2s" cx="40" cy="150" r="6"/><circle class="sg-lamp sg-acc sg-out" style="animation-delay:2.4000000000000004s" cx="84" cy="156" r="6"/><circle class="sg-lamp sg-surf sg-out" style="animation-delay:2.8000000000000003s" cx="128" cy="150" r="6"/>
-      <path class="sg-surf sg-out sg-glow" d="M84 2l5 10 11 2-8 8 2 11-10-5-10 5 2-11-8-8 11-2z"/>
-      <rect class="sg-acc sg-out" x="118" y="140" width="40" height="34" rx="2"/><path class="sg-surf" d="M134 141h8v32h-8z"/>
-      <rect class="sg-soft sg-out" x="14" y="150" width="32" height="24" rx="2"/><path class="sg-acc" d="M27 151h6v22h-6z"/>
+<div class="scene-sign anim-n" aria-hidden="true"><svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg" focusable="false"><path class="sg-sapin sg-out" d="M84 20L130 76H112L146 116H126L162 154H6L42 116H22L56 76H38Z"/><rect class="sg-lin sg-out" x="74" y="154" width="20" height="14"/>
+      <path class="sg-orline" d="M58 70q30 14 56 0M44 108q42 18 84 0M30 146q56 16 110 0"/>
+      <circle class="sg-lamp sg-acc sg-out" style="animation-delay:0s" cx="66" cy="74" r="8.5"/><circle class="sg-ink" opacity=".8" cx="63" cy="71" r="2.2"/><circle class="sg-lamp sg-or sg-out" style="animation-delay:0.4s" cx="98" cy="76" r="8.5"/><circle class="sg-ink" opacity=".8" cx="95" cy="73" r="2.2"/><circle class="sg-lamp sg-acc sg-out" style="animation-delay:0.8s" cx="52" cy="112" r="8.5"/><circle class="sg-ink" opacity=".8" cx="49" cy="109" r="2.2"/><circle class="sg-lamp sg-ink sg-out" style="animation-delay:1.2000000000000002s" cx="86" cy="118" r="8.5"/><circle class="sg-ink" opacity=".8" cx="83" cy="115" r="2.2"/><circle class="sg-lamp sg-acc sg-out" style="animation-delay:1.6s" cx="118" cy="112" r="8.5"/><circle class="sg-ink" opacity=".8" cx="115" cy="109" r="2.2"/><circle class="sg-lamp sg-or sg-out" style="animation-delay:2s" cx="40" cy="150" r="8.5"/><circle class="sg-ink" opacity=".8" cx="37" cy="147" r="2.2"/><circle class="sg-lamp sg-acc sg-out" style="animation-delay:2.4000000000000004s" cx="84" cy="156" r="8.5"/><circle class="sg-ink" opacity=".8" cx="81" cy="153" r="2.2"/><circle class="sg-lamp sg-ink sg-out" style="animation-delay:2.8000000000000003s" cx="128" cy="150" r="8.5"/><circle class="sg-ink" opacity=".8" cx="125" cy="147" r="2.2"/>
+      <path class="sg-or sg-out sg-glow" d="M84 2l5 10 11 2-8 8 2 11-10-5-10 5 2-11-8-8 11-2z"/>
+      <rect class="sg-acc sg-out" x="118" y="140" width="40" height="34" rx="2"/><path class="sg-or" d="M134 141h8v32h-8z"/>
+      <rect class="sg-or sg-out" x="14" y="150" width="32" height="24" rx="2"/><path class="sg-acc" d="M27 151h6v22h-6z"/>
       <path class="sg-wire" d="M246 120v56"/><rect class="sg-ink" x="183" y="47" width="136" height="78" rx="8"/><rect class="sg-surf sg-out" x="178" y="42" width="136" height="78" rx="8"/><text class="sg-text" x="246" y="74" font-size="20" text-anchor="middle">Il reste une</text> <text class="sg-text" x="246" y="102" font-size="20" text-anchor="middle">place à table</text> </svg></div>
 <h1>Une invitation au repas de Noël, pleine de chaleur</h1>
 <p class="lead">Le repas de Noël se prépare souvent des semaines à l&#39;avance&nbsp;: qui vient, à quelle heure, qui apporte la bûche. Une jolie invitation rend l&#39;annonce plus festive. Avec Ose Demander, tu la crées en quelques minutes&nbsp;: l&#39;enveloppe s&#39;ouvre, la question apparaît, et chaque personne répond en un clic.</p>
@@ -314,7 +317,7 @@ h2,.handnote,.question,.lead{text-wrap:balance}
 <section class="panel hero"><h2>Ton repas de Noël commence ici</h2><p class="cta"><a class="btn" href="/#modele=noel">Créer mon invitation</a></p></section>
 </main>
 </div>
-<footer class="site-foot" style="--f-acc:#F14351">
+<footer class="site-foot" style="--f-acc:#EF4955">
   <div class="sf-in">
     <div class="sf-brand"><a class="logo" href="/">Ose Demander<span class="q" aria-hidden="true">?</span></a><p>Des invitations animées à envoyer par message. Gratuit, sans compte, sans pub.</p></div>
     <nav class="sf-col" aria-labelledby="sfSite"><h2 id="sfSite">Ose Demander</h2><ul><li><a href="/#choisir">Créer une invitation</a></li><li><a href="/#exemple">Voir un exemple</a></li><li><a href="/#mes-invitations">Mes invitations</a></li><li><a href="/#installer">Installer l'appli</a></li></ul></nav>

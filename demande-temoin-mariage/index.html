@@ -41,7 +41,7 @@
   --hand:"Caveat", "Comic Sans MS", cursive;
   --r:18px;
 }
-[data-theme="temoin"]{--bg:#F4F2EC;--ink:#1F2A36;--muted:#56606B;--line:#DDD7C6;--accent:#C9A227;--accent-ink:#1F2A36;--soft:#FAF9F5;--accent-text:#876A06;--accent-btn:#C9A227;--accent-seal:#C9A227;
+[data-theme="temoin"]{--bg:#F4F2EC;--ink:#1F2A36;--muted:#535D68;--line:#DDD7C6;--accent:#C9A227;--accent-ink:#1F2A36;--soft:#FAF9F5;--accent-text:#876A06;--accent-btn:#C9A227;--accent-seal:#C9A227;
   --pattern:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Ccircle cx='20' cy='24' r='7' fill='none' stroke='%23C9A227' stroke-opacity='.3' stroke-width='2'/%3E%3Ccircle cx='28' cy='24' r='7' fill='none' stroke='%23C9A227' stroke-opacity='.3' stroke-width='2'/%3E%3C/svg%3E");}
 #scene{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:var(--bg)}
 #scene:empty{display:none}
@@ -62,6 +62,9 @@
 .sg-acc{fill:var(--accent)}
 .sg-surf{fill:var(--surface)}
 .sg-soft{fill:var(--soft)}
+.sg-sapin{fill:var(--sapin,var(--ink))}
+.sg-or{fill:var(--or,var(--accent))}
+.sg-orline{fill:none;stroke:var(--or,var(--line));stroke-width:3.5;stroke-linecap:round}
 .sg-lin{fill:var(--line)}
 .sg-out{stroke:var(--ink);stroke-width:3;stroke-linejoin:round}
 .sg-wire{fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
