@@ -175,9 +175,10 @@ const Fond = (() => {
     const sx=doc ? scrollX : 0, sy=doc ? scrollY : 0, out=[];
     const pose=e=>{ const r=e.getBoundingClientRect(); if(r.width>2 && r.height>2) out.push([r.left+sx-m, r.top+sy-m, r.right+sx+m, r.bottom+sy+m]); };
     if(!feuilles) $$(CONTENANTS).forEach(pose);
-    $$(".demo-ticket").forEach(e=>{ const r=e.getBoundingClientRect(); out.push([r.left+sx-m, r.top+sy-80, r.right+sx+m, r.top+sy]); }); // place de Lilas, perché sur le billet
-    // canvas (feuilles) : un bouton à fond opaque cache déjà les « ? » qui passent dessous ; seuls les textes posés sur le fond comptent
-    $$(FEUILLES).forEach(e=>{ if(!e.closest(CONTENANTS) && !e.closest("#fond-motifs") && !(feuilles && getComputedStyle(e).backgroundColor.startsWith("rgb("))) pose(e); });
+    if(!feuilles) $$(".demo-ticket").forEach(e=>{ const r=e.getBoundingClientRect(); out.push([r.left+sx-m, r.top+sy-80, r.right+sx+m, r.top+sy]); }); // place de Lilas, perché sur le billet
+    // canvas (feuilles) : un bouton à fond opaque ou un chaton cache déjà les « ? » qui passent dessous ; seuls les textes posés sur le fond
+    // comptent (l'espace entre le texte et la carte du chat reste libre pour eux)
+    $$(FEUILLES).forEach(e=>{ if(!e.closest(CONTENANTS) && !e.closest("#fond-motifs") && !(feuilles && (getComputedStyle(e).backgroundColor.startsWith("rgb(") || e.matches(".mc-chat,[class*='mc-zone'],[class*='mc-duo']")))) pose(e); });
     return out;
   }
   const libre=(b, Z)=>!Z.some(z=>b[0]<z[2] && b[2]>z[0] && b[1]<z[3] && b[3]>z[1]);
@@ -2317,4 +2318,4 @@ async function importHistory(file){
   toast(msg);
 }
 
-oseLoaded("creer", "5111650e30");
+oseLoaded("creer", "04fe3b0d8b");

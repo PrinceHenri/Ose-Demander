@@ -6386,7 +6386,7 @@ titre("79. Fond de l'accueil et des écrans de création en Lilas");
     const media = css.slice(css.indexOf("@media (min-width:760px){"), css.indexOf("\n}", css.indexOf("@media (min-width:760px){")));
     assert.ok(media.includes(".fd-aur i{will-change:transform}") && media.includes("#scene.anim-n .fd-b1{animation:aurore1") && !/will-change/.test(css.replace(media, "")), "téléphone : aurore immobile, sans calques plus grands que l'écran (dérive et calques sur grand écran seulement)");
     assert.ok(cr.includes('addEventListener("resize", ()=>{ if(innerWidth===largeur) return;'), "barre d'adresse du téléphone (hauteur seule) : les autocollants ne sont pas reposés");
-    assert.ok(cr.includes('!(feuilles && getComputedStyle(e).backgroundColor.startsWith("rgb("))'), "canvas : les boutons opaques cachent déjà les « ? », seuls les textes posés sur le fond sont protégés");
+    assert.ok(cr.includes('!(feuilles && (getComputedStyle(e).backgroundColor.startsWith("rgb(") || e.matches(".mc-chat,') && cr.includes('if(!feuilles) $$(".demo-ticket")'), "canvas : boutons opaques et chatons cachent déjà les « ? », seuls les textes posés sur le fond sont protégés (espace entre le texte et la carte du chat libre)");
     const Fond = PAGE.lire("Fond"), el = { className: "", innerHTML: "" };
     Fond.scene(el, "home", "0"); assert.equal(el.className, "scene-home fd-home anim-0", "« Aucune » : aurore immobile");
     Fond.scene(el, "calme", "n"); assert.equal(el.className, "fd-calme"); assert.ok(!el.innerHTML.includes("fd-aur"), "écrans de création : dégradé seul, sans aurore");
