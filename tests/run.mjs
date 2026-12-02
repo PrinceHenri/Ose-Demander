@@ -834,17 +834,19 @@ await test("Création : scène atténuée pendant la saisie, entière sur l'aper
   for(const t of L.THEMES){
     Object.assign(S, { step: "home", theme: t.id, from: "Alex", to: "Sam", link: "", anim: "n" });
     PAGE.lire("renderCreator")();
-    assert.equal(sceneZone.className, "scene-home", `${t.name}, accueil : sa propre scène`);
-    assert.equal(sceneZone.innerHTML, PAGE.lire("HOME_SCENE"));
+    // Accueil : son fond (dégradé, aurore, voile de catégorie) ; écrans en Lilas : fond calme (section 79)
+    assert.equal(sceneZone.className, "scene-home fd-home anim-n", `${t.name}, accueil : son propre fond`);
+    assert.ok(sceneZone.innerHTML.includes('class="fd-aur"') && sceneZone.innerHTML.includes('class="hs-tint"'), `${t.name}, accueil : aurore et voile`);
     S.step = 1; PAGE.lire("renderCreator")();
-    assert.equal(sceneZone.className, "scene-base dim", `${t.name}, étape 1 (choix du modèle) : thème de base, même après un retour`);
+    assert.equal(sceneZone.className, "fd-calme", `${t.name}, étape 1 (choix du modèle) : fond calme Lilas, même après un retour`);
     for(const step of [2, 3]){
       S.step = step; PAGE.lire("renderCreator")();
+      if(t.id === "base"){ assert.equal(sceneZone.className, "fd-calme", `Lilas, étape ${step} : fond calme`); continue; }
       assert.equal(sceneZone.className, `scene-${t.id} dim`, `${t.name}, étape ${step} : scène atténuée`);
       assert.equal(sceneZone.innerHTML, SCENES[t.id].wall);
     }
     S.step = 4; PAGE.lire("renderCreator")();
-    assert.equal(sceneZone.className, `scene-${t.id}`, `${t.name}, aperçu : scène entière, comme pour la personne invitée`);
+    assert.equal(sceneZone.className, t.id === "base" ? "fd-calme" : `scene-${t.id}`, `${t.name}, aperçu : scène entière (fond calme en Lilas)`);
     const h = app(), pv = h.slice(h.indexOf('class="pv-stage"'));
     assert.ok(h.includes('class="pv-stage"'), `${t.name} : l'aperçu montre la scène`);
     assert.ok(pv.includes(`<div class="scene-sign anim-n" aria-hidden="true">${SCENES[t.id].sign}</div>`), `${t.name} : élément vedette identique`);
@@ -922,15 +924,16 @@ await test("Scène de l'accueil : couleur de la catégorie au survol, au focus e
   const voiles = [...PAGE.lire("HOME_CATS").map(c => ({cat: c.cat, teinte: PAGE.lire("TEINTE_FAMILLE")[c.cat] || L.THEMES.find(t => t.id === c.theme).a})),
     ...L.THEMES.filter(t => t.season).map(t => ({cat: t.name, teinte: PAGE.lire("TEINTE_SAISON")[t.id] || t.a}))];
   assert.ok(voiles.length >= 13, "catégories et saisons");
-  // reflets bien distincts (distance OKLab) : entre familles, et de chaque saison à chaque famille (une seule saison affichée à la fois)
+  // reflets bien distincts (distance OKLab) : entre familles (≥ 0,07), et pour chaque saison, de chaque famille et de chaque autre saison (≥ 0,11)
   const lin = v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
   const oklab = h => { const [r, g, b] = [1, 3, 5].map(i => lin(parseInt(h.slice(i, i + 2), 16)));
     const l = Math.cbrt(.4122214708 * r + .5363015252 * g + 5.14459929e-2 * b), m = Math.cbrt(.2119034982 * r + .6806995451 * g + .1073969566 * b), s = Math.cbrt(8.83024619e-2 * r + .2817188376 * g + .6299787005 * b);
     return [.2104542553 * l + .793617785 * m - 4.0720468e-3 * s, 1.9779984951 * l - 2.428592205 * m + .4505937099 * s, 2.59040371e-2 * l + .7827717662 * m - .808675766 * s]; };
   const ecart = (a, b) => { const x = oklab(a), y = oklab(b); return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]); };
   const nf = PAGE.lire("HOME_CATS").length;
-  for(let i = 0; i < voiles.length; i++) for(let j = i + 1; j < Math.min(voiles.length, i < nf ? voiles.length : nf); j++)
-    assert.ok(ecart(voiles[i].teinte, voiles[j].teinte) >= .07, `reflets trop proches : ${voiles[i].cat} et ${voiles[j].cat}`);
+  assert.deepEqual(Object.keys(PAGE.lire("TEINTE_SAISON")).sort(), L.THEMES.filter(t => t.season).map(t => t.id).sort(), "une couleur de reflet choisie pour chaque saison");
+  for(let i = 0; i < voiles.length; i++) for(let j = i + 1; j < voiles.length; j++)
+    assert.ok(ecart(voiles[i].teinte, voiles[j].teinte) >= (j < nf ? .07 : .11), `reflets trop proches : ${voiles[i].cat} et ${voiles[j].cat}`);
   for(const cat of voiles){
     const teinte = cat.teinte;
     for(const t of L.THEMES){ const v = THEME_CSS[t.id];
@@ -6356,6 +6359,81 @@ titre("78. Filigranes des cartes");
     assert.ok(env && cr.includes(`const NOEL_TRAIT="${env[1]}", NOEL_PAPIER="${env[2]}";`) && cr.includes('if(th==="noel") col={...col, ink:NOEL_TRAIT, surface:NOEL_PAPIER};') && cr.includes('trait:th==="noel" ? NOEL_TRAIT : t.i'), "enveloppe de Noël identique dans la page et dans les images");
     const u = PAGE.lire("filURL");
     assert.equal(typeof u, "function");
+  });
+}
+
+/* =========================================================
+   79. Fond de l'accueil et des écrans de création en Lilas (skill § 7, exception du fond)
+   ========================================================= */
+titre("79. Fond de l'accueil et des écrans de création en Lilas");
+{
+  const cr = readFileSync(RACINE + "app/creer.js", "utf8").replace(/\r\n/g, "\n"), css = readFileSync(RACINE + "app/creer.css", "utf8").replace(/\r\n/g, "\n");
+  const ix = readFileSync(RACINE + "index.html", "utf8").replace(/\r\n/g, "\n");
+  const fondCss = css.split("\n").filter(l => /fd-|fm-|fond-motifs/.test(l) && !l.startsWith("/*")).join("\n");
+  const hex6 = c => "#" + c.map(v => Math.round(v).toString(16).padStart(2, "0")).join("");
+  const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const sur = (c, a, fond) => c.map((v, i) => v * a + fond[i] * (1 - a)); // c de transparence a posé sur fond
+  await test("Accueil : dégradé et aurore en dégradés radiaux, jamais de filtre de flou ; seul transform est animé, en anim-n et anim-d", () => {
+    assert.ok(!/filter|blur/.test(fondCss), "aucun filtre de flou");
+    for(const b of ["fd-b1", "fd-b2", "fd-b3"]) assert.ok(new RegExp(`\\.${b}::before\\{[^}]*background:radial-gradient\\(closest-side,rgba`).test(css), `${b} : dégradé radial`);
+    assert.ok(/--fd-accueil:linear-gradient\(/.test(css) && /--fd-calme:linear-gradient\(/.test(css), "dégradés lilas -> pêche");
+    for(const [, sel] of fondCss.matchAll(/([^{}\n]+)\{[^}]*animation:/g)) assert.ok(/#scene\.anim-(n|d) /.test(sel), `${sel} : animation hors des niveaux`);
+    for(const k of ["aurore1", "aurore2", "aurore3"]){
+      const kf = ix.match(new RegExp(`@keyframes ${k}\\{to\\{([^}]*)\\}\\}`));
+      assert.ok(kf && /^transform:[^;]*$/.test(kf[1]), `${k} : transform seulement`);
+    }
+    assert.ok(/#scene\.anim-d \.fd-b1\{animation:aurore1 76s/.test(css), "plus lente en Discrètes");
+    const Fond = PAGE.lire("Fond"), el = { className: "", innerHTML: "" };
+    Fond.scene(el, "home", "0"); assert.equal(el.className, "scene-home fd-home anim-0", "« Aucune » : aurore immobile");
+    Fond.scene(el, "calme", "n"); assert.equal(el.className, "fd-calme"); assert.ok(!el.innerHTML.includes("fd-aur"), "écrans de création : dégradé seul, sans aurore");
+    assert.ok(CSS.includes("@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}"), "moins de mouvement : fond fixe");
+  });
+  await test("Lisibilité : encre et texte atténué ≥ 4,5:1 sur le dégradé, au cœur des taches, et dans la lueur de chaque catégorie (deux taches recouvertes)", () => {
+    const stops = g => [...css.match(new RegExp(`--${g}:linear-gradient\\(([^)]*)\\)`))[1].matchAll(/#[0-9A-F]{6}/gi)].map(m => rgb(m[0]));
+    const acc = stops("fd-accueil"), calme = stops("fd-calme");
+    const taches = ["fd-b1", "fd-b2", "fd-b3"].map(b => { const m = css.match(new RegExp(`\\.${b}::before\\{[^}]*rgba\\((\\d+),(\\d+),(\\d+),([.\\d]+)\\)`)); return [[+m[1], +m[2], +m[3]], +m[4]]; });
+    // Lueur : 3 taches de la couleur de la catégorie ; deux taches peuvent se recouvrir (pire relevé : 13,5 % pour 9 % par tache ; compté comme 1,6 tache à plein)
+    const lueur = +css.match(/#scene\.fd-home\.tinted \.fd-aur i::after\{opacity:([.\d]+)\}/)[1], voile = 1 - Math.pow(1 - lueur, 1.6);
+    assert.ok(/#scene\.fd-home\.tinted \.fd-aur i::before\{opacity:0\}/.test(css) && /#scene\.fd-home \.hs-tint\{display:none\}/.test(css), "taches roses effacées, voile uniforme remplacé par la lueur");
+    const teintes = [...new Set([...L.THEMES.map(t => t.a), ...[...cr.matchAll(/const TEINTE_(?:SAISON|FAMILLE) = \{([^}]*)\}/g)].flatMap(m => m[1].match(/#[0-9A-F]{6}/gi))])];
+    assert.ok(teintes.length > 20 && lueur <= .09, "lueur relevée");
+    const { ink, muted } = THEME_CSS.base;
+    for(const f of [...acc, ...calme]) { exige("encre sur le dégradé", ink, hex6(f), 4.5); exige("texte atténué sur le dégradé", muted, hex6(f), 4.5); }
+    for(const [c, a] of taches) for(const f of acc) exige("texte atténué au cœur d'une tache", muted, hex6(sur(c, a, f)), 4.5);
+    for(const f of acc) for(const t of teintes) exige(`texte atténué dans la lueur ${t}`, muted, hex6(sur(rgb(t), voile, f)), 4.5);
+  });
+  await test("Autocollants : aplats, contour encre et ombre dure ; zones interdites (logo, titres, textes, boutons, billet, cartes, chatons)", () => {
+    const mod = cr.slice(cr.indexOf("const Fond = (() => {"), cr.indexOf("})();", cr.indexOf("const Fond = (() => {")));
+    assert.ok(mod.length > 2000 && !/blur|filter|Gradient|gradient/.test(mod), "aplats seulement, aucun flou");
+    assert.ok(mod.includes('transform="translate(${d} ${d})" fill="${INK}"') && mod.includes('stroke="${INK}" stroke-width="${o}"'), "ombre dure décalée et contour encre");
+    for(const z of [".logo", "h1", "p", ".btn", "button", ".ticket", ".home-card", ".panel", ".site-foot", ".mc-chat", ".mc-logo", ".mca-bulle"]) assert.ok(new RegExp(`(CONTENANTS|FEUILLES)="[^"]*${z.replace(".", "\\.")}[,"]`).test(mod), `zone interdite : ${z}`);
+    assert.ok(mod.includes("place de Lilas"), "place réservée de Lilas au-dessus du billet");
+    assert.ok(mod.includes("if(!libre(b, Z) || !libre(b, pris)) return false;"), "jamais posé sur une zone");
+    assert.ok(/#fond-motifs\{position:absolute;[^}]*pointer-events:none/.test(css), "couche dans la page, jamais touchable");
+    const S = PAGE.lire("S"); Object.assign(S, { step: "home", theme: "base", anim: "n" }); PAGE.lire("renderCreator")();
+    assert.ok(PAGE.zones["#app"].innerHTML.startsWith('<div id="fond-motifs" aria-hidden="true"></div>'), "accueil : couche des autocollants");
+    S.step = 1; PAGE.lire("renderCreator")();
+    assert.ok(PAGE.zones["#app"].innerHTML.startsWith('<div id="fond-motifs" class="fm-calme" aria-hidden="true"></div>'), "étape 1 : autocollants discrets");
+    Object.assign(S, { step: 2, theme: "amour" }); PAGE.lire("renderCreator")();
+    assert.ok(!PAGE.zones["#app"].innerHTML.includes("fond-motifs"), "autre thème : la scène du thème, sans autocollants");
+  });
+  await test("Canvas Decor : les « ? » de l'accueil passent au trait et s'effacent près des zones ; la personne invitée en Lilas ne change pas", () => {
+    const D = PAGE.lire("DECOR");
+    assert.ok(D.accueil.trait && D.accueil.zones && D.accueil.move === D.base.move && D.accueil.shape === D.base.shape, "mêmes « ? » qui montent, au trait");
+    assert.deepEqual(D.base.cols, ["#E83F86", "#1F1546", "#A893EE"], "Lilas de la personne invitée inchangé");
+    assert.ok(ix.includes('Decor.set(scene==="home" || scene==="calme" ? "accueil" : id||"base", lv);'), "accueil et écrans en Lilas seulement");
+    assert.ok(ix.includes("if(Z.length){ a*=zoneFade(p); if(a<.01) continue; }"), "jamais dessiné sur une zone");
+    assert.ok(ix.includes("qSpriteT(teinteQ||col)") && /el\.classList\.remove\("tinted"\);\n  Decor\.teinte\(c\);/.test(ix), "reflet : les « ? » prennent la couleur de la catégorie, puis reprennent les leurs");
+    for(const cl of ['class="fm-c" fill="${RABAT}"', 'class="fm-s" fill="none" stroke="${col}"', 'class="fm-c" fill="${BOITE}"']) assert.ok(cr.includes(cl), "autocollants : couleur reprise par le reflet, " + cl);
+    assert.ok(/#scene\.tinted ~ #app \.fm-c\{fill:var\(--tint\)\}/.test(css), "reflet sur les autocollants");
+    assert.ok(cr.includes("Decor.zones(modeNow ? ()=>zones(true, 10) : null);"), "zones fournies par Fond (coordonnées de la page), retirées ailleurs");
+    assert.ok(ix.includes("zx=scrollX; zy=scrollY;") && !ix.includes('addEventListener("scroll",()=>{ zoneSale'), "défilement : zones décalées, jamais relues à chaque image");
+    ouvrir(INV({ th: "base" })); PAGE.lire("renderEnvelope")();
+    assert.equal(sceneZone.className, "scene-base", "invitation en Lilas : sa scène habituelle");
+  });
+  await test("Pages statiques : gardent la scène habituelle de l'accueil (règles du fond de l'appli exclues)", () => {
+    assert.ok(readFileSync(RACINE + "outils/pages.mjs", "utf8").includes(":hover|\\.fd-/.test(sel(b))"), "règles .fd- exclues");
+    for(const f of ["404.html", "invitation-anniversaire/index.html"]) assert.ok(!readFileSync(RACINE + f, "utf8").includes("fd-"), f);
   });
 }
 

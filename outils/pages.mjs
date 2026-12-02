@@ -58,7 +58,7 @@ const B = blocs(CSS), sel = b => b.slice(0, b.indexOf("{")).trim();
 function cssPage(theme){
   const polices = B.filter(b => sel(b) === "@font-face").map(b => b.replace(/url\("fonts\//g, 'url("/fonts/'));
   const couleurs = B.filter(b => sel(b) === ":root,[data-theme]" || sel(b) === `[data-theme="${theme}"]`);
-  const scene = B.filter(b => !b.startsWith("@") && /#scene|\.scene-sign|\.sg-|\.sc-|\.hs-/.test(sel(b)) && !/\.mini|\.pv-|\.thumb|\.dim|\.tinted|scene-home \.sc|:hover/.test(sel(b)));
+  const scene = B.filter(b => !b.startsWith("@") && /#scene|\.scene-sign|\.sg-|\.sc-|\.hs-/.test(sel(b)) && !/\.mini|\.pv-|\.thumb|\.dim|\.tinted|scene-home \.sc|:hover|\.fd-/.test(sel(b))); // .fd- : fond de l'appli (app/creer.css), pas des pages statiques
   const pied = cssPied();
   const utilisees = new Set(scene.flatMap(b => [...b.matchAll(/animation:([a-z0-9-]+)/g)].map(m => m[1])));
   const images = B.filter(b => b.startsWith("@keyframes") && utilisees.has(b.match(/@keyframes\s+([a-z0-9-]+)/)[1]));

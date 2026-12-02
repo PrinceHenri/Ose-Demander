@@ -1,7 +1,7 @@
 /* Ose Demander — service worker
    Rend le site installable et utilisable hors connexion.
    Pour publier une mise à jour importante, change simplement la version ci-dessous. */
-const VERSION = "ose-v67";
+const VERSION = "ose-v68";
 const CORE = [
   "./",
   "./index.html",
@@ -17,7 +17,7 @@ const CORE = [
   // Fichiers chargés à part par index.html : l'empreinte de leur contenu (?v=) est écrite par node outils/csp.mjs.
   // Gardés dès l'installation : une invitation ouverte une fois s'affiche sans réseau, scènes comprises.
   "./app/scenes.js?v=58f19c207f",
-  "./app/creer.js?v=8336f89a70",
+  "./app/creer.js?v=8dac61409a",
   "./app/demo.js?v=d7cad7a9e1",
   "./app/scanner.js?v=e0a728b274",
   "./app/story.js?v=8941d5c67a",
@@ -44,7 +44,7 @@ const CORE = [
   "./app/mascotte-reveillon.js?v=bfe3ce99d4",
   "./app/mascotte-neutre.js?v=639426aca2",
   "./app/mascotte-noel.js?v=333cca8d65",
-  "./app/creer.css?v=b01bea656f",
+  "./app/creer.css?v=ced84f176d",
   "./lang/en.json?v=9dadf92c73"
 ];
 

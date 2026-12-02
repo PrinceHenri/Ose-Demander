@@ -153,9 +153,111 @@ const TEMPLATES = [
 const INTROS = Object.fromEntries(Object.entries(INTRO_OCC).map(([o,c])=>[o, LINK_INTRO[c]]));
 /* Reflet de la scène de l'accueil au survol du bandeau de saison : une couleur du thème de saison qui ne ressemble à aucune famille
    (l'accent de ces thèmes est trop proche d'Amour, Amis ou Surprise, affichées juste en dessous) ; sinon l'accent du thème */
-const TEINTE_SAISON = {noel:"#2E8A5A", valentin:"#9E1A3C", meres:"#8E3B6E", musique:"#1C9AA6", paques:"#5E9E35"};
+// Une couleur par saison, distincte des familles ET des autres saisons (banc : écart OKLab ≥ 0,11)
+const TEINTE_SAISON = {halloween:"#FF8C2A", noel:"#1E7A46", reveillon:"#E6C200", galette:"#8B5A2B", valentin:"#9E1A3C", paques:"#5FC25A", meres:"#E86FB0", peres:"#26408B", musique:"#14B8C8"};
 // Reflet d'une famille quand l'accent de son thème ressemble trop à une autre (Surprise : bleu, le fond de son thème, au lieu du rose proche d'Amour)
 const TEINTE_FAMILLE = {Surprise:"#2F7FD8"};
+/* ---------- Fond de l'accueil et des écrans de création en Lilas (skill ose-design § 2 bis et § 7, exception du fond) ----------
+   #scene : dégradé lilas -> pêche ; accueil : plus une aurore (trois taches en dégradé radial, jamais de filtre de flou) qui dérive
+   très lentement (transform seulement, immobile en « Aucune » et avec « moins de mouvement »), et le voile de couleur d'une catégorie
+   (tintScene, inchangé ; l'aurore s'atténue alors à 40 % pour garder le texte atténué ≥ 4,5:1).
+   #fond-motifs : autocollants immobiles (contour encre, ombre dure), posés dans la page, hors des zones interdites :
+   rien derrière le logo, un titre, un texte, un bouton, un billet, une carte ou un chaton (Fond.zones). Le canvas Decor
+   (« ? » qui montent et s'écartent du pointeur) reçoit les mêmes zones. */
+const Fond = (() => {
+  const INK="#1F1546", ROSE="#FFB8CE", RABAT="#FFC6D8", JAUNE="#F2C14E", MENTHE="#5CCBA8", BOITE="#E6DDFF", JOUE="#F07AA2";
+  const CONTENANTS=".ticket,.panel,.home-card,.season,.site-foot,.lang-suggest,.sheet-card,.orga-box,.home-actions";
+  const FEUILLES=".logo,.top-actions>*,.retour,h1,h2,h3,p,label,legend,.btn,button,a,input,select,textarea,.mc-chat,.mc-logo,[class*='mc-zone'],[class*='mc-duo'],.mca-bulle";
+  /* Zones interdites : contenants opaques entiers, puis chaque texte ou commande hors d'un contenant ; marge de m px.
+     doc = coordonnées de la page (autocollants), sinon de l'écran (canvas Decor) */
+  function zones(doc, m=12){
+    const sx=doc ? scrollX : 0, sy=doc ? scrollY : 0, out=[];
+    const pose=e=>{ const r=e.getBoundingClientRect(); if(r.width>2 && r.height>2) out.push([r.left+sx-m, r.top+sy-m, r.right+sx+m, r.bottom+sy+m]); };
+    $$(CONTENANTS).forEach(pose);
+    $$(".demo-ticket").forEach(e=>{ const r=e.getBoundingClientRect(); out.push([r.left+sx-m, r.top+sy-80, r.right+sx+m, r.top+sy]); }); // place de Lilas, perché sur le billet
+    $$(FEUILLES).forEach(e=>{ if(!e.closest(CONTENANTS) && !e.closest("#fond-motifs")) pose(e); });
+    return out;
+  }
+  const libre=(b, Z)=>!Z.some(z=>b[0]<z[2] && b[2]>z[0] && b[1]<z[3] && b[3]>z[1]);
+
+  /* Autocollants : forme dans une boîte de 100, contour encre de 2 px et ombre dure de 3 px quelle que soit la taille */
+  function sticker(s, corps, extra=""){
+    const k=s/116, o=(2/k).toFixed(1), d=(3/k).toFixed(1);
+    return `<svg width="${s}" height="${s}" viewBox="-8 -8 116 116" overflow="visible">${corps(o, d)}${extra}</svg>`;
+  }
+  const visage=y=>`<circle cx="40" cy="${y}" r="3.6" fill="${INK}"/><circle cx="60" cy="${y}" r="3.6" fill="${INK}"/><ellipse cx="31" cy="${y+7}" rx="5" ry="3" fill="${JOUE}" opacity=".7"/><ellipse cx="69" cy="${y+7}" rx="5" ry="3" fill="${JOUE}" opacity=".7"/><path d="M45 ${y+5}q5 5 10 0" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`;
+  // fm-c / fm-s : couleur reprise par le reflet d'une catégorie (app/creer.css) ; le blanc du papier ne change pas
+  const plein=(dd, fill)=>(o, d)=>`<path d="${dd}" transform="translate(${d} ${d})" fill="${INK}" stroke="${INK}" stroke-width="${o}" stroke-linejoin="round"/><path d="${dd}"${fill==="#fff" ? "" : ` class="fm-c"`} fill="${fill}" stroke="${INK}" stroke-width="${o}" stroke-linejoin="round"/>`;
+  const COEUR="M50 88C22 68 8 52 8 35 8 21 18 12 30 12c9 0 16 5 20 13 4-8 11-13 20-13 12 0 22 9 22 23 0 17-14 33-42 53z";
+  const ENV="M12 24h76a6 6 0 0 1 6 6v44a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6V30a6 6 0 0 1 6-6z";
+  const coeur=s=>sticker(s, plein(COEUR, ROSE), s>=40 ? visage(44) : "");
+  const enveloppe=s=>sticker(s, (o, d)=>plein(ENV, "#fff")(o, d) + `<path d="M8 27L50 56L92 27z" class="fm-c" fill="${RABAT}" stroke="${INK}" stroke-width="${o}" stroke-linejoin="round"/>`, s>=44 ? visage(66) : "");
+  const question=(s, col)=>sticker(s, (o, d)=>{ const q="M32 34a18 18 0 1 1 26 16c-6 3-8 7-8 13", w=14, wo=(w+2*o).toFixed(1);
+    return `<g transform="translate(${d} ${d})"><path d="${q}" fill="none" stroke="${INK}" stroke-width="${wo}" stroke-linecap="round" stroke-linejoin="round"/><circle cx="50" cy="83" r="${(7+ +o).toFixed(1)}" fill="${INK}"/></g>
+      <path d="${q}" fill="none" stroke="${INK}" stroke-width="${wo}" stroke-linecap="round" stroke-linejoin="round"/><circle cx="50" cy="83" r="${(7+ +o).toFixed(1)}" fill="${INK}"/>
+      <path d="${q}" class="fm-s" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/><circle cx="50" cy="83" r="7" class="fm-c" fill="${col}"/>`; });
+  /* Les deux enveloppes qui s'envolent avec leur traînée en pointillés, et la boîte aux lettres (dessins immobiles de l'ancienne scène) */
+  const envol=sens=>({w:150, h:176, svg:`<svg width="150" height="176" overflow="visible"><path class="fm-dash" d="${sens>0 ? "M58 52c34 26 26 84 72 112" : "M92 52c-34 26-26 84-72 112"}"/><g transform="translate(${sens>0 ? 0 : 82} 0) rotate(${sens>0 ? -14 : 12})">${enveloppe(64)}</g></svg>`});
+  const boite={w:150, h:226, svg:`<svg width="150" height="226" viewBox="-60 -222 150 226" overflow="visible">
+      <path class="fm-dash" d="M24-112c-6-20-20-34-34-44"/>
+      <g transform="translate(3 3)" fill="${INK}" stroke="${INK}" stroke-width="2" stroke-linejoin="round"><rect x="28" y="-78" width="12" height="78"/><path d="M0-78v-32a34 26 0 0 1 68 0v32z"/><path d="M70-128h22v14H70z"/></g>
+      <g stroke="${INK}" stroke-width="2" stroke-linejoin="round"><rect x="28" y="-78" width="12" height="78" fill="#fff"/><path d="M0-78v-32a34 26 0 0 1 68 0v32z" class="fm-c" fill="${BOITE}"/>
+      <path d="M16-100h30M70-88v-40" fill="none" stroke-linecap="round"/><path d="M70-128h22v14H70z" class="fm-c" fill="${JAUNE}"/></g>
+      <g transform="translate(-58 -218) rotate(-18)">${enveloppe(50)}</g></svg>`};
+
+  function graine(n){ return ()=>(n=(n*16807)%2147483647)/2147483647; }
+  /* Pose : chaque élément au point libre le plus proche de sa place voulue, puis des petits autocollants au hasard (graine fixe :
+     la même page donne toujours le même fond, rien ne saute quand l'écran se refait) */
+  function poser(mode){
+    const couche=$("#fond-motifs"); if(!couche) return;
+    couche.style.height="0px";
+    const W=document.documentElement.clientWidth, H=Math.max(document.documentElement.scrollHeight, innerHeight), V=innerHeight;
+    const calme=mode==="calme", large=W>=760, Z=zones(true), pris=[], out=[];
+    const place=(it, x, y)=>{ const b=[x, y, x+it.w, y+it.h]; if(!libre(b, Z) || !libre(b, pris)) return false;
+      pris.push([x-26, y-26, x+it.w+26, y+it.h+26]); out.push(`<div class="fm" style="left:${Math.round(x)}px;top:${Math.round(y)}px">${it.svg}</div>`); return true; };
+    const versPlace=(it, px, py, rayon=320)=>{
+      for(let r=0; r<=rayon; r+=16) for(let a=0; a<(r ? 16 : 1); a++){
+        const x=px+r*Math.cos(a*Math.PI/8), y=py+r*Math.sin(a*Math.PI/8);
+        if(x>=-it.w/2 && x<=W-it.w/2 && y>=0 && y<=H-it.h && place(it, x, y)) return true;
+      }
+      return false;
+    };
+    if(!calme && large){
+      versPlace(envol(1), W*.05, V*.3); versPlace(envol(-1), W*.84-150, V*.24); versPlace(boite, W*.8, V-240);
+    }
+    const n=calme ? (large ? 6 : 3) : (large ? 12 : 6), rnd=graine(calme ? 11 : 7);
+    const formes=[s=>coeur(s), s=>question(s, JAUNE), s=>enveloppe(s), s=>question(s, MENTHE), s=>coeur(s)];
+    for(let i=0, essais=0; i<n && essais<500; essais++){
+      const s=Math.round((calme ? 24 : 26) + rnd()*(large ? 26 : 12)), it={w:s, h:s, svg:formes[i%formes.length](s)};
+      const bord=calme || !large, gauche=rnd()<.5;
+      const x=bord ? (gauche ? -s*.45 + rnd()*W*.08 : W - s*.55 - rnd()*W*.08) : rnd()*(W-s*.5) - s*.25, y=rnd()*(H-s);
+      if(place(it, x, y)) i++;
+    }
+    couche.innerHTML=out.join("");
+    couche.style.height=H+"px";
+  }
+  let modeNow=null, obs=null, raf=0;
+  const plus_tard=()=>{ if(raf) return; raf=requestAnimationFrame(()=>{ raf=0; if(modeNow) poser(modeNow); }); };
+  addEventListener("resize", plus_tard, {passive:true});
+  return {
+    zones,
+    scene(el, mode, lv){
+      el.className = mode==="home" ? `scene-home fd-home anim-${lv}` : "fd-calme";
+      el.innerHTML = `<div class="fd-grad"></div>` + (mode==="home" ? `<div class="fd-aur"><i class="fd-b1"></i><i class="fd-b2"></i><i class="fd-b3"></i></div><svg class="fd-voile" width="100%" height="100%" focusable="false"><rect class="hs-tint" width="100%" height="100%"/></svg>` : "");
+    },
+    // La couche, dans le gabarit de l'écran (vide : remplie par motifs)
+    couche:mode=>mode==="home" || mode==="calme" ? `<div id="fond-motifs"${mode==="calme" ? ` class="fm-calme"` : ""} aria-hidden="true"></div>` : "",
+    // Après chaque affichage de l'accueil ou d'une étape en Lilas : les autocollants, et les zones du canvas
+    motifs(mode){
+      obs?.disconnect(); obs=null; modeNow=mode==="home" || mode==="calme" ? mode : null;
+      Decor.zones(modeNow ? ()=>zones(true, 10) : null);
+      if(!modeNow || typeof ResizeObserver==="undefined") return;
+      poser(modeNow);
+      obs=new ResizeObserver(plus_tard); $$(".wrap, .site-foot").forEach(e=>obs.observe(e));
+      document.fonts?.ready.then(plus_tard);
+    }
+  };
+})();
 const HOME_CATS = [
   {cat:"Amour", theme:"date", ico:"❤️"},
   {cat:"Famille", theme:"annivfam", ico:"🌷"},
@@ -267,10 +369,13 @@ function topHTML(onHistory, retour=""){ // retour : adresse de la pastille « Re
 function renderCreator(){
   // Accueil et choix du modèle : toujours le thème de base (un modèle choisi puis quitté par « Retour » n'y laisse pas ses couleurs)
   const neutre = S.step==="home" || S.step===1;
-  setTheme(neutre ? "base" : S.theme, S.anim, neutre ? "" : S.ac, S.step==="home" ? "home" : S.step===4 ? true : "dim"); // accueil : sa scène ; aperçu : la scène entière ; saisie : atténuée
+  // Accueil : dégradé, aurore et autocollants ; écran en Lilas : fond calme (dégradé, autocollants sur les bords) ;
+  // autre thème : la scène du thème, entière sur l'aperçu, atténuée sur la saisie
+  const fond = S.step==="home" ? "home" : neutre || S.theme==="base" ? "calme" : S.step===4 ? true : "dim";
+  setTheme(neutre ? "base" : S.theme, S.anim, neutre ? "" : S.ac, fond);
   document.title = SITE_TITLE;
   const n=S.step;
-  $("#app").innerHTML = `
+  $("#app").innerHTML = `${Fond.couche(fond)}
   <div class="wrap">${n===1 ? retourHTML({id:"back"}) : ""}
     ${topHTML(false)}
     ${n==="home" ? homeHTML() : `
@@ -288,6 +393,7 @@ function renderCreator(){
   </div>
   ${n==="home" ? footerHTML({logo:logoHTML(seasonToday(), false), installer:!isStandalone(), langues:anglaisActif()}) : ""}`;
   S.err=""; S.errSec="";
+  Fond.motifs(fond);
   bindCreator();
   bindSound(true);
   refreshInstall();
@@ -2207,4 +2313,4 @@ async function importHistory(file){
   toast(msg);
 }
 
-oseLoaded("creer", "8336f89a70");
+oseLoaded("creer", "8dac61409a");

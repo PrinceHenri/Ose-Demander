@@ -201,7 +201,7 @@
 .img-btns .btn{flex:1 1 160px}
 .img-btns a.btn{display:block;text-align:center;text-decoration:none}
 .img-close{display:block;min-height:44px;margin:4px auto 0}
-:root{--ose-creer-css:"b01bea656f"}
+:root{--ose-creer-css:"ced84f176d"}
 /* Invitation de groupe : lien organisateur à garder pour soi, pastille « Groupe » dans « Mes invitations » */
 .orga-box{margin:16px 0 6px;padding:12px 14px;border:2px dashed var(--ink);border-radius:14px;background:var(--surface)}
 .orga-box h4{margin:0 0 4px;font-size:16px}
@@ -223,4 +223,41 @@
 .foot-langue a{display:inline-flex;align-items:center;justify-content:center;min-width:52px;min-height:44px;padding:0 12px;border:2px solid var(--f-line);border-radius:999px;color:var(--f-ink);font-weight:800;font-size:14px;letter-spacing:.04em;text-decoration:none}
 .foot-langue a:hover{border-color:var(--f-mut)}
 .foot-langue a[aria-current="true"]{background:var(--f-ink);border-color:var(--f-ink);color:var(--f-bg)}
+/* Fond de l'accueil et des écrans de création en Lilas (Fond, app/creer.js ; skill § 7, exception du fond) :
+   dégradé lilas -> pêche, aurore de l'accueil en dégradés radiaux (jamais de filtre de flou), seul transform est animé ;
+   animée seulement en anim-n et anim-d (immobile en « Aucune ») et avec « moins de mouvement » (règle globale de index.html) */
+:root{--fd-accueil:linear-gradient(170deg,#EEE8FF 0%,#F8EAF5 60%,#FFEDE3 100%);--fd-calme:linear-gradient(180deg,#ECE6FF 0%,#F4E5F7 52%,#FFE4D8 100%)}
+.fd-grad,.fd-aur,.fd-voile{position:absolute;inset:0}
+#scene.fd-home .fd-grad{background:var(--fd-accueil)}
+#scene.fd-calme .fd-grad{background:var(--fd-calme)}
+.fd-aur i{position:absolute;border-radius:50%;will-change:transform}
+.fd-aur i::before,.fd-aur i::after{content:"";position:absolute;inset:0;border-radius:50%;transition:opacity .35s}
+.fd-b1{width:95vmax;height:95vmax;left:-45vmax;top:-50vmax}
+.fd-b2{width:80vmax;height:80vmax;right:-38vmax;top:10vh}
+.fd-b3{width:90vmax;height:90vmax;left:-30vmax;bottom:-55vmax}
+.fd-b1::before{background:radial-gradient(closest-side,rgba(214,200,255,.85),rgba(214,200,255,0))}
+.fd-b2::before{background:radial-gradient(closest-side,rgba(255,190,214,.75),rgba(255,190,214,0))}
+.fd-b3::before{background:radial-gradient(closest-side,rgba(255,200,170,.75),rgba(255,200,170,0))}
+/* Reflet d'une catégorie ou de la saison (tintScene) : l'aurore prend sa couleur, 9 % par tache au plus (13,5 % là où deux
+   taches se recouvrent : texte atténué ≥ 4,5:1, banc section 79) ; remplace le voile uniforme .hs-tint de l'ancienne scène */
+.fd-aur i::after{background:radial-gradient(closest-side,var(--tint),transparent);opacity:0}
+#scene.fd-home.tinted .fd-aur i::before{opacity:0}
+#scene.fd-home.tinted .fd-aur i::after{opacity:.09}
+#scene.fd-home .hs-tint{display:none}
+#scene.anim-n .fd-b1{animation:aurore1 38s ease-in-out infinite alternate}
+#scene.anim-n .fd-b2{animation:aurore2 46s ease-in-out infinite alternate}
+#scene.anim-n .fd-b3{animation:aurore3 54s ease-in-out infinite alternate}
+#scene.anim-d .fd-b1{animation:aurore1 76s ease-in-out infinite alternate}
+#scene.anim-d .fd-b2{animation:aurore2 92s ease-in-out infinite alternate}
+#scene.anim-d .fd-b3{animation:aurore3 108s ease-in-out infinite alternate}
+#fond-motifs{position:absolute;left:0;top:0;width:100%;overflow:hidden;pointer-events:none;z-index:0}
+#fond-motifs.fm-calme{opacity:.6}
+#fond-motifs .fm{position:absolute}
+#fond-motifs svg{display:block}
+.fm-dash{fill:none;stroke:#E07AA0;stroke-width:2;stroke-dasharray:5 7;stroke-linecap:round;transition:stroke .35s}
+#scene.tinted ~ #app .fm-dash{stroke:var(--tint)}
+.fm-c{transition:fill .35s}
+.fm-s{transition:stroke .35s}
+#scene.tinted ~ #app .fm-c{fill:var(--tint)}
+#scene.tinted ~ #app .fm-s{stroke:var(--tint)}
 .foot-langue a:focus-visible{outline:3px solid var(--f-acc);outline-offset:2px}

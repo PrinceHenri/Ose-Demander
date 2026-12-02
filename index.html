@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-bw8jsKvxXzSQ7ZuW7fGLVKxQUPzf9L/NudasIT1rfRc=' 'sha256-l7KQyfLW9NCtl5Y5zvN0+vcdFVjCAQDa+zCAb+FSW+4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://ose-liens.osedemander.workers.dev; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-rJxugFYPcc2Te/yitWw/pKdqBtfA8K0XUs3CGk04gVk=' 'sha256-mXap60h5p/gOpH3hyOnLRWw6ZOP9hWOBFM5CuwMMrMg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://ose-liens.osedemander.workers.dev; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title>Ose Demander — crée une invitation à laquelle on ne dit pas non</title>
@@ -39,7 +39,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Ose Demander","url":"https://osedemander.fr/","description":"Crée gratuitement une invitation animée à envoyer par lien : rendez-vous, anniversaire, témoin, fêtes de l'année. Le bouton Non résiste, mais un vrai refus reste possible.","applicationCategory":"LifestyleApplication","operatingSystem":"Tous (navigateur web)","inLanguage":"fr","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
 <link rel="preload" href="fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="app/scenes.js?v=58f19c207f" as="script">
-<script data-tete>if(!/^#(i|s)=|^#exemple$/.test(location.hash))for(const[h,a]of[["app/creer.js?v=8336f89a70","script"],["app/creer.css?v=b01bea656f","style"]]){const l=document.createElement("link");l.rel="preload";l.as=a;l.href=h;document.head.appendChild(l)}</script>
+<script data-tete>if(!/^#(i|s)=|^#exemple$/.test(location.hash))for(const[h,a]of[["app/creer.js?v=8dac61409a","script"],["app/creer.css?v=ced84f176d","style"]]){const l=document.createElement("link");l.rel="preload";l.as=a;l.href=h;document.head.appendChild(l)}</script>
 <style>
 /* ---------- Polices (hébergées sur le site, aucun appel à Google) ---------- */
 @font-face{font-family:"Bricolage Grotesque";font-style:normal;font-display:swap;font-weight:200 800;font-stretch:75% 100%;
@@ -465,6 +465,7 @@ input.input[type=date],input.input[type=time]{min-width:0;max-width:100%}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:40}
 .pop-in{animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
 @keyframes pop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+@keyframes aurore1{to{transform:translate(22vw,14vh) scale(1.12)}}@keyframes aurore2{to{transform:translate(-26vw,22vh) scale(.9)}}@keyframes aurore3{to{transform:translate(30vw,-16vh) scale(1.1)}}
 #decor{position:fixed;inset:0;pointer-events:none;z-index:0}
 .wrap,.inv{position:relative;z-index:1}
 .ticket{transition:transform .3s ease-out}
@@ -1271,7 +1272,7 @@ const STEP_TITLES = ["Le modèle","Les prénoms","Quand et où","L'aperçu"];
 // demo : la démo du premier lancement (app/demo.js), chargée seulement quand elle sert (demoAVoir, exemple)
 // scanner : scanner une invitation depuis un QR code (app/scanner.js), chargé au toucher de l'icône
 // groupeCommun : invitations de groupe, chiffrement et service (app/groupe-commun.js), chargé seulement pour un lien #g= ou #ga= ou la création d'un groupe
-const OSE_FILES = {creer:"8336f89a70", scenes:"58f19c207f", creerCss:"b01bea656f", demo:"d7cad7a9e1", groupeCommun:"66e41f012b", groupeInvite:"ac88f4dd0f", groupeOrga:"1ee87fff80", scanner:"e0a728b274", story:"8941d5c67a", mascotte:"2a0d05d102", mascotteAmour:"1a0b341c7f", mascotteNoel:"333cca8d65", mascotteNeutre:"639426aca2", mascotteReveillon:"bfe3ce99d4", mascotteGalette:"3ce6f5a9ac", mascotteAnniv:"f31db918ec", mascotteAnnonce:"301bc232b1", mascotteFamille:"288e5ea016", mascotteBebe:"8ead6835c3", mascotteHonneur:"090c7a1757", mascottePaques:"8fae96399e", mascotteAmis:"33350a37f7", mascotteSurprises:"797a854f33", mascotteMusique:"d81590a839", mascotteHalloween:"14d66a36ae", mascotteGroupe:"02e3d92d0f", mascotteSouvenirs:"b15db67c8f", mascotteEcrans:"a81701c4bf", mascotteAccueil:"e1bc86b472", langEn:"9dadf92c73"};
+const OSE_FILES = {creer:"8dac61409a", scenes:"58f19c207f", creerCss:"ced84f176d", demo:"d7cad7a9e1", groupeCommun:"66e41f012b", groupeInvite:"ac88f4dd0f", groupeOrga:"1ee87fff80", scanner:"e0a728b274", story:"8941d5c67a", mascotte:"2a0d05d102", mascotteAmour:"1a0b341c7f", mascotteNoel:"333cca8d65", mascotteNeutre:"639426aca2", mascotteReveillon:"bfe3ce99d4", mascotteGalette:"3ce6f5a9ac", mascotteAnniv:"f31db918ec", mascotteAnnonce:"301bc232b1", mascotteFamille:"288e5ea016", mascotteBebe:"8ead6835c3", mascotteHonneur:"090c7a1757", mascottePaques:"8fae96399e", mascotteAmis:"33350a37f7", mascotteSurprises:"797a854f33", mascotteMusique:"d81590a839", mascotteHalloween:"14d66a36ae", mascotteGroupe:"02e3d92d0f", mascotteSouvenirs:"b15db67c8f", mascotteEcrans:"a81701c4bf", mascotteAccueil:"e1bc86b472", langEn:"9dadf92c73"};
 const oseGot = {}, oseNeeds = {};
 const oseLoaded = (name, v) => { oseGot[name]=v; };
 const oseUrl = name => `app/${name==="creerCss" ? "creer.css" : name.replace(/[A-Z]/g, c=>"-"+c.toLowerCase())+".js"}?v=${OSE_FILES[name]}`; // groupeCommun -> groupe-commun.js
@@ -1347,8 +1348,8 @@ function setTheme(id, lv="n", ac="", scene=false){
   for(const [k,prop] of Object.entries(ACCENT_PROPS)){ if(v) root.style.setProperty(prop,v[k]); else root.style.removeProperty(prop); }
   const ea = v ? v.accent : (THEMES.find(t=>t.id===id)||THEMES[0]).a;
   root.style.setProperty("--env-mark", envMark(ea)); root.style.setProperty("--env-hi", envHi(ea));
-  setScene(scene ? (id||"base") : null, scene);
-  Decor.set(id||"base", lv);
+  setScene(scene ? (id||"base") : null, scene, lv);
+  Decor.set(scene==="home" || scene==="calme" ? "accueil" : id||"base", lv);
 }
 /* Changement d'écran : le focus va au titre du nouvel écran (annoncé par les lecteurs d'écran), sans faire défiler.
    Ces titres ont tabindex="-1" : ils reçoivent le focus sans entrer dans l'ordre de tabulation. */
@@ -2323,9 +2324,12 @@ const HOME_SCENE = sceneWall(
     <path class="sc-b sc-out" d="M70-128h22v14H70z"/><path class="sc-line sc-dash" d="M24-112c-6-20-20-34-34-44"/>
     <g transform="translate(-44 -196)">${env(44,30,-18)}</g>`) +
   `<rect class="hs-tint" width="100%" height="100%"/>`);
-function setScene(id, mode=true){
-  sceneNow=[id, mode];
-  const el=document.getElementById("scene"), home=mode==="home", sc=id && (home ? {wall:HOME_SCENE} : SCENES[id]);
+function setScene(id, mode=true, lv="n"){
+  sceneNow=[id, mode, lv];
+  const el=document.getElementById("scene");
+  if(el && (mode==="home" || mode==="calme") && typeof Fond!=="undefined"){ Fond.scene(el, mode, lv); return; }
+  if(mode==="calme") mode="dim";
+  const home=mode==="home", sc=id && (home ? {wall:HOME_SCENE} : SCENES[id]);
   if(!el) return;
   el.innerHTML = sc ? sc.wall : "";
   el.className = !sc ? "" : home ? "scene-home" : `scene-${id}${mode==="dim"?" dim":""}`;
@@ -2336,7 +2340,8 @@ function tintScene(th){
   const el=document.getElementById("scene"), c=th && (th[0]==="#" ? th : THEMES.find(x=>x.id===th)?.a);
   if(!el || el.className.split(" ")[0]!=="scene-home") return;
   clearTimeout(tintTimer);
-  if(c){ el.style.setProperty("--tint", c); el.classList.add("tinted"); } else el.classList.remove("tinted");
+  if(c){ el.style.setProperty("--tint", c); document.documentElement.style.setProperty("--tint", c); el.classList.add("tinted"); } else el.classList.remove("tinted");
+  Decor.teinte(c);
 }
 /* L'enseigne de la scène (au-dessus de l'enveloppe ou du billet), immobile si les animations sont coupées */
 function sceneSignHTML(th=D.th, anim=invAnim()){
@@ -3356,6 +3361,7 @@ function startCountdowns(delay=0){
 /* ---------- Décor animé + explosions (selon le thème) ---------- */
 const DECOR = {
   base:   {shape:"q",        move:"rise",    cols:["#E83F86","#1F1546","#A893EE"], react:"fall",  burst:["q","confetti"]},
+  accueil:{shape:"q",        move:"rise",    cols:["#F2C14E","#5CCBA8","#FF9EBE"], react:"fall",  burst:["q","confetti"], trait:1, zones:1, alpha:[.8,1]},
   amour:  {shape:"heart",    move:"rise",    cols:["#D9245F","#F06A93","#F7A1BB"], react:"break"},
   maman:  {shape:"petal",    move:"fall",    cols:["#E0592F","#F2A33A","#F4B6A0"], react:"gust"},
   papa:   {shape:"star5",    move:"drift",   cols:["#D99A1E","#14254A","#7C93C3"], react:"fall"},
@@ -3441,7 +3447,7 @@ const Decor = (() => {
   function make(initial){
     const c=cfg(), k=eff()==="d"?.6:1;
     const kind=Array.isArray(c.shape) ? pick(c.shape) : c.shape;
-    const p={x:rnd(0,W), y:rnd(0,H), s:rnd(6,11), r:rnd(0,6.28), vr:rnd(-.015,.015)*k, k:kind, c:pick((c.kcols&&c.kcols[kind])||c.cols), ph:rnd(0,6.28), a:rnd(.27,.62), st:null, n:0, vx:0, vy:0,
+    const p={x:rnd(0,W), y:rnd(0,H), s:rnd(6,11), r:rnd(0,6.28), vr:rnd(-.015,.015)*k, k:kind, c:pick((c.kcols&&c.kcols[kind])||c.cols), ph:rnd(0,6.28), a:c.alpha ? rnd(...c.alpha) : rnd(.27,.62), st:null, n:0, vx:0, vy:0,
       ox:0, oy:0, vox:0, voy:0}; // écart dû au pointeur (revient à 0 tout seul)
     if(eff()==="d") p.a*=.75;
     switch(c.move){
@@ -3466,6 +3472,14 @@ const Decor = (() => {
       g.font=`700 ${Q_FONT}px Georgia, serif`; g.textAlign="center"; g.textBaseline="middle"; g.fillStyle=col; g.fillText("?",Q_BOX/2,Q_BOX/2+2); qSprites.set(col,c); }
     return c;
   }
+  const QT_BOX=84, qtSprites=new Map(); let teinteQ=null;
+  function qSpriteT(col){
+    let c=qtSprites.get(col);
+    if(!c){ c=document.createElement("canvas"); c.width=c.height=QT_BOX; const g=c.getContext("2d"), m=QT_BOX/2;
+      g.font=`700 ${Q_FONT}px Georgia, serif`; g.textAlign="center"; g.textBaseline="middle"; g.lineJoin="round"; g.lineWidth=4.5; g.strokeStyle=g.fillStyle="#1F1546";
+      g.strokeText("?",m+5,m+7); g.fillText("?",m+5,m+7); g.strokeText("?",m,m+2); g.fillStyle=col; g.fillText("?",m,m+2); qtSprites.set(col,c); }
+    return c;
+  }
   // Emoji dessiné une fois dans une petite image, puis collé (comme le « ? »)
   const eSprites=new Map();
   function eSprite(ch){
@@ -3488,7 +3502,8 @@ const Decor = (() => {
       case "bubble":
         ctx.lineWidth=2; ctx.arc(0,0,s,0,Math.PI*2); ctx.stroke(); ctx.beginPath(); ctx.arc(-s*.35,-s*.35,s*.2,0,Math.PI*2); ctx.fill(); break;
       case "confetti": ctx.fillRect(-s*.6,-s*.25,s*1.2,s*.5); break;
-      case "q": { const d=s*2.2*Q_BOX/Q_FONT; ctx.drawImage(qSprite(col),-d/2,-d/2,d,d); break; }
+      case "q": { const d=s*2.2*Q_BOX/Q_FONT;
+        if(cfg().trait && (ctx===bx || ctx===fx)){ const e=d*QT_BOX/Q_BOX; ctx.drawImage(qSpriteT(teinteQ||col),-e/2,-e/2,e,e); } else ctx.drawImage(qSprite(col),-d/2,-d/2,d,d); break; }
       // Halloween (amusant, jamais effrayant) : chauve-souris qui bat des ailes, petit fantôme souriant, citrouille, bonbon
       case "bat": {
         const f=.55+.45*Math.abs(Math.sin(t*.18));
@@ -3570,6 +3585,13 @@ const Decor = (() => {
   document.addEventListener("mouseout",e=>{ if(!e.relatedTarget) clearPtr(); });
   window.addEventListener("blur",clearPtr);
   const COARSE=matchMedia("(pointer:coarse)").matches;
+  // Zones interdites (Fond.zones)
+  let zoneFn=null, Z=[], zoneSale=true, zx=0, zy=0;
+  function zoneFade(p){
+    const x=p.x+p.ox+zx, y=p.y+p.oy+zy, r=p.s*1.6+4; let f=1;
+    for(const z of Z){ const dx=Math.max(z[0]-x,0,x-z[2]), dy=Math.max(z[1]-y,0,y-z[3]), d=Math.hypot(dx,dy); const g=(d-r)/16; if(g<f){ f=g; if(f<=0) return 0; } }
+    return f;
+  }
   // R : rayon (100 px sur ordinateur, 80 px sur téléphone) ; force : plus faible en mode « Discrètes »
   function avoid(p, R, force){
     if(ptr.on && !p.st){
@@ -3583,6 +3605,7 @@ const Decor = (() => {
   function step(){
     t++; bx.clearRect(0,0,W,H); gust*=.965;
     const c=cfg(), R=(W<600 || COARSE) ? 80 : 100, force=eff()==="d" ? .35 : .8;
+    if(c.zones && zoneFn){ if(zoneSale || t%30===0){ Z=zoneFn(); zoneSale=false; } zx=scrollX; zy=scrollY; } else Z=[];
     for(let i=0;i<P.length;i++){
       const p=P[i];
       avoid(p, R, force);
@@ -3600,6 +3623,7 @@ const Decor = (() => {
       }
       let a=p.a;
       if(c.move==="twinkle" && !p.st) a=.12+.7*Math.abs(Math.sin(t*.015+p.ph));
+      if(Z.length){ a*=zoneFade(p); if(a<.01) continue; }
       bx.save(); bx.globalAlpha=a; bx.translate(p.x+p.ox,p.y+p.oy);
       if(p.st==="break"){
         bx.globalAlpha=a*(1-p.n/70);
@@ -3662,7 +3686,7 @@ const Decor = (() => {
     burst(x,y,n,small,formes){ // formes : celles d'une famille de mascottes (sinon celles du thème)
       const e=eff(); if(e==="0") return;
       const c=cfg(), kinds=formes||c.burst||[c.shape];
-      const cols = theme==="fete"||theme==="base" ? [...c.cols,"#FFC94A","#3CC48A"] : c.cols;
+      const cols = theme==="fete"||theme==="base"||theme==="accueil" ? [...c.cols,"#FFC94A","#3CC48A"] : c.cols;
       const count=Math.round(n*(e==="d"?.45:1)), sp=small?.45:1;
       const col=k=>pick((c.kcols&&c.kcols[k])||cols);
       if(c.fw){ // feu d'artifice : une gerbe ronde au point touché, et deux dans le ciel (une seule en « Discrètes » ou pour un petit éclat)
@@ -3677,6 +3701,8 @@ const Decor = (() => {
       if(!fraf) fraf=requestAnimationFrame(fstep);
     },
     resize(){ size(); populate(); run(); },
+    zones(fn){ zoneFn=fn; zoneSale=true; },
+    teinte(c){ teinteQ=c||null; },
     // Lecture seule (vérifications) : nombre d'éléments et écart actuel dû au pointeur
     info(){ return {n:P.length, running:!!raf, pts:P.map(p=>({x:p.x+p.ox, y:p.y+p.oy, off:Math.hypot(p.ox,p.oy), st:p.st}))}; }
   };
