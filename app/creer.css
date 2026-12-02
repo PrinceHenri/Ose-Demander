@@ -65,8 +65,16 @@
 .ready-btns .btn{flex:1 1 180px}
 .linkbox.one{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;word-break:normal;margin:14px 0 2px}
 #showLink{font-size:14px}
-.back-top{display:inline-flex;align-items:center;min-height:44px;margin:-6px 0 12px;padding:6px 16px;background:transparent;border:2px solid var(--line);border-radius:999px;color:var(--ink);font-size:15px;font-weight:700;cursor:pointer;transition:border-color .15s}
-.back-top:hover{border-color:var(--ink)}
+/* Pastille « Retour » fixe en haut à gauche (retourHTML, index.html) : le logo se décale quand elle le recouvrirait */
+@media (max-width:880px){.wrap:has(> .retour-fixe) > .top > :first-child{margin-left:118px}}
+/* Carte récap (Mes invitations, « Ouvrir ») */
+.recap-titre{margin-bottom:6px}
+.recap-o{color:var(--accent-text)}
+.recap-sous{margin:0 0 14px;color:var(--muted);font-size:14px}
+.recap-carte .hist-rebours{text-align:left}
+.recap-acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+.recap-acts .btn{padding:8px 12px;font-size:14px;border-radius:12px}
+.recap-revoir{min-height:44px}
 .tip{background:var(--soft);border:2px dashed var(--line);border-radius:12px;padding:10px 12px;font-size:15px;margin:0 0 16px}
 .hist{list-style:none;margin:0 0 18px;padding:0;display:flex;flex-direction:column;gap:12px}
 .hist li{border:2px solid var(--line);border-radius:14px;padding:14px;background:var(--soft)}
@@ -190,7 +198,7 @@
 .img-btns .btn{flex:1 1 160px}
 .img-btns a.btn{display:block;text-align:center;text-decoration:none}
 .img-close{display:block;min-height:44px;margin:4px auto 0}
-:root{--ose-creer-css:"c0de04a413"}
+:root{--ose-creer-css:"d9954c71e9"}
 /* Invitation de groupe : lien organisateur à garder pour soi, pastille « Groupe » dans « Mes invitations » */
 .orga-box{margin:16px 0 6px;padding:12px 14px;border:2px dashed var(--ink);border-radius:14px;background:var(--surface)}
 .orga-box h4{margin:0 0 4px;font-size:16px}

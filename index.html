@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-nW26qYTTTXYCKaESIRSgaigyAv3HpMFRGEBUB0lpmUI=' 'sha256-gwYONHKys2VGRjcKvoZrrmUMoMR2IIEd73iB7DSWJGg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://ose-liens.osedemander.workers.dev; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Q0GNbSR7HLws9Xl6mTvexM7TLVa9bEJ6oDK8m7ch1oU=' 'sha256-hZgA+yMWO/c+cO4w+9azW218EGQusxGhsLwqnjSNxr0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://ose-liens.osedemander.workers.dev; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title>Ose Demander — crée une invitation à laquelle on ne dit pas non</title>
@@ -39,7 +39,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Ose Demander","url":"https://osedemander.fr/","description":"Crée gratuitement une invitation animée à envoyer par lien : rendez-vous, anniversaire, témoin, fêtes de l'année. Le bouton Non résiste, mais un vrai refus reste possible.","applicationCategory":"LifestyleApplication","operatingSystem":"Tous (navigateur web)","inLanguage":"fr","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
 <link rel="preload" href="fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="app/scenes.js?v=7028073faf" as="script">
-<script data-tete>if(!/^#(i|s)=|^#exemple$/.test(location.hash))for(const[h,a]of[["app/creer.js?v=92309cacdd","script"],["app/creer.css?v=c0de04a413","style"]]){const l=document.createElement("link");l.rel="preload";l.as=a;l.href=h;document.head.appendChild(l)}</script>
+<script data-tete>if(!/^#(i|s)=|^#exemple$/.test(location.hash))for(const[h,a]of[["app/creer.js?v=52551ca71d","script"],["app/creer.css?v=d9954c71e9","style"]]){const l=document.createElement("link");l.rel="preload";l.as=a;l.href=h;document.head.appendChild(l)}</script>
 <style>
 /* ---------- Polices (hébergées sur le site, aucun appel à Google) ---------- */
 @font-face{font-family:"Bricolage Grotesque";font-style:normal;font-display:swap;font-weight:200 800;font-stretch:75% 100%;
@@ -392,10 +392,20 @@ input.input[type=date],input.input[type=time]{min-width:0;max-width:100%}
 
 
 
-.demo-banner{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:10px;right:96px;z-index:30;margin:0;display:flex;align-items:center;gap:10px;background:var(--ink);color:var(--bg);border-radius:14px;padding:4px 12px 4px 4px;font-size:13px;font-weight:600;width:fit-content;max-width:calc(100% - 106px)}
-/* Retour à l'accueil depuis l'exemple : bouton de 44 px, bien visible */
-.demo-back{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;background:var(--surface);color:var(--ink);font-size:15px;font-weight:700;text-decoration:none;flex:none}
-.demo-back:active{transform:translate(1px,1px)}
+.demo-banner{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:12px;right:96px;z-index:30;margin:0;display:flex;align-items:flex-start;gap:8px;width:fit-content;max-width:calc(100% - 108px)}
+.demo-banner > span{background:var(--ink);color:var(--bg);border-radius:14px;padding:6px 12px;font-size:13px;font-weight:600;align-self:center}
+/* « Retour » (retourHTML) : même pastille sur tous les écrans, indépendante du thème (couleurs fixes, exception voulue) :
+   fond presque opaque et flouté, contour de 2 px (contraste ≥ 3:1 sur tous les fonds), ombre dure + ombre douce ; variante sombre */
+.retour{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:0;padding:0 16px 0 11px;border:2px solid #1F1546;border-radius:999px;background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#1F1546;font:inherit;font-size:15px;font-weight:700;line-height:1;text-decoration:none;cursor:pointer;flex:none;box-shadow:2px 2px 0 #1F1546,0 4px 14px rgba(20,14,50,.22);transition:transform .1s,box-shadow .1s,background-color .15s}
+.retour svg{width:18px;height:18px;flex:none}
+.retour:hover{background:#fff}
+.retour:active{transform:translate(2px,2px);box-shadow:0 0 0 #1F1546,0 2px 6px rgba(20,14,50,.22)}
+.retour:focus-visible{outline:3px solid #1F1546;outline-offset:3px}
+.th-sombre .retour{border-color:#F2EEFF;background:rgba(28,24,56,.9);color:#F2EEFF;box-shadow:2px 2px 0 #F2EEFF,0 4px 14px rgba(0,0,0,.45)}
+.th-sombre .retour:hover{background:#1C1838}
+.th-sombre .retour:active{box-shadow:0 0 0 #F2EEFF,0 2px 6px rgba(0,0,0,.45)}
+.th-sombre .retour:focus-visible{outline-color:#F2EEFF}
+.retour-fixe{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:12px;z-index:30}
 
 
 /* ---------- Invitation (ticket) ---------- */
@@ -1256,7 +1266,7 @@ const STEP_TITLES = ["Le modèle","Les prénoms","Quand et où","L'aperçu"];
 // demo : la démo du premier lancement (app/demo.js), chargée seulement quand elle sert (demoAVoir, exemple)
 // scanner : scanner une invitation depuis un QR code (app/scanner.js), chargé au toucher de l'icône
 // groupeCommun : invitations de groupe, chiffrement et service (app/groupe-commun.js), chargé seulement pour un lien #g= ou #ga= ou la création d'un groupe
-const OSE_FILES = {creer:"92309cacdd", scenes:"7028073faf", creerCss:"c0de04a413", demo:"d7cad7a9e1", groupeCommun:"66e41f012b", groupeInvite:"ac88f4dd0f", groupeOrga:"8107b2da42", scanner:"e0a728b274", story:"944253ddb4", mascotte:"2a0d05d102", mascotteAmour:"1a0b341c7f", mascotteNoel:"333cca8d65", mascotteNeutre:"639426aca2", mascotteReveillon:"bfe3ce99d4", mascotteGalette:"3ce6f5a9ac", mascotteAnniv:"f31db918ec", mascotteAnnonce:"301bc232b1", mascotteFamille:"288e5ea016", mascotteBebe:"8ead6835c3", mascotteHonneur:"090c7a1757", mascottePaques:"8fae96399e", mascotteAmis:"33350a37f7", mascotteSurprises:"797a854f33", mascotteMusique:"d81590a839", mascotteHalloween:"14d66a36ae", mascotteGroupe:"02e3d92d0f", mascotteSouvenirs:"b15db67c8f", mascotteEcrans:"a81701c4bf", mascotteAccueil:"e1bc86b472", langEn:"3995982065"};
+const OSE_FILES = {creer:"52551ca71d", scenes:"7028073faf", creerCss:"d9954c71e9", demo:"d7cad7a9e1", groupeCommun:"66e41f012b", groupeInvite:"ac88f4dd0f", groupeOrga:"adcfb61fa6", scanner:"e0a728b274", story:"944253ddb4", mascotte:"2a0d05d102", mascotteAmour:"1a0b341c7f", mascotteNoel:"333cca8d65", mascotteNeutre:"639426aca2", mascotteReveillon:"bfe3ce99d4", mascotteGalette:"3ce6f5a9ac", mascotteAnniv:"f31db918ec", mascotteAnnonce:"301bc232b1", mascotteFamille:"288e5ea016", mascotteBebe:"8ead6835c3", mascotteHonneur:"090c7a1757", mascottePaques:"8fae96399e", mascotteAmis:"33350a37f7", mascotteSurprises:"797a854f33", mascotteMusique:"d81590a839", mascotteHalloween:"14d66a36ae", mascotteGroupe:"02e3d92d0f", mascotteSouvenirs:"b15db67c8f", mascotteEcrans:"a81701c4bf", mascotteAccueil:"e1bc86b472", langEn:"9dadf92c73"};
 const oseGot = {}, oseNeeds = {};
 const oseLoaded = (name, v) => { oseGot[name]=v; };
 const oseUrl = name => `app/${name==="creerCss" ? "creer.css" : name.replace(/[A-Z]/g, c=>"-"+c.toLowerCase())+".js"}?v=${OSE_FILES[name]}`; // groupeCommun -> groupe-commun.js
@@ -1269,7 +1279,7 @@ function langCharger(){
   if(langPret) return langPret;
   if(LANG!=="en"){ langAppliquer(); return langPret=Promise.resolve(); }
   let fini=false;
-  const lu=fetch("lang/en.json?v=3995982065"+OSE_FILES.langEn).then(r=>r.ok ? r.json() : Promise.reject(new Error("en"))).then(o=>{ if(!fini){ const m=langValider(o); if(m.size) EN=m; } });
+  const lu=fetch("lang/en.json?v=9dadf92c73"+OSE_FILES.langEn).then(r=>r.ok ? r.json() : Promise.reject(new Error("en"))).then(o=>{ if(!fini){ const m=langValider(o); if(m.size) EN=m; } });
   return langPret=Promise.race([lu, new Promise(r=>setTimeout(r, 3000))]).catch(()=>{}).then(()=>{ fini=true; if(!EN) LANG="fr"; langAppliquer(); });
 }
 function langAppliquer(){ try{ document.documentElement.lang=LANG; const m=document.querySelector('link[rel="manifest"]'); if(m) m.setAttribute("href", LANG==="en" ? "manifest-en.webmanifest" : "manifest.webmanifest"); }catch(e){} langNoterSw(); }
@@ -1326,6 +1336,7 @@ const todayISO = () => { const d=new Date(); d.setMinutes(d.getMinutes()-d.getTi
 function setTheme(id, lv="n", ac="", scene=false){
   const root=document.documentElement;
   root.dataset.theme = id === "base" ? "" : id;
+  root.classList.toggle("th-sombre", lum((THEMES.find(t=>t.id===(id||"base"))||THEMES[0]).c) < .2); // pastille « Retour » sombre
   const v = accentVars(id||"base", ac);
   for(const [k,prop] of Object.entries(ACCENT_PROPS)){ if(v) root.style.setProperty(prop,v[k]); else root.style.removeProperty(prop); }
   const ea = v ? v.accent : (THEMES.find(t=>t.id===id)||THEMES[0]).a;
@@ -2143,7 +2154,7 @@ function demoAVoir(){
 let recueLien=""; // lien de l'invitation ouverte, s'il est rangé dans les Reçues (sa réponse y sera notée)
 function noteRecue(d, code){
   recueLien="";
-  if(EXAMPLE || d.vu || d.rv) return;
+  if(EXAMPLE || REVOIR || d.vu || d.rv) return;
   try{
     const base=location.origin+location.pathname, long=base+"#i="+code, link=SHORT_HASH.test(location.hash) || GRP_HASH.test(location.hash) ? base+location.hash : long;
     if(recueIgnoree(link, long, lireListe("ose-historique"), lireListe(TESTEES_KEY))) return;
@@ -2170,13 +2181,31 @@ const REFUSE_TRIES=3, REFUSE_DELAY=10000;
 const SAFETY = () => Tx("Une invitation ne vous demandera jamais de mot de passe, de code ni de paiement.");
 // « Voir un exemple » : une vraie invitation, mais aucune réponse n'est envoyée
 let EXAMPLE=false;
+/* « Revoir l'animation » (carte récap de Mes invitations) : l'invitation se rejoue en lecture seule. Rien n'est noté dans
+   l'historique, aucune réponse ni notification n'est envoyée, aucun lien n'est déposé en ligne. Le lien ne change pas :
+   la demande est gardée pour cet onglet ({h: adresse de l'invitation, r: adresse de la carte récap}). */
+let REVOIR=false, revoirDemande=null;
+const REVOIR_KEY="ose-revoir";
+function revoirLire(){
+  let r=revoirDemande; try{ r=r || JSON.parse(sessionStorage.getItem(REVOIR_KEY)||"null"); }catch(e){}
+  return r && typeof r.h==="string" && typeof r.r==="string" && /^#fiche=[re]-[A-Za-z0-9_-]{1,40}$/.test(r.r) ? r : null;
+}
+function revoirOublier(){ revoirDemande=null; try{ sessionStorage.removeItem(REVOIR_KEY); }catch(e){} }
+/* Pastille « Retour » : la même partout (étape 1, Mes invitations, carte récap, tableau d'un groupe, exemple, revisionnage).
+   Lien (href) ou bouton (id) ; fixe en haut à gauche, sauf dans le bandeau de l'exemple (qui est lui-même à cette place). */
+const RETOUR_ICONE = `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.5 5.5 8 12l6.5 6.5M8.5 12H20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+function retourHTML({href="", id="", fixe=true}={}){
+  const a=`class="retour${fixe ? " retour-fixe" : ""}"${id ? ` id="${id}"` : ""}`, c=`${RETOUR_ICONE}<span>${Tx("Retour")}</span>`;
+  return href ? `<a ${a} href="${esc(href)}">${c}</a>` : `<button type="button" ${a}>${c}</button>`;
+}
 function demoData(){
   const d=new Date(); d.setDate(d.getDate()+7); d.setMinutes(d.getMinutes()-d.getTimezoneOffset());
   return sanitize({f:Tx("Keke"), t:Tx("Loulou"), o:"date", th:"amour", q:Tx("Ça te dit un rendez-vous avec moi ?"), n:"fuit", tn:"romantique", c:"any",
     m:Tx("Prépare ton plus beau sourire, je m'occupe du reste."), sg:Tx("Ton Keke"), em:"💌", ix:INTRO_OCC.date,
     a:{v:"v", x:Tx("Dîner aux chandelles")}, l:{v:"s", h:Tx("Pas loin de chez toi")}, d:d.toISOString().slice(0,10), h:"19:30"});
 }
-const demoBanner = () => EXAMPLE ? `<p class="demo-banner"><a class="demo-back" href="./">${Tx("Retour")}</a> <span>${Tx("Exemple : aucune réponse n'est envoyée.")}</span></p>` : "";
+const demoBanner = () => EXAMPLE ? `<p class="demo-banner">${retourHTML({href:"./", fixe:false})} <span>${Tx("Exemple : aucune réponse n'est envoyée.")}</span></p>`
+  : REVOIR ? `<p class="demo-banner">${retourHTML({href:(revoirLire()||{r:"#mes-invitations"}).r, fixe:false})} <span>${Tx("Revisionnage : rien n'est envoyé ni enregistré.")}</span></p>` : "";
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const invAnim = () => REDUCED ? "0" : (D && D.an) || "n";
 const buzz = pat => { if(invAnim()!=="0" && navigator.vibrate) try{ navigator.vibrate(pat); }catch(e){} };
@@ -2766,9 +2795,9 @@ function openRefuse(){
         <textarea class="input refuse-input" id="refuseText" maxlength="${REFUSE_MAX}" placeholder="${Tx("Écris ta réponse…")}">${esc(refuseText())}</textarea>
         <div class="counter" id="refuseCnt">${refuseText().length} / ${REFUSE_MAX}</div></label>
       <div class="after-actions">
-        <button type="button" class="btn primary" id="replyNo">${replyLabel()}</button>
+        ${REVOIR ? `<p class="send-lead">${Tx("Revisionnage : rien n'est envoyé ni enregistré.")}</p>` : `<button type="button" class="btn primary" id="replyNo">${replyLabel()}</button>
         <button type="button" class="btn ghost" id="copyNo">${Tx("Copier ma réponse")}</button>
-        ${D.nz && !EXAMPLE ? `<div class="notif-box" id="notifBox">${notifBtnHTML("n")}</div>` : ""}
+        ${D.nz && !EXAMPLE ? `<div class="notif-box" id="notifBox">${notifBtnHTML("n")}</div>` : ""}`}
         <button type="button" class="refuse" id="undoNo">${Tx("Finalement, je reviens en arrière")}</button>
       </div>
       ${signHTML()}
@@ -2783,12 +2812,12 @@ function openRefuse(){
     if(refuseWhy==="libre") ta.focus();
   }));
   const withText=fn=>()=>{ const t=current(); if(!t){ toast(Tx("Écris d'abord ta réponse")); ta.focus(); return; } fn(t); };
-  $("#replyNo").addEventListener("click",withText(t=>sendReply(t)));
-  $("#copyNo").addEventListener("click",withText(async t=>toast(await copyText(t)?Tx("Réponse copiée"):Tx("Copie impossible"))));
+  $("#replyNo")?.addEventListener("click",withText(t=>sendReply(t)));
+  $("#copyNo")?.addEventListener("click",withText(async t=>toast(await copyText(t)?Tx("Réponse copiée"):Tx("Copie impossible"))));
   $("#notifR")?.addEventListener("click",()=>notifyReply("n"));
   $("#undoNo").addEventListener("click",()=>{ noteReponse(""); renderInvite(); });
   lienAccueil();
-  $("#replyNo").focus();
+  ($("#replyNo")||$("#undoNo")).focus();
 }
 
 function bindNo(){
@@ -2844,7 +2873,7 @@ function bindNo(){
    Jamais avant la réponse (rien ne détourne de la question), ni dans l'exemple (il a sa propre bannière « Retour »). */
 const HOME_ICONE = `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11.5 12 5l8 6.5M6.5 10v8.5a1 1 0 0 0 1 1H10v-5h4v5h2.5a1 1 0 0 0 1-1V10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 function lienAccueil(){
-  if(EXAMPLE || document.getElementById("homeLink")) return;
+  if(EXAMPLE || REVOIR || document.getElementById("homeLink")) return;
   $("#app").insertAdjacentHTML("beforeend", `<a class="home-lien" id="homeLink" href="./" aria-label="${Tx("Aller à l'accueil")}">${HOME_ICONE}<span>${Tx("Accueil")}</span></a>`);
 }
 function sayYes(e){
@@ -2870,6 +2899,11 @@ function sayYes(e){
 }
 /* Invitation de groupe : le formulaire (app/groupe-invite.js) ; s'il n'a pas pu être chargé, un message et « Réessayer » */
 async function groupeForm(r){
+  if(REVOIR){ // revisionnage : ni formulaire ni envoi, la réponse gardée en ligne ne change pas
+    $("#main").innerHTML=`<div class="pop-in"><h1 class="question" tabindex="-1">${r==="o" ? Tx("C'est un oui !") : Tx("Répondre non")}</h1>
+      <p class="send-lead">${Tx("Revisionnage : rien n'est envoyé ni enregistré.")}</p>${signHTML()}</div>`;
+    focusScreen("#main .question"); return;
+  }
   try{ await Promise.all([need("groupeCommun"), need("groupeInvite")]); renderGroupeForm(r); }
   catch(e){
     $("#main").innerHTML=`<div class="pop-in"><h1 class="question" tabindex="-1">${Tx("Ta réponse")}</h1>
@@ -2896,6 +2930,7 @@ function afterHTML(title, sub){
 }
 function sendHTML(){
   const who=esc(D.f);
+  if(REVOIR) return `<p class="send-lead">${Tx("Revisionnage : rien n'est envoyé ni enregistré.")}</p>`;
   const lead = afterMode==="reminder" ? Tx("Si ce n'est pas déjà fait, envoie ta réponse à {de}.", {de:who})
     : D.sl && chosenSlot===null ? `<strong>${Tx("Dernière étape :")}</strong> ${Tx("choisis ton créneau plus bas, puis envoie ta réponse à {de}.", {de:who})}`
     : `<strong>${Tx("Dernière étape :")}</strong> ${Tx("envoie ta réponse à {de}. Tant qu'elle n'est pas partie, {de} ne sait rien.", {de:who})}`;
@@ -2907,7 +2942,7 @@ function sendHTML(){
 /* « Prévenir … de ma réponse » : bouton secondaire, seulement si le créateur l'a demandé (D.nz). La réponse par message
    reste l'action principale ; la notification ne transmet que oui ou non et le créneau, chiffrés avec la clé du lien. */
 function notifBtnHTML(kind){
-  if(!D || !D.nz || EXAMPLE) return "";
+  if(!D || !D.nz || EXAMPLE || REVOIR) return "";
   const who=esc(D.f);
   if(notifSent==="ok" || notifSent==="deja") return `<p class="cal-note" id="notifStatus" role="status" tabindex="-1">🔔 ${notifSent==="ok" ? Tx("Notification envoyée à {de}.", {de:who}) : Tx("Ta réponse a déjà été envoyée en notification.")}</p>`;
   if(notifSent==="fini") return `<p class="cal-note" id="notifStatus" role="status" tabindex="-1">${Tx("Plus possible de prévenir {de} par notification : envoie ta réponse par message.", {de:who})}</p>`;
@@ -3094,7 +3129,7 @@ function actionsHTML(){
    partagée, qui n'a plus de révélation), s'il reste une révélation à venir et une fois le lien de rappel prêt (c'est lui qui sera rouvert).
    iPhone hors de l'appli installée, navigateur intégré, navigateur sans notifications : pas de case, le rappel d'agenda à la place. */
 let revNotif={etat:"", inv:""}; // etat : "" (pas encore vérifié) | "off" | "actif" | "attente" | "refuse" | "reseau"
-const revealNotifOk = () => afterMode==="yes" && !EXAMPLE && !D.vu && !D.rv && revealTimes(D).length>0;
+const revealNotifOk = () => afterMode==="yes" && !EXAMPLE && !REVOIR && !D.vu && !D.rv && revealTimes(D).length>0;
 const revealAgendaOnly = () => revealNotifOk() && ["ios","integre","non"].includes(notifSupport());
 function revealNotifHTML(){
   if(!revealNotifOk() || !remLink || revealAgendaOnly() || !revNotif.etat) return "";
@@ -3157,9 +3192,9 @@ function bindAfter(){
   bindActions();
 }
 function bindSend(){
-  $("#reply").addEventListener("click",reply);
+  $("#reply")?.addEventListener("click",reply);
   $("#notifR")?.addEventListener("click",()=>notifyReply("o"));
-  $("#copyR").addEventListener("click",async()=>toast(await copyText(replyText())?Tx("Réponse copiée"):Tx("Copie impossible")));
+  $("#copyR")?.addEventListener("click",async()=>toast(await copyText(replyText())?Tx("Réponse copiée"):Tx("Copie impossible")));
 }
 function bindActions(){
   $("#revNotif")?.addEventListener("change",e=>{ setRevealNotif(e.target.checked); });
@@ -3188,7 +3223,7 @@ function prepReminder(){
   syncRdv3After();
   const base=location.origin+location.pathname;
   // Lien court chiffré (son propre contenu allégé, sa propre clé), sinon le lien complet ; jamais en mode exemple
-  const publish=async code=>{ if(!EXAMPLE){ const sh=await createShort(code, base); if(sh) return sh.link; } return base+"#i="+code; };
+  const publish=async code=>{ if(!EXAMPLE && !REVOIR){ const sh=await createShort(code, base); if(sh) return sh.link; } return base+"#i="+code; };
   const refresh=()=>{ const a=$("#actions"); if(a){ a.innerHTML=actionsHTML(); bindActions(); } };
   const done=(link,state)=>{ if(slot!==chosenSlot) return; remLink=link; remState=state; refresh(); syncRevealNotif(); };
   // Déjà ouverte depuis un lien de rappel court : c'est ce lien-là qui va dans l'agenda (rien de nouveau n'est déposé)
@@ -3202,6 +3237,7 @@ async function reply(){
 /* Envoie une réponse (Oui ou vrai refus) par le canal choisi par l'expéditeur */
 async function sendReply(txt){
   if(EXAMPLE){ toast(Tx("C'est un exemple : aucune réponse n'est envoyée")); return; }
+  if(REVOIR){ toast(Tx("Revisionnage : rien n'est envoyé ni enregistré.")); return; }
   const id=D.ci||"";
   const open=u=>{ window.location.href=u; };
   switch(D.c){
@@ -3788,6 +3824,7 @@ function setNoindex(on){
   if(on && !m){ m=document.createElement("meta"); m.name="robots"; m.content="noindex, nofollow"; document.head.appendChild(m); }
   if(!on && m) m.remove();
 }
+const RECAP_HASH=/^#fiche=([re])-([A-Za-z0-9_-]{1,40})$/;
 async function route(){
   NAV.hash=location.hash; const premier=!NAV.vu; NAV.vu=1;
   // Langue redécidée à chaque écran (sans choix gardé, une invitation ouverte depuis l'accueil, par le scanner par exemple, prend la
@@ -3798,13 +3835,16 @@ async function route(){
   const mg=location.hash.match(GRP_HASH), ms=mg || location.hash.match(SHORT_HASH), m=ms ? null : location.hash.match(/^#i=(.+)$/);
   GRP=null;
   EXAMPLE = location.hash==="#exemple";
+  { const r=(m || ms) && revoirLire(); REVOIR = !!r && r.h===location.hash; if(!REVOIR) revoirOublier(); }
   setNoindex(!!(m || ms || EXAMPLE)); // (ms comprend aussi le lien d'un groupe)
   if(!m && !ms && !EXAMPLE){ // côté créateur : le code de la création (app/creer.js) d'abord
     if(!await needCreer()) return;
     Sound.on=Sound.pref(); // le choix gardé sur cet appareil
   }
-  if(location.hash==="#mes-invitations" || location.hash==="#exemple" || GRP_TAB_HASH.test(location.hash)) navMarquer({ecran:"lien", retour:NAV.dernier ? 1 : 0});
+  if(location.hash==="#mes-invitations" || location.hash==="#exemple" || REVOIR || RECAP_HASH.test(location.hash) || GRP_TAB_HASH.test(location.hash)) navMarquer({ecran:"lien", retour:NAV.dernier ? 1 : 0});
   if(location.hash==="#mes-invitations"){ renderHistory(); focusScreen(".panel h2"); return; }
+  const mr=location.hash.match(RECAP_HASH); // carte récap d'une invitation de Mes invitations (app/creer.js)
+  if(mr){ setNoindex(true); renderRecap(mr[1], mr[2]); return; }
   const mga=location.hash.match(GRP_ORGA_HASH), mgt=location.hash.match(GRP_TAB_HASH);
   if(mga || mgt){
     setNoindex(true);
@@ -3899,8 +3939,8 @@ window.addEventListener("popstate", ()=>{
   if(!p && st && st.panneau){ history.back(); return; } // entrée d'un panneau déjà fermé
   if(typeof navEcran==="function") navEcran(st); // écrans de la création
 });
-document.addEventListener("click", e=>{ // « Retour » de Mes invitations, de l'exemple, du tableau d'un groupe
-  const a=e.target.closest && e.target.closest("a.back, a.demo-back");
+document.addEventListener("click", e=>{ // « Retour » de Mes invitations, de l'exemple, du tableau d'un groupe, de la carte récap, du revisionnage
+  const a=e.target.closest && e.target.closest("a.retour");
   if(a && navEtat()?.retour){ e.preventDefault(); history.back(); }
 });
 window.addEventListener("hashchange",route);

@@ -2348,19 +2348,19 @@ await test("Choix du modèle : « Retour » en haut de l'étape (plus de bouton 
   const S = PAGE.lire("S"); PAGE.lire("applyTemplate")("rdv");
   Object.assign(S, { step: 1 }); PAGE.lire("renderCreator")();
   const h = PAGE.zones["#app"].innerHTML;
-  assert.ok(h.includes('<button type="button" class="back-top" id="back">Retour</button>'));
+  assert.ok(h.includes(PAGE.lire("retourHTML")({id:"back"})) && h.includes('<button type="button" class="retour retour-fixe" id="back">'), "pastille « Retour » commune");
   assert.ok(h.indexOf('id="back"') < h.indexOf('class="progress"'), "avant la barre de progression, en haut");
   assert.ok(!h.includes('class="nav"') && !h.includes(">Accueil</button>"), "plus rien tout en bas");
-  assert.ok(+(regleCSS(".back-top").match(/min-height:(\d+)px/) || [])[1] >= 44, "cible de 44 px");
+  assert.ok(+(regleCSS(".retour").match(/min-height:(\d+)px/) || [])[1] >= 44, "cible de 44 px");
   for(const step of [2, 3]){ S.step = step; PAGE.lire("renderCreator")(); const h2 = PAGE.zones["#app"].innerHTML;
-    assert.ok(h2.includes('<button type="button" class="btn ghost" id="back">Retour</button>') && !h2.includes("back-top"), `étape ${step} : Retour en bas, à côté de Continuer`); }
+    assert.ok(h2.includes('<button type="button" class="btn" id="back">Retour</button>') && !h2.includes("retour-fixe"), `étape ${step} : Retour en bas, à côté de Continuer, fond plein (plus de ghost)`); }
   S.step = "home";
   assert.ok(PAGE.lire("bindCreator").toString().includes('go(S.step===1 ? "home" : S.step-1)'), "Retour de l'étape 1 : l'accueil");
 });
 await test("« Voir un exemple » : un bouton « Retour » de 44 px vers l'accueil, texte lisible", () => {
   PAGE.ecrire("EXAMPLE", true); const b = PAGE.lire("demoBanner")(); PAGE.ecrire("EXAMPLE", false);
-  assert.equal(b, `<p class="demo-banner"><a class="demo-back" href="./">Retour</a> <span>Exemple : aucune réponse n'est envoyée.</span></p>`);
-  assert.ok(+(regleCSS(".demo-back").match(/min-height:(\d+)px/) || [])[1] >= 44);
+  assert.equal(b, `<p class="demo-banner">${PAGE.lire("retourHTML")({href:"./", fixe:false})} <span>Exemple : aucune réponse n'est envoyée.</span></p>`);
+  assert.ok(b.includes('<a class="retour" href="./">') && +(regleCSS(".retour").match(/min-height:(\d+)px/) || [])[1] >= 44);
   assert.equal(PAGE.lire("demoBanner")(), "", "rien hors de l'exemple");
 });
 await test("Carte d'exemple de l'accueil : le Non reste toujours à 20 px au moins du Oui, même sur un téléphone étroit", () => {
@@ -3596,7 +3596,7 @@ await test("Reçues : un lien court est gardé seul (jamais recopié en lien com
   assert.ok(ok(e) && ok(entree(d, long, "2026-11-20T10:00:00.000Z", "abc123")), "lien court ou lien complet");
   for(const faux of [{ long }, { jeton: "C".repeat(43) }, { rep: "o" }, { link: "https://exemple.fr/#i=yAAAA" }, { occ: "inconnue" }, { from: "" }, { created: "hier" }, { when: [] }])
     assert.ok(!ok({ ...e, ...faux }), `refusé : ${JSON.stringify(faux)}`);
-  assert.ok(PAGE.lire("renderHistory").toString().includes(`window.open(it.link,"_blank","noopener")`), "« Ouvrir » passe par le lien gardé");
+  assert.ok(PAGE.lire("renderHistory").toString().includes(`location.assign(it.link)`), "« Ouvrir » passe par le lien gardé (même onglet)");
 });
 await test("Envoyées : une invitation qu'on crée quitte les Reçues ; « Tester l'invitation » note le lien 24 h", async () => {
   const stockage = new Map(), { P, lien } = await ouvrirRecue(stockage);
@@ -5115,13 +5115,13 @@ titre("60. Accès à l'accueil après la réponse");
 await test("Lien « Accueil » : après le Oui, le vrai refus, le formulaire de groupe et le rappel d'agenda ; jamais sur la question ni dans l'exemple ; 44 px, libellé accessible", () => {
   const src = n => PAGE.lire(n).toString();
   const lien = src("lienAccueil");
-  assert.ok(lien.includes('if(EXAMPLE || document.getElementById("homeLink")) return;'), "pas dans l'exemple, jamais en double");
+  assert.ok(lien.includes('if(EXAMPLE || REVOIR || document.getElementById("homeLink")) return;'), "pas dans l'exemple ni en revisionnage, jamais en double");
   assert.ok(lien.includes('<a class="home-lien" id="homeLink" href="./" aria-label="${Tx("Aller à l\'accueil")}">${HOME_ICONE}<span>${Tx("Accueil")}</span></a>'));
   assert.equal(PAGE.lire("HOME_ICONE").replace(/<[^>]+>/g, "").trim(), "", "icône sans texte (aria-hidden)");
   assert.ok(PAGE.lire("HOME_ICONE").includes('aria-hidden="true"'));
   const oui = src("sayYes"), refus = src("openRefuse");
   assert.ok(oui.includes("bindAfter(); lienAccueil();") && oui.includes('afterMode="groupe"; lienAccueil(); groupeForm("o")'), "après le Oui (invitation simple et groupe)");
-  assert.ok(refus.includes("lienAccueil();\n  $(\"#replyNo\").focus();") || /lienAccueil\(\);\s*\$\("#replyNo"\)\.focus\(\)/.test(refus), "après le vrai refus");
+  assert.ok(/lienAccueil\(\);\s*\(\$\("#replyNo"\)\|\|\$\("#undoNo"\)\)\.focus\(\)/.test(refus), "après le vrai refus");
   assert.ok(refus.includes('afterMode="groupe"; lienAccueil(); groupeForm("n")'), "après le vrai refus d'un groupe");
   assert.ok(src("renderReminder").includes("bindAfter(); lienAccueil();"), "carte du rappel d'agenda");
   assert.ok(!src("renderInvite").includes("lienAccueil") && !src("renderEnvelope").includes("lienAccueil"), "jamais sur l'enveloppe ni la question");
@@ -5449,7 +5449,7 @@ await test("Entrées d'historique sans changer l'adresse (#i= #s= #g= #ga= intac
   assert.ok(idx.includes('const PANNEAU="body > .sheet, body > .scan-vue";'), "panneaux : feuilles et vue du scanner");
   assert.ok(idx.includes('document.dispatchEvent(new KeyboardEvent("keydown", {key:"Escape", bubbles:true}));'), "retour = Échap (chaque panneau, scanner compris, sait se fermer et couper la caméra)");
   assert.ok(idx.includes("else if(!ouvert && st && st.panneau) history.back();"), "fermé par son bouton : son entrée est retirée");
-  assert.ok(idx.includes('const a=e.target.closest && e.target.closest("a.back, a.demo-back");') && idx.includes("if(a && navEtat()?.retour){ e.preventDefault(); history.back(); }"), "« Retour » de Mes invitations, de l'exemple, du tableau");
+  assert.ok(idx.includes('const a=e.target.closest && e.target.closest("a.retour");') && idx.includes("if(a && navEtat()?.retour){ e.preventDefault(); history.back(); }"), "« Retour » de Mes invitations, de l'exemple, du tableau");
   assert.ok(idx.includes("if(location.hash!==NAV.hash) return;"), "changement d'adresse : la route s'en charge");
   assert.ok(cr.includes("if(e.target.open && !(st && st.perso)) navPousser(") && cr.includes("else if(!e.target.open && st && st.perso) history.back();"), "« Personnaliser davantage » : une entrée, refermé au retour");
   // Aucune entrée ajoutée au premier écran : depuis l'accueil, le retour quitte le site
@@ -6167,6 +6167,139 @@ titre("76. Image QR de l'expéditeur : pas de « story »");
     }
     assert.equal(EN_JSON["Partager en story"], "Share to your story");
     assert.ok(readFileSync(RACINE + "app/story.js", "utf8").includes('Tx("Partager en story")') && lireFichier("index.html").includes('Tx("Partager en story"'), "invité : inchangé");
+  });
+}
+
+/* =========================================================
+   77. Mes invitations : carte récap, « Revoir l'animation » en lecture seule, pastille « Retour » commune
+   ========================================================= */
+titre("77. Carte récap, revisionnage et « Retour »");
+{
+  const attendre = async (P, f) => { for(let i = 0; i < 200 && !f(); i++) await new Promise(r => setImmediate(r)); };
+  const app = P => P.zones["#app"].innerHTML;
+  const FUTUR = { d: "2027-03-12", h: "20:00", mh: 1 }; // message caché jusqu'au Oui
+  // Reçue avec une réponse (Oui ou vrai refus), sur cet appareil
+  const recueRepondue = async (rep, extra = {}) => {
+    const stockage = new Map(), o = await ouvrirRecue(stockage, { ...FUTUR, ...extra });
+    o.P.lire(rep === "o" ? "sayYes" : "openRefuse")();
+    return { ...o, stockage, it: recuesDe(stockage)[0] };
+  };
+  const ouvrirFiche = async (stockage, fiche) => {
+    const P = chargerPage({ charge: () => "ok", stockage }); P.location.hash = fiche; P.location.href = LOCAL + "/" + fiche; await P.lire("route")();
+    await attendre(P, () => app(P).includes('class="ticket'));
+    return P;
+  };
+  const revoir = async (stockage, code, fiche, gerer = P => P.lire("sayYes")()) => {
+    const P = chargerPage({ charge: () => "ok", stockage });
+    P.ecrire("revoirDemande", { h: "#i=" + code, r: fiche }); P.location.hash = "#i=" + code; await P.lire("route")();
+    return P;
+  };
+
+  await test("Où une invitation reçue entre dans l'historique : dès l'ouverture (sans statut), le statut au Oui ou au vrai refus", async () => {
+    const stockage = new Map(); await ouvrirRecue(stockage, FUTUR);
+    assert.equal(recuesDe(stockage).length, 1); assert.equal(recuesDe(stockage)[0].rep, undefined, "ouverte, pas encore de réponse");
+    const cr = PAGE.lire("renderHistory").toString();
+    assert.ok(cr.includes(`if(b.dataset.act==="open"){ if(it.rep || it.gr) location.hash="#fiche=r-"+it.id; else location.assign(it.link); }`), "Reçue sans réponse : l'invitation, dans le même onglet ; avec réponse : la carte récap");
+    assert.ok(cr.includes(`case "open": location.hash="#fiche=e-"+it.id; break;`), "Envoyée : la carte de suivi");
+    assert.ok(!cr.includes("window.open(") && !cr.includes("_blank"), "plus aucun nouvel onglet");
+  });
+
+  await test("Carte récap, invitation acceptée : réponse, occasion, question, message caché (après un Oui), date, lieu, compte à rebours, agenda, « Revoir l'animation »", async () => {
+    const { stockage, it } = await recueRepondue("o", { l: { v: "v", x: "Le café de l'Exemple" } });
+    const P = await ouvrirFiche(stockage, "#fiche=r-" + it.id), h = app(P);
+    for(const t of ["Tu as accepté 🎉", "Réponse donnée le", PAGE.lire("OCC").date.label, "Ça te dit un rendez-vous avec moi ?", "Prépare ton plus beau sourire.", "Le café de l&#39;Exemple",
+      'class="hist-rebours"', 'data-act="cal"', 'data-recap="revoir"', "Revoir l'animation", '<a class="retour retour-fixe" href="#mes-invitations">'])
+      assert.ok(h.includes(t), "carte : " + t);
+    assert.ok(!h.includes('data-recap="copy"') && !h.includes("btn primary"), "rien à copier côté invité");
+    assert.ok(!h.includes('id="yes"') && !h.includes("env-back"), "ni question à répondre ni enveloppe : pas d'animation");
+  });
+
+  await test("Carte récap, invitation refusée : « Tu as refusé », le message caché reste caché, ni compte à rebours ni agenda", async () => {
+    const { stockage, it } = await recueRepondue("n");
+    const h = app(await ouvrirFiche(stockage, "#fiche=r-" + it.id));
+    assert.ok(h.includes("Tu as refusé") && h.includes("Revoir l'animation"));
+    assert.ok(!h.includes("Prépare ton plus beau sourire."), "message caché jusqu'au Oui : jamais après un refus");
+    assert.ok(!h.includes("hist-rebours") && !h.includes('data-act="cal"'));
+  });
+
+  await test("Carte de suivi (expéditeur) : en attente avec « Copier le lien », acceptée, refusée avec la date de la réponse", async () => {
+    const P0 = chargerPage(), d = await L.decodeData(await L.encodeData(INV(FUTUR))), lien = LOCAL + "/#i=" + await L.encodeData(INV(FUTUR));
+    const e = P0.lire("entryFrom")(d, lien, "2026-11-20T10:00:00.000Z", "abc123");
+    const fiche = async entree => app(await ouvrirFiche(new Map([["ose-historique", JSON.stringify([entree])]]), "#fiche=e-abc123"));
+    let h = await fiche(e);
+    assert.ok(h.includes("En attente de réponse") && h.includes('<button type="button" class="btn primary" data-recap="copy">Copier le lien</button>') && h.includes("Revoir l'animation"));
+    assert.ok(h.includes("Prépare ton plus beau sourire."), "l'expéditeur voit son propre message");
+    h = await fiche({ ...e, nid: "A".repeat(22), rep: "n", repAt: "2026-11-21T10:00:00.000Z" });
+    assert.ok(h.includes("Refusée") && h.includes("Réponse reçue le 21 novembre 2026") && !h.includes('data-recap="copy"'));
+    h = await fiche({ ...e, ok: "2026-11-22T10:00:00.000Z", okSlot: 0 });
+    assert.ok(h.includes("Acceptée 🎉") && h.includes("Notée comme acceptée le 22 novembre 2026") && h.includes("hist-rebours") && !h.includes('data-recap="copy"'));
+    // Entrée inconnue ou groupe : retour à Mes invitations
+    assert.ok(PAGE.lire("renderRecap").toString().includes('if(!it || (!rec && it.orga)){ location.replace("#mes-invitations"); return; }'));
+  });
+
+  await test("« Revoir l'animation » ne modifie jamais une réponse existante : ni Oui, ni refus, ni « je reviens en arrière », rien n'est envoyé", async () => {
+    for(const rep of ["o", "n"]) for(const geste of ["sayYes", "openRefuse", "annuler"]){
+      const { stockage, it, code } = await recueRepondue(rep), avant = stockage.get("ose-recues");
+      const P = await revoir(stockage, code, "#fiche=r-" + it.id);
+      assert.equal(P.lire("REVOIR"), true, "mode revisionnage");
+      if(geste === "annuler"){ P.lire("openRefuse")(); P.lire("noteReponse")(""); } else P.lire(geste)();
+      assert.equal(stockage.get("ose-recues"), avant, `réponse ${rep}, ${geste} : historique inchangé`);
+      assert.equal(P.lire("recueLien"), "", "rien n'est rattaché aux Reçues");
+      assert.equal(P.lire("notifBtnHTML")("o"), "", "aucune notification à l'expéditeur");
+      assert.ok(!P.lire("sendHTML")().includes('id="reply"'), "aucun bouton d'envoi");
+    }
+    // Sans demande de revisionnage (ou pour une autre adresse), l'invitation reste normale
+    const { stockage, code, it } = await recueRepondue("o");
+    const P = chargerPage({ charge: () => "ok", stockage }); P.ecrire("revoirDemande", { h: "#i=autre", r: "#fiche=r-" + it.id });
+    P.location.hash = "#i=" + code; await P.lire("route")();
+    assert.equal(P.lire("REVOIR"), false);
+    const src = n => PAGE.lire(n).toString();
+    assert.ok(src("noteRecue").includes("if(EXAMPLE || REVOIR || d.vu || d.rv) return;"), "jamais noté dans les Reçues");
+    assert.ok(src("prepReminder").includes("if(!EXAMPLE && !REVOIR){ const sh=await createShort"), "aucun lien court déposé en ligne");
+    assert.ok(src("sendReply").includes("if(REVOIR){ toast("), "aucune réponse envoyée");
+    assert.ok(src("revealNotifOk").includes("!REVOIR") && src("groupeForm").includes("if(REVOIR){"), "ni notification de révélation, ni formulaire de groupe");
+    // Bandeau : « Retour » vers la carte récap ; pas de pastille « Accueil » en plus
+    P.ecrire("REVOIR", true); P.ecrire("revoirDemande", { h: "#i=" + code, r: "#fiche=r-abc" });
+    const b = P.lire("demoBanner")();
+    assert.ok(b.includes('<a class="retour" href="#fiche=r-abc">') && b.includes("Revisionnage : rien n'est envoyé ni enregistré."));
+    assert.ok(src("lienAccueil").includes("EXAMPLE || REVOIR ||"));
+    // Une adresse de retour étrangère est refusée
+    P.ecrire("revoirDemande", { h: "#i=" + code, r: "https://exemple.fr" }); assert.equal(P.lire("revoirLire")(), null);
+  });
+
+  await test("Revisionnage d'une invitation de groupe : aucun formulaire, aucun envoi", async () => {
+    const P = chargerPage(); P.ecrire("REVOIR", true); P.ecrire("D", INV({}));
+    P.zones["#main"].innerHTML = ""; await P.lire("groupeForm")("o");
+    const h = P.zones["#main"].innerHTML;
+    assert.ok(h.includes("Revisionnage : rien n'est envoyé ni enregistré.") && !h.includes("<form") && !h.includes("<textarea"));
+  });
+
+  await test("Pastille « Retour » : un seul composant partout, 44 px, indépendante du thème, contraste ≥ 3:1 sur tous les fonds, variante sombre, focus visible", () => {
+    const sources = ["index.html", "app/creer.js", "app/groupe-orga.js", "app/creer.css"].map(f => lireFichier(f)).join("\n");
+    for(const ancien of ['class="back"', "back-top", "demo-back", "← Retour"]) assert.ok(!sources.includes(ancien), "ancien « Retour » : " + ancien);
+    const cr = lireFichier("app/creer.js"), go = lireFichier("app/groupe-orga.js");
+    assert.ok(cr.includes('${n===1 ? retourHTML({id:"back"}) : ""}') && cr.includes('${retourHTML({href:"#"})}') && cr.includes('retourHTML({href:"#mes-invitations"})'), "étape 1, Mes invitations, carte récap");
+    assert.ok(go.includes('${retourHTML({href:"#mes-invitations"})}'), "tableau d'un groupe");
+    assert.ok(cr.includes('<button type="button" class="btn" id="back">${Tx("Retour")}</button>'), "étapes 2 à 4 : en bas, fond plein (secondaire)");
+    const r = regleCSS(".retour");
+    assert.ok(+(r.match(/min-height:(\d+)px/) || [])[1] >= 44, "44 px");
+    assert.ok(r.includes("backdrop-filter:blur(8px)") && r.includes("background:rgba(255,255,255,.9)") && r.includes("border:2px solid #1F1546"), "fond blanc 90 %, flou, contour");
+    assert.ok(!/var\(--/.test(r), "indépendante du thème");
+    assert.ok(/\.retour:focus-visible\{outline:3px solid #1F1546/.test(CSS) && /\.th-sombre \.retour:focus-visible\{outline-color:#F2EEFF\}/.test(CSS), "focus visible (clair et sombre)");
+    assert.ok(/\.retour-fixe\{position:fixed;top:calc\(12px \+ env\(safe-area-inset-top,0px\)\);left:12px;/.test(CSS), "fixe en haut à gauche");
+    const lum = PAGE.lire("lum"), contraste = PAGE.lire("contrast"), sombres = [];
+    for(const t of PAGE.lire("THEMES")){
+      const sombre = lum(t.c) < .2; if(sombre) sombres.push(t.id);
+      const bord = sombre ? "#F2EEFF" : "#1F1546", fond = sombre ? [28, 24, 56] : [255, 255, 255], encre = sombre ? "#F2EEFF" : "#1F1546";
+      for(const f of [t.c, t.s, t.so].filter(Boolean)){
+        assert.ok(contraste(bord, f) >= 3, `${t.id} : contour ${contraste(bord, f).toFixed(2)}:1 sur ${f}`);
+        // texte sur le fond à 90 % posé sur ce fond
+        const c = [1, 3, 5].map((i, k) => Math.round(fond[k] * .9 + parseInt(f.slice(i, i + 2), 16) * .1)), hex = "#" + c.map(v => v.toString(16).padStart(2, "0")).join("");
+        assert.ok(contraste(encre, hex) >= 4.5, `${t.id} : texte ${contraste(encre, hex).toFixed(2)}:1`);
+      }
+    }
+    for(const id of ["mystere", "halloween", "reveillon"]) assert.ok(sombres.includes(id), "variante sombre : " + id);
+    assert.ok(PAGE.lire("setTheme").toString().includes('root.classList.toggle("th-sombre", lum('), "variante choisie par setTheme");
   });
 }
 

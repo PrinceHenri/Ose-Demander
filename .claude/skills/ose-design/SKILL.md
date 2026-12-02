@@ -352,6 +352,19 @@ Deux chatons originaux (aucun personnage existant pour modèle) : **Lilas**, qui
   - `404.html` : sans script (CSP des pages statiques) ; Lilas à la loupe, vrai dessin et styles du moteur intégrés par `outils/pages.mjs`, animation en CSS seul, coupée par « moins de mouvement ».
 - **Contrôle visuel** : `atelier/mascottes.html` (expressions, états, gestes, énergies, familles, fonds clair et Mystère) ; captures et vidéos à 360 px (Edge par DevTools, ralenti ×8 puis remis à vitesse réelle) de chaque moment, en Amour, Noël et sur fond Mystère.
 
+## 2 trevicies. Pastille « Retour », carte récap et revisionnage
+
+**Pastille « Retour »** (`retourHTML({href | id, fixe})`, `RETOUR_ICONE`, classes `.retour` / `.retour-fixe`, index.html) : **un seul composant** pour tous les retours en haut (étape 1, Mes invitations, carte récap, tableau d'un groupe, bandeau de l'exemple et du revisionnage). Flèche + « Retour », 44 px de haut, fixe en haut à gauche (12 px, zones sûres comprises). **Exception voulue aux variables des thèmes** : couleurs fixes pour rester visible sur tous les fonds et motifs. Fond blanc à 90 % + `backdrop-filter: blur(8px)`, contour 2px `#1F1546` (contraste ≥ 3:1 sur le fond, la surface et le `--soft` de chaque thème, vérifié par le banc), ombre dure 2px + ombre douce ; variante sombre (`.th-sombre`, posée par `setTheme` quand la luminance du fond du thème est < 0,2 : Mystère, Halloween, Réveillon, Dîner un peu spécial) : fond `rgba(28,24,56,.9)`, texte et contour `#F2EEFF`. Survol : fond plein ; focus clavier : contour de 3 px décalé ; s'enfonce au toucher. Quand elle recouvrirait le logo (≤ 880 px), le logo seul se décale (`margin-left` du premier enfant de `.top`) : les boutons du haut gardent toute la largeur. Jamais sur les écrans de réponse de la personne invitée : seule la pastille « Accueil » y est (§ 2 unvicies). Étapes 2 à 4 : « Retour » reste **en bas**, à côté de « Continuer », en bouton secondaire à fond plein (`.btn`, plus de `.btn.ghost`). Lien « Retour » : revient en arrière si l'on vient de l'appli (`navEtat().retour`), sinon suit son adresse.
+
+**Carte récap** (`renderRecap`, `#fiche=r-ID` / `#fiche=e-ID`, app/creer.js) : « Ouvrir » dans Mes invitations.
+- Reçue **sans réponse** : l'invitation se rejoue, dans le même onglet (retour du téléphone : Mes invitations).
+- Reçue **avec réponse** : billet aux couleurs et dans la scène du thème de l'invitation : « Tu as accepté 🎉 » / « Tu as refusé » / « Tu as répondu peut-être », date de la réponse, occasion, question, message (le message caché jusqu'au Oui seulement après un Oui), quand, quoi, où (les surprises restent cachées), compte à rebours et « Ajouter à mon agenda » si acceptée avec un créneau.
+- **Envoyée** (carte de suivi) : « En attente de réponse » (avec « Copier le lien », seule action principale), « Acceptée 🎉 » ou « Refusée », date de la réponse ou de « Marquer comme acceptée ».
+- Lien relu sur l'appareil (lien complet) ou en ligne (lien court) ; sinon la carte montre ce que l'historique garde, avec une phrase pour le dire.
+- Des deux côtés, lien discret « Revoir l'animation » (`.linkbtn`).
+
+**Revisionnage** (`REVOIR`, `revoirDemande`, `sessionStorage` « ose-revoir », jamais dans le lien) : l'invitation se rejoue en lecture seule, bandeau « Revisionnage : rien n'est envoyé ni enregistré. » (même place que celui de l'exemple, pastille « Retour » vers la carte). Rien n'est noté dans l'historique, aucune réponse, notification, lien court ni formulaire de groupe ; pas de pastille « Accueil ».
+
 ## 3. Typographie : deux polices, pas une de plus
 
 Polices **hébergées dans `fonts/`** (licence SIL OFL, aucun appel à Google Fonts — RGPD).
