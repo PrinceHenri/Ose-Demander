@@ -347,6 +347,7 @@ function mcApercu(){
 /* Appareil anglophone, sans choix de langue : une proposition discrète en haut de l'accueil, en anglais (« No thanks » garde le français) */
 function langSuggestHTML(){
   if(LANG!=="fr" || langChoisie() || langAppareil()!=="en") return "";
+  if(demoAVoir() || document.getElementById("demoAccueil")?.isConnected===true) return ""; // la fenêtre de bienvenue propose déjà la langue : jamais les deux
   return `<aside class="lang-suggest" lang="en" aria-label="Language">
       <p>Prefer English?</p>
       <span class="lang-actions"><a class="btn sm" href="/?lang=en" hreflang="en">Switch to English</a>
@@ -2100,4 +2101,4 @@ async function importHistory(file){
   toast(msg);
 }
 
-oseLoaded("creer", "dcb45fa554");
+oseLoaded("creer", "f17d6cf7ae");

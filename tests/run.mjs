@@ -5737,8 +5737,10 @@ titre("71. Langue (français, anglais)");
     assert.equal(lang({ langues: ["en-US", "fr"], hash: code }).lire("LANG"), "en", "invitation, appareil anglophone");
     assert.equal(lang({ langues: ["fr-FR", "en"], hash: code }).lire("LANG"), "fr", "invitation, appareil francophone");
     assert.equal(lang({ langues: ["en-GB"], hash: "#s=" + "A".repeat(22) + "." + "B".repeat(22) }).lire("LANG"), "en", "lien court");
-    const A = lang({ langues: ["en-US"] });
+    const A = lang({ langues: ["en-US"], stockage: new Map([["ose-demo-vu", "1"]]) });
     assert.equal(A.lire("LANG"), "fr", "accueil : français");
+    const B = lang({ langues: ["en-US"] }); B.lire("S").step = "home";
+    assert.ok(!B.lire("homeHTML")().includes("lang-suggest"), "première visite : la fenêtre de bienvenue propose la langue, pas la bannière (jamais les deux)");
     const h = A.lire("homeHTML")();
     assert.ok(h.startsWith('<aside class="lang-suggest" lang="en" aria-label="Language">') && h.includes("Prefer English?") && h.includes('href="/?lang=en"') && h.includes('id="langNon">No thanks'));
     assert.ok(!lang({ langues: ["fr-FR"] }).lire("homeHTML")().includes("lang-suggest"), "appareil francophone : rien");
@@ -5753,6 +5755,14 @@ titre("71. Langue (français, anglais)");
     assert.equal(P.lire("LANG"), "en"); assert.equal(s2.get("ose-lang"), "en");
     assert.equal(lang({ search: "?lang=xx", stockage: new Map() }).lire("LANG"), "fr", "valeur inconnue ignorée");
     assert.ok(PAGE.lire("langDecider").toString().includes('history.replaceState(history.state, "", location.pathname + location.hash)'));
+  });
+  await test("Fenêtre de bienvenue (appareil anglophone, aucun choix) : « Français / English » en haut ; English retenu et tout réaffiché ; fermée sans choix : la bannière", () => {
+    const d = readFileSync(RACINE + "app/demo.js", "utf8");
+    assert.ok(d.includes('function demoAccueil(langue=!langChoisie() && langAppareil()==="en")'), "seulement sur un appareil anglophone sans choix");
+    assert.ok(d.includes('data-lang="${l}" aria-pressed="${LANG===l}">${nom}</button>') && d.includes('[["fr", "Français"], ["en", "English"]]'), "deux boutons, chaque langue dans sa langue");
+    assert.ok(d.includes("localStorage.setItem(LANG_KEY, l);") && d.includes("await langCharger(); renderCreator(); }") && d.includes("demoAccueil(true);"), "choix retenu, accueil et fenêtre réaffichés");
+    assert.ok(d.includes('h.insertAdjacentHTML("beforebegin", langSuggestHTML())'), "fermée sans choix : la bannière ensuite");
+    assert.ok(/\.demo-langue button\{min-height:44px\}/.test(d), "44 px");
   });
   await test("Sélecteur FR / EN dans le pied de page de l'accueil : deux liens sans script, langue active signalée, absent des pages statiques", () => {
     const h = lang({ stockage: new Map([["ose-lang", "en"]]) }).lire("footerHTML")({ logo: "", langues: true });

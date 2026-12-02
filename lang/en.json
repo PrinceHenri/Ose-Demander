@@ -83,5 +83,13 @@
   "{h} h {m}": "{h} hr {m} min",
   "{h} h": "{h} hr",
   "{m} min": "{m} min",
-  "_v": "e4da8fad46"
+  "Bienvenue sur Ose Demander": "Welcome to Ose Demander",
+  "Ici, on crée une invitation animée et on l'envoie par message. Le bouton Non résiste un peu… mais un vrai non reste toujours possible.": "Here, you make an animated invitation and send it by message. The No button puts up a little fight… but a real no is always possible.",
+  "Voir un exemple": "See an example",
+  "Créer directement": "Start creating",
+  "À toi de créer la tienne": "Now make your own",
+  "Voilà ce que vivra la personne que tu invites. Choisis un modèle, écris vos prénoms : ton lien est prêt en quelques secondes.": "That's what the person you invite will see. Pick a template, add your names, and your link is ready in seconds.",
+  "Revoir l'exemple": "See the example again",
+  "Fermer": "Close",
+  "_v": "b5bf79f440"
 }
