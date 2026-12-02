@@ -111,7 +111,7 @@ function renderGroupeForm(r){
         ${deja ? `<button type="button" class="refuse" id="grpRetirer">${esc(grpT("grp.retirer"))}</button>` : ""}
       </div>
       <p class="hint">${esc(grpT("grp.prive"))}</p>
-      ${D.m && r==="o" ? `<p class="handnote">${esc(D.m)}</p>` : ""}
+      ${D.m && r==="o" ? `<p class="handnote">${esc(phr(D.m))}</p>` : ""}
       ${signHTML()}
     </div>`;
   let choix=v.r;
@@ -194,7 +194,7 @@ function renderGroupeEnvoye(c){
       <h1 class="question" tabindex="-1" style="margin-bottom:8px">${esc(grpT("grp.ok.titre"))} ✅</h1>
       <div id="grpIllu"></div>
       <p class="grp-etat" role="status">${esc(grpT("grp.ok.texte", {de:D.f, resume:grpResumeTexte(c)}))}</p>
-      ${c.r!=="n" && D.m ? `<p class="handnote">${esc(D.m)}</p>` : ""}
+      ${c.r!=="n" && D.m ? `<p class="handnote">${esc(phr(D.m))}</p>` : ""}
       ${signHTML()}
       ${c.r!=="n" ? `<div class="details" id="details">${detailsHTML()}</div>` : ""}
       <div class="after-actions">
@@ -209,4 +209,4 @@ function renderGroupeEnvoye(c){
   focusScreen("#main .question");
 }
 
-oseLoaded("groupeInvite", "edf7daa856");
+oseLoaded("groupeInvite", "ac88f4dd0f");

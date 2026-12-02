@@ -26,7 +26,9 @@ function figer(){
   return { reprendre(){ globalThis.Date = VraieDate; Math.random = vraiHasard; }, remettre(){ graine = 1; } };
 }
 
-export async function relever(){
+/* anglais : les mêmes écrans en anglais (choix « en », lang/en.json chargé) ; manques reçoit chaque texte français passé à Tx()
+   sans traduction anglaise */
+export async function relever({ anglais = false, manques = new Set() } = {}){
   const horloge = figer(), out = {};
   const noter = async (nom, f) => {
     horloge.remettre();
@@ -35,7 +37,18 @@ export async function relever(){
   };
   try{
     const FICH = ["scenes", "creer", "groupe-commun", "groupe-invite", "groupe-orga"];
-    const page = (o = {}) => { const P = chargerPage({ fichiers: FICH, ...o }); P.ecrire("SEASON_TODAY", "2026-10-15"); return P; };
+    const EN_JSON = anglais ? JSON.parse(readFileSync(RACINE + "lang/en.json", "utf8")) : null;
+    let trad = null;
+    const page = (o = {}) => {
+      const stockage = o.stockage || new Map();
+      if(anglais){ stockage.set("ose-anglais-test", "1"); stockage.set("ose-lang", "en"); }
+      const P = chargerPage({ fichiers: FICH, ...o, stockage }); P.ecrire("SEASON_TODAY", "2026-10-15");
+      if(anglais){
+        if(!trad){ const m = P.lire("langValider")(EN_JSON); trad = { get: k => { const t = m.get(k); if(t === undefined && k) manques.add(k); return t; } }; }
+        P.ecrire("EN", trad);
+      }
+      return P;
+    };
     const P = page(), Ps = page({ share: true }), Pi = page({ ios: true });
     const app = X => X.zones["#app"].innerHTML, main = X => X.zones["#main"].innerHTML;
     const san = P.lire("sanitize");
@@ -159,7 +172,8 @@ export async function relever(){
         await noter(`story ${fam} ${groupe} ${p}`, () => texteStory({ fam, groupe, prenom: "Alex" }, p));
     // sw.js entier, avec un faux « self » (ses écouteurs ne sont jamais appelés ici)
     const sw = readFileSync(RACINE + "sw.js", "utf8");
-    const fns = Function("self", "caches", "fetch", "indexedDB", sw + "\nreturn { frWhen, rdvTexte, grpTexte, hFr, dansFr };")({ addEventListener(){}, registration: {}, location: new URL("https://osedemander.fr/sw.js") }, {}, () => {}, {});
+    const fns = Function("self", "caches", "fetch", "indexedDB", sw + "\nreturn { frWhen, rdvTexte, grpTexte, hFr, dansFr, regler: (l, m) => { LOC = l; EN = m; } };")({ addEventListener(){}, registration: {}, location: new URL("https://osedemander.fr/sw.js") }, {}, () => {}, {});
+    if(anglais) fns.regler("en-US", trad);
     await noter("sw date", () => [["2026-11-14", "20:00"], ["2026-11-14", "20:30"], ["2026-12-01", "09:05"]].map(fns.frWhen).join("|"));
     for(const x of [null, {}, { titre: "Dîner", rdv: MAINTENANT + 3 * 36e5, lieu: "Place de l'Exemple" }, { titre: "Dîner", rdv: MAINTENANT + 2 * 6e4 }, { titre: "Fête", rdv: MAINTENANT + 50 * 6e4, lieu: "" }])
       await noter(`sw rdv ${JSON.stringify(x)}`, () => fns.rdvTexte(x, MAINTENANT));

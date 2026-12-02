@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-uXjRqxYosjABHnwxKa2/Z5LX21Q5WwxZQZt7emMb6sc=' 'sha256-zgvvXOqxCL0cpGzHz4slYe9uDumlqC3blyG1PLZGRKs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://ose-liens.osedemander.workers.dev; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-ObS9J9U++WELGuI7adx5Ed+6BR+mk9RnaFGGMVLUxcw=' 'sha256-1BNq5vgWw+P0lLGOqt8SBnk/qnUOPJCR/9rMrry65/o='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://ose-liens.osedemander.workers.dev; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title>Ose Demander — crée une invitation à laquelle on ne dit pas non</title>
@@ -35,7 +35,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Ose Demander","url":"https://osedemander.fr/","description":"Crée gratuitement une invitation animée à envoyer par lien : rendez-vous, anniversaire, témoin, fêtes de l'année. Le bouton Non résiste, mais un vrai refus reste possible.","applicationCategory":"LifestyleApplication","operatingSystem":"Tous (navigateur web)","inLanguage":"fr","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
 <link rel="preload" href="fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="app/scenes.js?v=7028073faf" as="script">
-<script data-tete>if(!/^#(i|s)=|^#exemple$/.test(location.hash))for(const[h,a]of[["app/creer.js?v=f9c7c2f3cd","script"],["app/creer.css?v=c0de04a413","style"]]){const l=document.createElement("link");l.rel="preload";l.as=a;l.href=h;document.head.appendChild(l)}</script>
+<script data-tete>if(!/^#(i|s)=|^#exemple$/.test(location.hash))for(const[h,a]of[["app/creer.js?v=f591ba013c","script"],["app/creer.css?v=c0de04a413","style"]]){const l=document.createElement("link");l.rel="preload";l.as=a;l.href=h;document.head.appendChild(l)}</script>
 <style>
 /* ---------- Polices (hébergées sur le site, aucun appel à Google) ---------- */
 @font-face{font-family:"Bricolage Grotesque";font-style:normal;font-display:swap;font-weight:200 800;font-stretch:75% 100%;
@@ -853,7 +853,7 @@ function Tx(s, v){ const t = EN && EN.get(s); if(t) s = t; return v ? s.replace(
    lignes « | » que le français, aucun caractère qui pourrait devenir du HTML (le texte est inséré tel quel). Le reste est ignoré :
    le français s'affiche à sa place. Une clé inconnue ne sert jamais (seul un texte français du code peut la demander). */
 function langValider(o){
-  const m = new Map(), vars = s => (s.match(/\{\w+\}/g) || []).sort().join();
+  const m = new Map(), vars = s => [...new Set(s.match(/\{\w+\}/g) || [])].sort().join(); // mêmes variables (sans compter les répétitions)
   if(!o || typeof o !== "object" || Array.isArray(o)) return m;
   for(const [k, v] of Object.entries(o)){
     if(m.size >= 5000) break;
@@ -891,6 +891,8 @@ function langDecider(){
 }
 let LANG = langDecider();
 const langLocale = () => LANG === "en" ? langLocaleEn() : "fr-FR";
+// Question ou message d'une invitation : traduit seulement s'il s'agit d'une phrase codée (LINK_PHRASES) ; un texte libre reste tel quel
+const phr = s => typeof s === "string" && Object.values(LINK_PHRASES).includes(s) ? Tx(s) : s;
 
 /* ---------- Données ---------- */
 const OCCASIONS = [
@@ -962,8 +964,12 @@ function nthSunday(y, m, n){ // n-ième dimanche du mois, ou le dernier si n = -
   if(n<0){ const last=ymd(y, m+1, 0); return addDays(last, -last.getUTCDay()); }
   const first=ymd(y, m, 1); return addDays(first, (7-first.getUTCDay())%7 + 7*(n-1));
 }
-// Fête des mères (France) : dernier dimanche de mai, ou premier dimanche de juin si c'est la Pentecôte
-function mothersDay(y){ const d=nthSunday(y, 5, -1); return isoDay(d)===isoDay(addDays(easter(y), 49)) ? nthSunday(y, 6, 1) : d; }
+// Fête des mères (France) : dernier dimanche de mai, ou premier dimanche de juin si c'est la Pentecôte. En anglais : selon la région
+// de l'appareil, Mothering Sunday au Royaume-Uni (3 semaines avant Pâques), sinon la date américaine (2e dimanche de mai)
+const mothersUK = () => LANG==="en" && /-GB$/i.test(langLocaleEn());
+function mothersDay(y){
+  if(LANG==="en") return mothersUK() ? addDays(easter(y), -21) : nthSunday(y, 5, 2);
+  const d=nthSunday(y, 5, -1); return isoDay(d)===isoDay(addDays(easter(y), 49)) ? nthSunday(y, 6, 1) : d; }
 /* em : emoji de la saison (proposé sur l'enveloppe seulement pendant la période, sauf s'il l'est déjà toute l'année).
    ban : textes du bandeau de l'accueil, avant le jour J, le jour J, après (l'emoji est ajouté à la fin). */
 const SEASONS = {
@@ -973,7 +979,7 @@ const SEASONS = {
     ban:["Bientôt la Saint-Valentin","C'est la Saint-Valentin aujourd'hui","Il est encore temps de la fêter"]},
   paques:    {day:easter,          from:-28,     to:7, em:"🐣",
     ban:["Bientôt Pâques","C'est Pâques aujourd'hui","Il est encore temps de fêter Pâques"]},
-  meres:     {day:mothersDay,      from:[5,1],   to:7, em:"🌷",
+  meres:     {day:mothersDay,      get from(){ return mothersUK() ? -28 : [5,1]; }, to:7, em:"🌷",
     ban:["Bientôt la fête des mères","C'est la fête des mères aujourd'hui","Il est encore temps de la fêter"]},
   peres:     {day:y=>nthSunday(y,6,3), from:[5,15], to:7, em:"👔",
     ban:["Bientôt la fête des pères","C'est la fête des pères aujourd'hui","Il est encore temps de la fêter"]},
@@ -1003,8 +1009,10 @@ function periodWindow(s, y){ // s : {day, from, to}, comme dans SEASONS (aussi p
   return {from:isoDay(bound(s.from,-1)), to:isoDay(bound(s.to,1)), day:isoDay(day)};
 }
 /* Période ouverte le jour iso (AAAA-MM-JJ), ou null. Les années voisines couvrent les périodes à cheval sur deux années. */
+// En anglais, la galette et la fête de la musique ne sont pas proposées (une invitation reçue s'affiche toujours)
+const SEASONS_FR = ["galette", "musique"];
 function seasonAt(id, iso){
-  if(!SEASONS[id]) return null;
+  if(!SEASONS[id] || (LANG==="en" && SEASONS_FR.includes(id))) return null;
   const y=+iso.slice(0,4);
   for(const yy of [y-1, y, y+1]){ const w=seasonWindow(id, yy); if(w.from<=iso && iso<=w.to) return w; }
   return null;
@@ -1053,7 +1061,7 @@ function logoWindow(id, iso){ // période de id qui contient iso, ou null
   return null;
 }
 const logoAt = iso => Object.keys(LOGO_PERIODS).filter(id => logoWindow(id, iso));
-const logoName = ids => ids.map(id=>LOGO_PERIODS[id].name).join(" et ");
+const logoName = ids => ids.map(id=>Tx(LOGO_PERIODS[id].name)).join(" "+Tx("et")+" ");
 /* Décors qui remplacent le point ou se posent sur la tige : contour plus épais, pour les reconnaître en petit */
 const logoSvg = (art, attrs, sw=1.5) => `<svg ${attrs} viewBox="${LOGO_ART[art][0]}" aria-hidden="true" focusable="false"><g stroke="currentColor" stroke-width="${sw}" stroke-linejoin="round">${LOGO_ART[art][1]}</g></svg>`;
 /* Logo de l'en-tête. anim : false en « Aucune » (pas d'animation au survol) */
@@ -1217,7 +1225,9 @@ const NO_TONES = [
     beg:["Penses-y encore…","Mon cœur bat plus vite","Imagine-nous là-bas","Juste un petit oui ?","Tant à vivre ensemble…","Une chance pour nous ?"],
     giveUp:"Je comprends… 💔", small:"Il s'efface doucement", turn:"Le Non a fondu ❤️"}
 ];
-const noTone = id => NO_TONES.find(t=>t.id===id) || NO_TONES[0];
+// Textes d'un ton du Non, dans la langue de l'affichage
+const noTone = id => { const t = NO_TONES.find(t=>t.id===id) || NO_TONES[0]; if(!EN) return t;
+  return {...t, t:Tx(t.t), lines:t.lines.map(x=>Tx(x)), beg:t.beg.map(x=>Tx(x)), giveUp:Tx(t.giveUp), small:Tx(t.small), turn:Tx(t.turn)}; };
 const CHANNELS = [
   {id:"any", t:"Peu importe", ph:"", need:false},
   {id:"wa", t:"WhatsApp", ph:"Ton numéro, ex. 06 12 34 56 78", need:true},
@@ -1238,7 +1248,7 @@ const STEP_TITLES = ["Le modèle","Les prénoms","Quand et où","L'aperçu"];
 // demo : la démo du premier lancement (app/demo.js), chargée seulement quand elle sert (demoAVoir, exemple)
 // scanner : scanner une invitation depuis un QR code (app/scanner.js), chargé au toucher de l'icône
 // groupeCommun : invitations de groupe, chiffrement et service (app/groupe-commun.js), chargé seulement pour un lien #g= ou #ga= ou la création d'un groupe
-const OSE_FILES = {creer:"f9c7c2f3cd", scenes:"7028073faf", creerCss:"c0de04a413", demo:"d7cad7a9e1", groupeCommun:"66e41f012b", groupeInvite:"edf7daa856", groupeOrga:"8107b2da42", scanner:"e0a728b274", story:"944253ddb4", mascotte:"2a0d05d102", mascotteAmour:"1a0b341c7f", mascotteNoel:"333cca8d65", mascotteNeutre:"639426aca2", mascotteReveillon:"bfe3ce99d4", mascotteGalette:"3ce6f5a9ac", mascotteAnniv:"f31db918ec", mascotteAnnonce:"301bc232b1", mascotteFamille:"288e5ea016", mascotteBebe:"8ead6835c3", mascotteHonneur:"090c7a1757", mascottePaques:"8fae96399e", mascotteAmis:"33350a37f7", mascotteSurprises:"797a854f33", mascotteMusique:"d81590a839", mascotteHalloween:"14d66a36ae", mascotteGroupe:"02e3d92d0f", mascotteSouvenirs:"b15db67c8f", mascotteEcrans:"a81701c4bf", mascotteAccueil:"e1bc86b472", langEn:"b5bf79f440"};
+const OSE_FILES = {creer:"f591ba013c", scenes:"7028073faf", creerCss:"c0de04a413", demo:"d7cad7a9e1", groupeCommun:"66e41f012b", groupeInvite:"ac88f4dd0f", groupeOrga:"8107b2da42", scanner:"e0a728b274", story:"944253ddb4", mascotte:"2a0d05d102", mascotteAmour:"1a0b341c7f", mascotteNoel:"333cca8d65", mascotteNeutre:"639426aca2", mascotteReveillon:"bfe3ce99d4", mascotteGalette:"3ce6f5a9ac", mascotteAnniv:"f31db918ec", mascotteAnnonce:"301bc232b1", mascotteFamille:"288e5ea016", mascotteBebe:"8ead6835c3", mascotteHonneur:"090c7a1757", mascottePaques:"8fae96399e", mascotteAmis:"33350a37f7", mascotteSurprises:"797a854f33", mascotteMusique:"d81590a839", mascotteHalloween:"14d66a36ae", mascotteGroupe:"02e3d92d0f", mascotteSouvenirs:"b15db67c8f", mascotteEcrans:"a81701c4bf", mascotteAccueil:"e1bc86b472", langEn:"ff4eda048b"};
 const oseGot = {}, oseNeeds = {};
 const oseLoaded = (name, v) => { oseGot[name]=v; };
 const oseUrl = name => `app/${name==="creerCss" ? "creer.css" : name.replace(/[A-Z]/g, c=>"-"+c.toLowerCase())+".js"}?v=${OSE_FILES[name]}`; // groupeCommun -> groupe-commun.js
@@ -1251,7 +1261,7 @@ function langCharger(){
   if(langPret) return langPret;
   if(LANG!=="en"){ langAppliquer(); return langPret=Promise.resolve(); }
   let fini=false;
-  const lu=fetch("lang/en.json?v=b5bf79f440"+OSE_FILES.langEn).then(r=>r.ok ? r.json() : Promise.reject(new Error("en"))).then(o=>{ if(!fini){ const m=langValider(o); if(m.size) EN=m; } });
+  const lu=fetch("lang/en.json?v=ff4eda048b"+OSE_FILES.langEn).then(r=>r.ok ? r.json() : Promise.reject(new Error("en"))).then(o=>{ if(!fini){ const m=langValider(o); if(m.size) EN=m; } });
   return langPret=Promise.race([lu, new Promise(r=>setTimeout(r, 3000))]).catch(()=>{}).then(()=>{ fini=true; if(!EN) LANG="fr"; langAppliquer(); });
 }
 function langAppliquer(){ try{ document.documentElement.lang=LANG; }catch(e){} langNoterSw(); }
@@ -1359,6 +1369,9 @@ async function squeeze(text, zip, plain){
   return best;
 }
 async function encodeData(obj){
+  // Créée en anglais : une phrase de modèle reprend son texte français (elle part avec son code, et chacun la lit dans sa langue)
+  if(EN){ const fr=v=>{ for(const k in LINK_PHRASES) if(typeof v==="string" && Tx(LINK_PHRASES[k])===v) return LINK_PHRASES[k]; return v; };
+    obj={...obj}; if(obj.q) obj.q=fr(obj.q); if(obj.m) obj.m=fr(obj.m); }
   const json=JSON.stringify(obj);
   // Format compact, seulement s'il se relit exactement comme l'ancien (sinon, ancien format)
   try{
@@ -2611,7 +2624,7 @@ function renderEnvelope(){
 let introIdx=0;
 const introText = t => esc(t).replaceAll("{pour}", esc(D.t));
 function renderIntro(){
-  const cards=LINK_INTRO[D.ix], anim=invAnim();
+  const cards=LINK_INTRO[D.ix].map(t=>Tx(t)), anim=invAnim();
   setTheme(D.th||"base", anim, D.ac, true);
   document.title = Tx("{de} a une question pour toi", {de:D.f});
   introIdx=0;
@@ -2636,7 +2649,7 @@ function renderIntro(){
   focusScreen(".intro-text");
 }
 function introNext(){
-  const cards=LINK_INTRO[D.ix];
+  const cards=LINK_INTRO[D.ix].map(t=>Tx(t));
   if(!$("#deck")) return;
   if(introIdx>=cards.length-1){ Sound.pop(); renderInvite(); return; }
   const top=$(`.intro-card[data-card="${introIdx}"]`), nx=$(`.intro-card[data-card="${++introIdx}"]`);
@@ -2661,7 +2674,7 @@ function enableTilt(){
 }
 
 const signHTML = () => D.sg ? `<p class="sign">${esc(D.sg)}</p>` : "";
-const invOccLabel = () => D.o==="libre" ? (D.of||"") : (OCC[D.o]?.label||"");
+const invOccLabel = () => D.o==="libre" ? (D.of||"") : Tx(OCC[D.o]?.label||"");
 function ticketHTML(inner){
   return `
   ${soundBtn()}${demoBanner()}
@@ -2682,8 +2695,8 @@ function renderInvite(){
   document.title = Tx("{de} a une question pour toi", {de:D.f});
   $("#app").innerHTML = ticketHTML(`
         ${occ?`<p class="occ">${esc(occ)}</p>`:""}
-        <h1 class="question" tabindex="-1">${esc(D.q)}</h1>
-        ${D.m && !D.mh ? `<p class="handnote" style="margin:-8px 0 22px">${esc(D.m)}</p>` : ""}
+        <h1 class="question" tabindex="-1">${esc(phr(D.q))}</h1>
+        ${D.m && !D.mh ? `<p class="handnote" style="margin:-8px 0 22px">${esc(phr(D.m))}</p>` : ""}
         <div class="answer" id="answer">
           <button class="yes" id="yes" type="button">${Tx("Oui")}</button>
           <button class="no" id="no" type="button">${Tx("Non")}</button>
@@ -2739,7 +2752,7 @@ function openRefuse(){
       <h1 class="question" tabindex="-1" style="margin-bottom:8px">${Tx("Répondre non")}</h1>
       <p style="color:var(--muted);margin:0 0 16px">${Tx("Pas de souci, {de} comprendra.", {de:esc(D.f)})}</p>
       <div class="chips" role="group" aria-label="${Tx("Ta réponse")}" style="justify-content:center">
-        ${REFUSE_CHOICES.map(c=>`<button type="button" class="chip" data-why="${c.id}" aria-pressed="${refuseWhy===c.id}">${c.label}</button>`).join("")}
+        ${REFUSE_CHOICES.map(c=>`<button type="button" class="chip" data-why="${c.id}" aria-pressed="${refuseWhy===c.id}">${Tx(c.label)}</button>`).join("")}
       </div>
       <label class="field refuse-field"><span>${Tx("Ta réponse")} <em>${Tx("(modifiable avant l'envoi)")}</em></span>
         <textarea class="input refuse-input" id="refuseText" maxlength="${REFUSE_MAX}" placeholder="${Tx("Écris ta réponse…")}">${esc(refuseText())}</textarea>
@@ -2867,7 +2880,7 @@ function afterHTML(title, sub){
       <h1 class="question" tabindex="-1" style="margin-bottom:8px">${title}</h1>
       ${sub ? `<p style="color:var(--muted);margin:0">${sub}</p>` : ""}
       <div class="send-step" id="send">${sendHTML()}</div>
-      ${D.m ? `<p class="handnote">${esc(D.m)}</p>` : ""}
+      ${D.m ? `<p class="handnote">${esc(phr(D.m))}</p>` : ""}
       ${signHTML()}
       <div class="details" id="details">${detailsHTML()}</div>
       <div class="after-actions" id="actions">${actionsHTML()}</div>
@@ -2937,8 +2950,8 @@ function renderShared(){
       <p class="occ">${esc(invOccLabel())}</p>
       <h1 class="question" tabindex="-1" style="margin-bottom:8px">${Tx("{pour} a dit oui ! 🎉", {pour:esc(D.t)})}</h1>
       <p style="color:var(--muted);margin:0">${Tx("L'invitation de {de}, partagée par {pour}.", {de:esc(D.f), pour:esc(D.t)})}</p>
-      <p class="shared-q">«&nbsp;${esc(D.q)}&nbsp;»</p>
-      ${D.m ? `<p class="handnote">${esc(D.m)}</p>` : ""}
+      <p class="shared-q">${Tx("«&nbsp;{texte}&nbsp;»", {texte:esc(phr(D.q))})}</p>
+      ${D.m ? `<p class="handnote">${esc(phr(D.m))}</p>` : ""}
       ${signHTML()}
       <div class="details" id="details">${detailsHTML()}</div>
       <div class="after-actions">
@@ -3123,7 +3136,7 @@ document.addEventListener("click", e=>{
   if(info) need("story").then(()=>Story.ouvrir(b, info)).catch(()=>toast(Tx("L'image n'a pas pu être préparée")));
 });
 function replyText(){
-  const occ = D.o==="libre" ? (D.of||Tx("ton invitation")) : (OCC[D.o]?.label||Tx("ton invitation"));
+  const occ = D.o==="libre" ? (D.of||Tx("ton invitation")) : (Tx(OCC[D.o]?.label||"")||Tx("ton invitation"));
   let t=Tx("Oui ! ✅ {pour} accepte ton invitation ({occasion}).", {pour:D.t, occasion:occ.charAt(0).toLowerCase()+occ.slice(1)});
   const w=whenText(); if(w) t+=" "+Tx("Rendez-vous {quand}.", {quand:w});
   return t+" 💌";
@@ -3206,7 +3219,7 @@ function shownValue(it){ // valeur affichable d'une info, ou "" si elle est enco
 }
 // Titre et lieu tels que la personne invitée les voit (jamais une surprise, ni une révélation pas encore atteinte)
 function calInfo(){
-  const occ = D.o==="libre" ? (D.of||Tx("Invitation")) : (OCC[D.o]?.label||Tx("Invitation"));
+  const occ = D.o==="libre" ? (D.of||Tx("Invitation")) : (Tx(OCC[D.o]?.label||"")||Tx("Invitation"));
   const act = D.p ? "" : shownValue(D.a);
   const title = Tx("{activite} avec {de}", {activite:D.p ? (D.p.some(s=>s.v!=="v")?Tx("Journée surprise"):Tx("Journée")) : (act || Tx("Surprise")), de:D.f});
   return {occ, title, loc: D.p ? (D.me||"") : (shownValue(D.l) || "")};
@@ -3737,7 +3750,7 @@ function mcEcran(sel, mode, lv, remplace){
   need("mascotte").then(()=>need("mascotteEcrans")).then(()=>{ const el=$(sel); if(MascotteEcrans.poser(el, mode, lv==="0" || REDUCED_ANIM ? "0" : "d") && remplace) el.remove(); }).catch(()=>{});
 }
 function renderLinkError(kind, lv=REDUCED_ANIM ? "0" : "n"){
-  const e=LINK_ERRORS[kind] ? kind : "incomplet", {t,p,art=e}=LINK_ERRORS[e];
+  const e=LINK_ERRORS[kind] ? kind : "incomplet", {art=e}=LINK_ERRORS[e], t=Tx(LINK_ERRORS[e].t), p=Tx(LINK_ERRORS[e].p);
   setTheme("base", lv, "", "home");
   document.title=`${t} — Ose Demander`;
   $("#app").innerHTML=`<main class="inv err-screen" data-err="${e}">
