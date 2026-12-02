@@ -151,6 +151,9 @@ const TEMPLATES = [
     q:"On sort pour la fête de la musique ?", msg:"Prépare tes oreilles, la soirée va être longue."}
 ];
 const INTROS = Object.fromEntries(Object.entries(INTRO_OCC).map(([o,c])=>[o, LINK_INTRO[c]]));
+/* Reflet de la scène de l'accueil au survol du bandeau de saison : une couleur du thème de saison qui ne ressemble à aucune famille
+   (l'accent de ces thèmes est trop proche d'Amour, Amis ou Surprise, affichées juste en dessous) ; sinon l'accent du thème */
+const TEINTE_SAISON = {noel:"#2E8A5A", valentin:"#9E1A3C", meres:"#8E3B6E", musique:"#1C9AA6", paques:"#5E9E35"};
 const HOME_CATS = [
   {cat:"Amour", theme:"date", ico:"❤️"},
   {cat:"Famille", theme:"annivfam", ico:"🌷"},
@@ -915,7 +918,7 @@ function bindCreator(){
     b.addEventListener("click",()=>{ S.tplCat=b.dataset.home; go(1); });
     teinte(b, HOME_CATS.find(c=>c.cat===b.dataset.home).theme);
   });
-  $$(".season [data-season]").forEach(b=>{ const t=TEMPLATES.find(x=>x.id===b.dataset.season); if(t) teinte(b.closest(".season"), t.theme, b); });
+  $$(".season [data-season]").forEach(b=>{ const t=TEMPLATES.find(x=>x.id===b.dataset.season); if(t) teinte(b.closest(".season"), TEINTE_SAISON[t.theme] || t.theme, b); });
   $("#fromScratch")?.addEventListener("click",()=>{ applyTemplate("zero"); S.tplCat="Amour"; go(2); });
   bindDemoTicket();
   on("[data-cat]", b=>{ S.tplCat=b.dataset.cat; });
@@ -2202,4 +2205,4 @@ async function importHistory(file){
   toast(msg);
 }
 
-oseLoaded("creer", "6e672563cd");
+oseLoaded("creer", "4ac9813982");

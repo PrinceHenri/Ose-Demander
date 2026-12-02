@@ -920,7 +920,7 @@ await test("Scène de l'accueil : couleur de la catégorie au survol, au focus e
   const mix = (f, c) => "#" + [1, 3, 5].map(i => Math.round(parseInt(f.slice(i, i + 2), 16) * (1 - a) + parseInt(c.slice(i, i + 2), 16) * a).toString(16).padStart(2, "0")).join("").toUpperCase();
   // couleurs des catégories, et des thèmes de saison (bandeau de saison de l'accueil)
   const voiles = [...PAGE.lire("HOME_CATS").map(c => ({cat: c.cat, teinte: L.THEMES.find(t => t.id === c.theme).a})),
-    ...L.THEMES.filter(t => t.season).map(t => ({cat: t.name, teinte: t.a}))];
+    ...L.THEMES.filter(t => t.season).map(t => ({cat: t.name, teinte: PAGE.lire("TEINTE_SAISON")[t.id] || t.a}))];
   assert.ok(voiles.length >= 13, "catégories et saisons");
   for(const cat of voiles){
     const teinte = cat.teinte;
@@ -933,7 +933,7 @@ await test("Scène de l'accueil : couleur de la catégorie au survol, au focus e
   }
   const src = PAGE.lire("bindCreator").toString();
   for(const ev of ["pointerenter", "pointerleave", "focus", "blur", "touchstart"]) assert.ok(src.includes(`"${ev}"`), `carte de catégorie : ${ev}`);
-  assert.ok(src.includes('$$(".season [data-season]")') && src.includes('teinte(b.closest(".season"), t.theme, b)'), "bandeau de saison : même couleur de scène");
+  assert.ok(src.includes('$$(".season [data-season]")') && src.includes('teinte(b.closest(".season"), TEINTE_SAISON[t.theme] || t.theme, b)'), "bandeau de saison : même couleur de scène");
   assert.ok(PAGE.lire("tintScene").toString().includes('"scene-home"'), "voile seulement sur la scène de l'accueil");
 });
 await test("Accueil : plus de bloc « Privé par conception », lien « Confidentialité » vers les mentions légales", () => {
