@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-adcS3ZyGzMWbSeSBdSgTkqdfJtEd/KjEzd273IGTzbA=' 'sha256-GvgavST/qVWcVRcJR23JwuRfTUFMywEVz5mL7dEfJWw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://ose-liens.osedemander.workers.dev; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-wIUL6wV3xTzfhJryoky0aBQgYNUrqeqIHf4E+3iKVco=' 'sha256-GvgavST/qVWcVRcJR23JwuRfTUFMywEVz5mL7dEfJWw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://ose-liens.osedemander.workers.dev; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title>Ose Demander — crée une invitation à laquelle on ne dit pas non</title>
@@ -3784,7 +3784,10 @@ function setNoindex(on){
 }
 async function route(){
   NAV.hash=location.hash; const premier=!NAV.vu; NAV.vu=1;
-  await langCharger(); // la traduction avant le premier écran (anglais seulement)
+  // Langue redécidée à chaque écran (sans choix gardé, une invitation ouverte depuis l'accueil, par le scanner par exemple, prend la
+  // langue de l'appareil), puis la traduction chargée avant l'écran (anglais seulement)
+  { const l=langDecider(); if(l!==LANG){ LANG=l; EN=null; langPret=null; } }
+  await langCharger();
   scenesReady().catch(()=>{}); // jamais bloquant ici
   const mg=location.hash.match(GRP_HASH), ms=mg || location.hash.match(SHORT_HASH), m=ms ? null : location.hash.match(/^#i=(.+)$/);
   GRP=null;

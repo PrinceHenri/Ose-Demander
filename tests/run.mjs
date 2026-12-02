@@ -5806,6 +5806,7 @@ titre("71. Langue (français, anglais)");
     assert.equal(typeof P.lire("GROUPE_ERREUR"), "function"); assert.equal(typeof P.lire("IMG_UNAVAILABLE"), "function");
     assert.ok(Object.getOwnPropertyDescriptor(P.lire("IMG_FORMATS").story, "label").get, "libellé relu");
     assert.ok(PAGE.lire("route").toString().includes("await langCharger();"), "traduction attendue avant le premier écran");
+    assert.ok(PAGE.lire("route").toString().includes("const l=langDecider(); if(l!==LANG){ LANG=l; EN=null; langPret=null; }"), "langue redécidée à chaque écran (invitation ouverte depuis l'accueil)");
     assert.ok(PAGE.lire("langCharger").toString().includes("setTimeout(r, 3000)"), "3 s au plus, puis le français");
   });
   await test("Dates et heures : français inchangé ; anglais selon la variante de l'appareil (en-US, en-GB)", () => {
