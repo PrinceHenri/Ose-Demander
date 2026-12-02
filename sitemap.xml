@@ -1,12 +1,75 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://osedemander.fr/</loc><lastmod>2026-10-18</lastmod></url>
-  <url><loc>https://osedemander.fr/invitation-repas-de-noel/</loc><lastmod>2026-10-18</lastmod></url>
-  <url><loc>https://osedemander.fr/invitation-reveillon-nouvel-an/</loc><lastmod>2026-10-18</lastmod></url>
-  <url><loc>https://osedemander.fr/invitation-saint-valentin/</loc><lastmod>2026-10-18</lastmod></url>
-  <url><loc>https://osedemander.fr/demande-temoin-mariage/</loc><lastmod>2026-10-18</lastmod></url>
-  <url><loc>https://osedemander.fr/demande-parrain-marraine/</loc><lastmod>2026-10-18</lastmod></url>
-  <url><loc>https://osedemander.fr/invitation-anniversaire/</loc><lastmod>2026-10-18</lastmod></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url><loc>https://osedemander.fr/</loc><lastmod>2026-10-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://osedemander.fr/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://osedemander.fr/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://osedemander.fr/"/>
+  </url>
+  <url><loc>https://osedemander.fr/invitation-repas-de-noel/</loc><lastmod>2026-10-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://osedemander.fr/invitation-repas-de-noel/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://osedemander.fr/en/christmas-dinner-invitation/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://osedemander.fr/invitation-repas-de-noel/"/>
+  </url>
+  <url><loc>https://osedemander.fr/invitation-reveillon-nouvel-an/</loc><lastmod>2026-10-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://osedemander.fr/invitation-reveillon-nouvel-an/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://osedemander.fr/en/new-years-eve-invitation/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://osedemander.fr/invitation-reveillon-nouvel-an/"/>
+  </url>
+  <url><loc>https://osedemander.fr/invitation-saint-valentin/</loc><lastmod>2026-10-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://osedemander.fr/invitation-saint-valentin/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://osedemander.fr/en/valentines-day-invitation/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://osedemander.fr/invitation-saint-valentin/"/>
+  </url>
+  <url><loc>https://osedemander.fr/demande-temoin-mariage/</loc><lastmod>2026-10-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://osedemander.fr/demande-temoin-mariage/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://osedemander.fr/en/wedding-party-proposal/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://osedemander.fr/demande-temoin-mariage/"/>
+  </url>
+  <url><loc>https://osedemander.fr/demande-parrain-marraine/</loc><lastmod>2026-10-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://osedemander.fr/demande-parrain-marraine/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://osedemander.fr/en/godparent-proposal/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://osedemander.fr/demande-parrain-marraine/"/>
+  </url>
+  <url><loc>https://osedemander.fr/invitation-anniversaire/</loc><lastmod>2026-10-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://osedemander.fr/invitation-anniversaire/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://osedemander.fr/en/birthday-invitation/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://osedemander.fr/invitation-anniversaire/"/>
+  </url>
   <url><loc>https://osedemander.fr/mentions-legales.html</loc><lastmod>2026-10-18</lastmod></url>
   <url><loc>https://osedemander.fr/supprimer-mes-donnees/</loc><lastmod>2026-10-22</lastmod></url>
+  <url><loc>https://osedemander.fr/en/</loc><lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://osedemander.fr/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://osedemander.fr/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://osedemander.fr/"/>
+  </url>
+  <url><loc>https://osedemander.fr/en/valentines-day-invitation/</loc><lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://osedemander.fr/invitation-saint-valentin/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://osedemander.fr/en/valentines-day-invitation/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://osedemander.fr/invitation-saint-valentin/"/>
+  </url>
+  <url><loc>https://osedemander.fr/en/birthday-invitation/</loc><lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://osedemander.fr/invitation-anniversaire/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://osedemander.fr/en/birthday-invitation/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://osedemander.fr/invitation-anniversaire/"/>
+  </url>
+  <url><loc>https://osedemander.fr/en/christmas-dinner-invitation/</loc><lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://osedemander.fr/invitation-repas-de-noel/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://osedemander.fr/en/christmas-dinner-invitation/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://osedemander.fr/invitation-repas-de-noel/"/>
+  </url>
+  <url><loc>https://osedemander.fr/en/new-years-eve-invitation/</loc><lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://osedemander.fr/invitation-reveillon-nouvel-an/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://osedemander.fr/en/new-years-eve-invitation/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://osedemander.fr/invitation-reveillon-nouvel-an/"/>
+  </url>
+  <url><loc>https://osedemander.fr/en/wedding-party-proposal/</loc><lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://osedemander.fr/demande-temoin-mariage/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://osedemander.fr/en/wedding-party-proposal/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://osedemander.fr/demande-temoin-mariage/"/>
+  </url>
+  <url><loc>https://osedemander.fr/en/godparent-proposal/</loc><lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://osedemander.fr/demande-parrain-marraine/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://osedemander.fr/en/godparent-proposal/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://osedemander.fr/demande-parrain-marraine/"/>
+  </url>
 </urlset>

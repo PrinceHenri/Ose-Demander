@@ -190,12 +190,13 @@ const S = {
 
 /* Pages d'occasion (référencement) : adresse, nom affiché, modèle ouvert par « Créer mon invitation » (/#modele=…) */
 const OCC_PAGES = [
-  {path:"invitation-repas-de-noel", label:"Repas de Noël", tpl:"noel"},
-  {path:"invitation-reveillon-nouvel-an", label:"Réveillon du Nouvel An", tpl:"reveillon"},
-  {path:"invitation-saint-valentin", label:"Saint-Valentin", tpl:"valentin"},
-  {path:"demande-temoin-mariage", label:"Demande de témoin", tpl:"temoin"},
-  {path:"demande-parrain-marraine", label:"Parrain ou marraine", tpl:"parrain"},
-  {path:"invitation-anniversaire", label:"Anniversaire", tpl:"monanniv"}
+  // en : la page anglaise équivalente (outils/pages-data-en.mjs)
+  {path:"invitation-repas-de-noel", label:"Repas de Noël", tpl:"noel", en:"en/christmas-dinner-invitation"},
+  {path:"invitation-reveillon-nouvel-an", label:"Réveillon du Nouvel An", tpl:"reveillon", en:"en/new-years-eve-invitation"},
+  {path:"invitation-saint-valentin", label:"Saint-Valentin", tpl:"valentin", en:"en/valentines-day-invitation"},
+  {path:"demande-temoin-mariage", label:"Demande de témoin", tpl:"temoin", en:"en/wedding-party-proposal"},
+  {path:"demande-parrain-marraine", label:"Parrain ou marraine", tpl:"parrain", en:"en/godparent-proposal"},
+  {path:"invitation-anniversaire", label:"Anniversaire", tpl:"monanniv", en:"en/birthday-invitation"}
 ];
 /* ---------- Pied de page : accueil, et pages statiques (outils/pages.mjs le reprend tel quel) ----------
    Bandeau sombre à l'encre Lilas sur toutes les pages, quel que soit le thème (exception assumée, comme le logo de saison) :
@@ -204,17 +205,19 @@ const OCC_PAGES = [
 const FOOT_BG = "#1F1546";
 /* Sélecteur de langue (accueil de l'appli) : deux liens, sans script, ?lang= retenu au chargement ; chaque langue écrite dans sa langue */
 const LANG_NOMS = [["fr", "FR", "Français"], ["en", "EN", "English"]];
-const langSelHTML = () => `<nav class="foot-langue" aria-label="${Tx("Langue")}">${LANG_NOMS.map(([l, c, nom])=>`<a href="/?lang=${l}" hreflang="${l}" lang="${l}" aria-label="${nom}"${LANG===l ? ' aria-current="true"' : ""}>${c}</a>`).join("")}</nav>`;
-function footerHTML({logo, acc="", installer=true, langues=false}={}){
+// liens : adresse de chaque langue (pages statiques : la page équivalente) ; sinon l'accueil avec ?lang=
+const langSelHTML = (liens={}) => `<nav class="foot-langue" aria-label="${Tx("Langue")}">${LANG_NOMS.map(([l, c, nom])=>`<a href="${liens[l] ?? `/?lang=${l}`}" hreflang="${l}" lang="${l}" aria-label="${nom}"${LANG===l ? ' aria-current="true"' : ""}>${c}</a>`).join("")}</nav>`;
+/* app : adresse de l'appli pour ses liens (pages anglaises : « /?lang=en ») ; langues : sélecteur FR / EN (true, ou les adresses de chaque langue) */
+function footerHTML({logo, acc="", installer=true, langues=false, app="/"}={}){
   const lien=(href, txt)=>`<li><a href="${href}">${txt}</a></li>`;
   return `<footer class="site-foot"${acc ? ` style="--f-acc:${acc}"` : ""}>
   <div class="sf-in">
     <div class="sf-brand">${logo}<p>${Tx("Des invitations animées à envoyer par message. Gratuit, sans compte, sans pub.")}</p></div>
-    <nav class="sf-col" aria-labelledby="sfSite"><h2 id="sfSite">Ose Demander</h2><ul>${lien("/#choisir",Tx("Créer une invitation"))}${lien("/#exemple",Tx("Voir un exemple"))}${lien("/#mes-invitations",Tx("Mes invitations"))}${installer ? lien("/#installer",Tx("Installer l'appli")) : ""}</ul></nav>
-    <nav class="sf-col" aria-labelledby="sfIdees"><h2 id="sfIdees">${Tx("Idées")}</h2><ul>${OCC_PAGES.map(p=>lien(`/${p.path}/`, esc(Tx(p.label)))).join("")}</ul></nav>
+    <nav class="sf-col" aria-labelledby="sfSite"><h2 id="sfSite">Ose Demander</h2><ul>${lien(app+"#choisir",Tx("Créer une invitation"))}${lien(app+"#exemple",Tx("Voir un exemple"))}${lien(app+"#mes-invitations",Tx("Mes invitations"))}${installer ? lien(app+"#installer",Tx("Installer l'appli")) : ""}</ul></nav>
+    <nav class="sf-col" aria-labelledby="sfIdees"><h2 id="sfIdees">${Tx("Idées")}</h2><ul>${OCC_PAGES.map(p=>lien(`/${LANG==="en" ? p.en : p.path}/`, esc(Tx(p.label)))).join("")}</ul></nav>
     <nav class="sf-col" aria-labelledby="sfInfos"><h2 id="sfInfos">${Tx("Informations")}</h2><ul>${lien("/mentions-legales.html",Tx("Mentions légales"))}${lien("/mentions-legales.html#confidentialite",Tx("Confidentialité"))}${lien("/supprimer-mes-donnees/",Tx("Supprimer mes données"))}<li><a href="mailto:contact@osedemander.fr">${Tx("Contact")}<span class="sf-mail">contact@osedemander.fr</span></a></li></ul></nav>
   </div>
-  ${langues ? `<div class="sf-bas foot-bas-l"><p>${Tx("© 2026 Ose Demander — Rien n'est stocké en clair en ligne.")}</p>${langSelHTML()}</div>`
+  ${langues ? `<div class="sf-bas foot-bas-l"><p>${Tx("© 2026 Ose Demander — Rien n'est stocké en clair en ligne.")}</p>${langSelHTML(langues===true ? {} : langues)}</div>`
     : `<p class="sf-bas">${Tx("© 2026 Ose Demander — Rien n'est stocké en clair en ligne.")}</p>`}
 </footer>`;
 }
@@ -2104,4 +2107,4 @@ async function importHistory(file){
   toast(msg);
 }
 
-oseLoaded("creer", "3d39fc6a5b");
+oseLoaded("creer", "60be6732e3");
