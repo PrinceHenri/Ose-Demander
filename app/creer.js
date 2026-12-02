@@ -1105,6 +1105,8 @@ function imageColors(th, ac){
 }
 /* L'enveloppe de l'invitation (mêmes formes que renderEnvelope, décor de l'occasion ou motifs du thème compris), en SVG autonome aux couleurs résolues */
 function envelopeSVG(col, occ, shape, th){
+  // Noël (thème sombre) : enveloppe cernée de vert très foncé, lettre crème, comme [data-theme="noel"] .envelope dans index.html
+  if(th==="noel") col={...col, ink:"#0B2A1D", surface:"#FFF4E6"};
   const deco=envDecoOcc(occ, th);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -6 320 222" width="640" height="444">
     <style>.o{stroke:${col.ink};stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.ed-ink{fill:none;stroke:${col.ink};stroke-linecap:round}
@@ -2195,4 +2197,4 @@ async function importHistory(file){
   toast(msg);
 }
 
-oseLoaded("creer", "406002b8a5");
+oseLoaded("creer", "2a81ef9279");
