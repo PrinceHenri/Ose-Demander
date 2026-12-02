@@ -365,6 +365,13 @@ Deux chatons originaux (aucun personnage existant pour modèle) : **Lilas**, qui
 
 **Revisionnage** (`REVOIR`, `revoirDemande`, `sessionStorage` « ose-revoir », jamais dans le lien) : l'invitation se rejoue en lecture seule, bandeau « Revisionnage : rien n'est envoyé ni enregistré. » (même place que celui de l'exemple, pastille « Retour » vers la carte). Rien n'est noté dans l'historique, aucune réponse, notification, lien court ni formulaire de groupe ; pas de pastille « Accueil ».
 
+## 2 quattuorvicies. Filigranes des cartes
+
+Chaque thème a un **dessin au trait** (`FIL` dans app/scenes.js, posé dans `SCENES[th].fil`, viewBox 400 × 300) affiché **en filigrane dans la carte** : billet de la personne invitée (`.main`, opacité `FIL_ALPHA.invite` = 0,13) et carte de création des étapes 2 à 4 (`.panel`, 0,10 ; pas à l'étape 1, toujours en Lilas). Le décor de fond, l'élément vedette et les animations ne changent pas.
+- **Image de fond, jamais un calque** (`filAttr` / `filURL`, index.html) : SVG en `data:` écrit avec l'encre (`i`) et l'accent (`a`) du thème de `THEMES`, posé en bas à droite et en partie coupé par le bord, comme un tampon. Rien ne passe au-dessus du texte, des boutons ni du Non qui s'enfuit. Posé à l'arrivée des scènes (`sceneRefresh`).
+- **Dessins** : trait fin, objets et scènes **sans personnage** (neutre), aucune couleur écrite ; seule classe `ft` = touche de couleur (accent à 60 % de l'opacité du filigrane).
+- **Lisibilité** : le banc (section 78) vérifie pour chaque thème le texte atténué ≥ 4,5:1 sur un trait et sur une touche. Mystère et Week-end en amoureux sont à la limite : ne pas monter l'opacité.
+
 ## 3. Typographie : deux polices, pas une de plus
 
 Polices **hébergées dans `fonts/`** (licence SIL OFL, aucun appel à Google Fonts — RGPD).

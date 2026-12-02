@@ -587,7 +587,102 @@ const FIL = {
     <path class="ft" d="M236 236h52v38h-52z"/>
     <path d="M330 50q-22-4-30 14 16 2 30-14zM330 50q-6 22 10 32 6-18-10-32z"/><circle cx="334" cy="58" r="5"/><circle cx="344" cy="52" r="5"/><circle class="ft" cx="334" cy="58" r="5"/><circle class="ft" cx="344" cy="52" r="5"/>
     <path d="M60 60v14M53 67h14M55 62l10 10M65 62L55 72M90 110v10M85 115h10M330 150v12M324 156h12"/>`,
+  // Lilas (partir de zéro) : une enveloppe qui s'envole, un point d'interrogation, des trajets en pointillés
+  base: `<path d="M150 150h120v80H150zM150 150l60 44 60-44"/><path class="ft" d="M196 190a14 14 0 1 1 28 0 14 14 0 0 1-28 0z"/><path d="M204 186q0-8 7-8t7 7q0 5-7 7v4M211 202v1"/>
+    <path stroke-dasharray="2 8" d="M60 250q40-80 90-70M270 170q60-30 70-100"/><path d="M330 50h40v28h-40zM330 50l20 14 20-14M70 70q0-18 18-18t18 18q0 12-18 16v10M88 112v2"/><path class="ft" d="M330 50h40v28h-40z"/>`,
+  // Pétales : un bouquet noué d'un ruban, des pétales qui volent
+  maman: `<path d="M200 280l-30-110M200 280l2-120M200 280l34-106M170 268h60l-30-40z"/><path class="ft" d="M170 268h60l-30-40z"/>
+    <path d="M170 170c-24 0-30-26-10-32-8-20 18-28 26-12 14-14 34 4 20 18 16 10 2 32-18 26z"/><path class="ft" d="M170 170c-24 0-30-26-10-32-8-20 18-28 26-12 14-14 34 4 20 18 16 10 2 32-18 26z"/>
+    <path d="M202 160c-22-2-26-28-6-32-6-20 22-26 28-8 16-12 34 8 18 22 14 12-2 32-20 22zM234 174c-18 4-28-20-12-28-2-18 24-18 26-2 16-6 26 14 10 22 10 14-10 26-24 8zM186 220q-30-6-34 16 22 4 34-16zM216 214q30-8 36 12-22 6-36-12"/>
+    <path d="M80 80q10-10 18 0-8 12-18 0zM320 110q10-10 18 0-8 12-18 0zM100 190q8-8 14 0-6 10-14 0zM300 60q8-8 14 0-6 10-14 0"/>`,
+  // Cravate : une cravate, des boutons de manchette, une tasse « papa »
+  papa: `<path d="M180 40h40l-6 20h-28zM186 60l-16 150 30 30 30-30-16-150"/><path class="ft" d="M186 60l-16 150 30 30 30-30-16-150z"/><path d="M178 110l44-14M174 150l52-16M172 190l56-18"/>
+    <path d="M280 200h56v58a12 12 0 0 1-12 12h-32a12 12 0 0 1-12-12zM336 214h10a12 12 0 0 1 0 24h-10M300 190q-6-12 2-22M316 190q-6-12 2-22M60 120a16 16 0 1 0 .1 0M100 150a16 16 0 1 0 .1 0M60 136v8M100 166v8M260 280h100"/>${fc(308, 228, 1)}`,
+  // Fête des mères : un bouquet de tulipes, une carte « merci », des cœurs
+  meres: `<path d="M190 280q-10-60-30-110M200 280v-120M210 280q14-60 40-104M168 268h64l-10-34h-44z"/><path class="ft" d="M168 268h64l-10-34h-44z"/>
+    <path d="M150 172q-8-30 8-36 4 12 6 0 16 4 10 36zM190 160q-8-34 10-40 4 14 8 0 18 6 8 40zM240 174q0-32 18-34 0 14 8 2 14 10-4 38z"/><path class="ft" d="M150 172q-8-30 8-36 4 12 6 0 16 4 10 36zM240 174q0-32 18-34 0 14 8 2 14 10-4 38z"/>
+    <path d="M60 170l60-20 18 60-60 20zM76 184l36-12M80 198l30-10"/>${fc(300, 90, 1.3)}${fh(340, 150)}${fh(90, 80, .9)}`,
+  // Fête des pères : une médaille au ruban, un nœud papillon, une tasse
+  peres: `<path d="M180 40l20 60 20-60M170 40h60"/><path class="ft" d="M180 40l20 60 20-60z"/><path d="M200 140a36 36 0 1 0 .1 0M200 154l8 16 18 2-13 12 3 18-16-9-16 9 3-18-13-12 18-2z"/><path class="ft" d="M200 154l8 16 18 2-13 12 3 18-16-9-16 9 3-18-13-12 18-2z"/>
+    <path d="M60 220l40 16v-32zM140 220l-40 16v-32zM96 214h8v12h-8zM280 210h56v52a12 12 0 0 1-12 12h-32a12 12 0 0 1-12-12zM336 224h10a12 12 0 0 1 0 22h-10M260 282h100"/>`,
+  // Un anniversaire en famille : un grand gâteau, une guirlande, des cadeaux
+  annivfam: `<path d="M30 40q90 50 170 20t170 10M70 52l8 26 14-20M140 62l6 26 16-22M240 60l4 26 16-22M310 62l2 26 18-18"/><path class="ft" d="M70 52l8 26 14-20zM240 60l4 26 16-22z"/>
+    <path d="M120 270v-70h160v70M120 200q20 14 40 0t40 0 40 0 40 0M150 200v-40h100v40M150 160q12 10 25 0t25 0 25 0 25 0"/><path class="ft" d="M150 160h100v40H150z"/>
+    <path d="M170 160v-20M200 160v-24M230 160v-20M170 134q-5-6 0-12 5 6 0 12zM200 130q-5-6 0-12 5 6 0 12zM230 134q-5-6 0-12 5 6 0 12zM90 280h220M40 240h44v34H40zM62 240v34M40 254h44M310 248h40v28h-40zM330 248v28"/>`,
+  // Annoncer une grande nouvelle : une enveloppe scellée, des étincelles, des confettis
+  nouvelle: `<path d="M110 130h180v120H110zM110 130l90 70 90-70"/><circle cx="200" cy="196" r="18"/><circle class="ft" cx="200" cy="196" r="18"/><path d="M193 196l5 5 9-10"/>
+    <path d="M200 90V60M160 100l-16-22M240 100l16-22M120 120l-24-10M280 120l24-10"/><path d="M60 60l10 6-4 10zM330 50l12 2-6 10zM80 200l12-4 2 12zM330 180l10 8-10 6zM150 40l6 10-10 2zM260 30l10 4-8 8"/><path class="ft" d="M60 60l10 6-4 10zM330 180l10 8-10 6zM260 30l10 4-8 8z"/>`,
+  // Être parrain ou marraine : un écrin ouvert, un hochet, des étoiles
+  parrain: `<path d="M140 190h120v70H140zM140 190l10-50h100l10 50M150 140q50-30 100 0"/><path class="ft" d="M140 190h120v20H140z"/><path d="M200 176a12 12 0 1 0 .1 0M200 164l6-8h-12z"/>
+    <path d="M300 150a26 26 0 1 0 .1 0M300 202v60M290 262h20M288 160l24 20M312 160l-24 20"/><path class="ft" d="M300 150a26 26 0 1 0 .1 0z"/>
+    <path d="M80 80l5 10 11 2-8 8 2 11-10-5-10 5 2-11-8-8 11-2zM110 160l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/><path class="ft" d="M80 80l5 10 11 2-8 8 2 11-10-5-10 5 2-11-8-8 11-2z"/><path d="M60 280h300"/>`,
+  // Une baby shower : un mobile de nuages et d'étoiles, un biberon
+  babyshower: `<path d="M120 30h160M140 30v40M200 30v60M260 30v40"/><path d="M122 84a16 16 0 0 1 18-20 18 18 0 0 1 34 4 12 12 0 0 1-4 24h-40a10 10 0 0 1-8-8z"/><path class="ft" d="M122 84a16 16 0 0 1 18-20 18 18 0 0 1 34 4 12 12 0 0 1-4 24h-40a10 10 0 0 1-8-8z"/>
+    <path d="M200 90l6 12 13 2-10 9 3 13-12-6-12 6 3-13-10-9 13-2zM248 82a10 10 0 0 1 12-12 12 12 0 0 1 22 4 8 8 0 0 1-2 16h-26a7 7 0 0 1-6-8z"/><path class="ft" d="M200 90l6 12 13 2-10 9 3 13-12-6-12 6 3-13-10-9 13-2z"/>
+    <path d="M300 170h40v80a12 12 0 0 1-12 12h-16a12 12 0 0 1-12-12zM304 170v-12h32v12M314 158v-12q6-10 12 0v12M300 200h12M300 220h12"/><path class="ft" d="M300 210h40v40a12 12 0 0 1-12 12h-16a12 12 0 0 1-12-12z"/>
+    <path d="M60 280h300M90 200q0-20 20-20t20 20-20 30q-20-10-20-30z"/>${fh(110, 192, .8, 1)}`,
+  // Un repas de famille : une grande table, une marmite qui fume, des assiettes
+  repasfam: `<path d="M40 200h320M60 200v74M340 200v74M40 190h320"/><path d="M160 190v-50h80v50M150 140h100M190 140v-10h20v10M176 120q-8-14 4-24 8-8 0-20M200 116q-8-14 4-24 8-8 0-20M224 120q-8-14 4-24 8-8 0-20"/><path class="ft" d="M160 160h80v30h-80z"/>
+    <path d="M70 186a22 6 0 1 0 44 0M286 186a22 6 0 1 0 44 0M128 186v-16M126 166l2-10 2 10M272 186v-16M270 166h4"/><path d="M20 280h360"/>`,
+  // Pop : des bulles de BD, des étoiles, des éclairs
+  amis: `<path d="M60 60h120a14 14 0 0 1 14 14v46a14 14 0 0 1-14 14h-60l-22 22v-22H60a14 14 0 0 1-14-14V74a14 14 0 0 1 14-14z"/><path d="M220 150h120a14 14 0 0 1 14 14v46a14 14 0 0 1-14 14h-28v22l-22-22h-70a14 14 0 0 1-14-14v-46a14 14 0 0 1 14-14z"/>
+    <path class="ft" d="M220 150h120a14 14 0 0 1 14 14v46a14 14 0 0 1-14 14h-28v22l-22-22h-70a14 14 0 0 1-14-14v-46a14 14 0 0 1 14-14z"/><path d="M80 96h80M80 112h50M244 186h90M244 202h60M300 60l8 18 20 2-15 13 4 20-17-10-17 10 4-20-15-13 20-2zM70 220l20-30-4 22 18-6-20 30 4-22z"/>`,
+  // Confettis : des fanions, des confettis, une trompette de fête
+  fete: `<path d="M30 40q170 70 340 0M70 54l10 30 16-24M140 72l6 30 18-24M220 74l4 30 18-24M300 60l2 30 20-20"/><path class="ft" d="M70 54l10 30 16-24zM220 74l4 30 18-24z"/>
+    <path d="M200 260l90-60 10 14-90 60zM290 200l40-30 10 50-40-6M120 140l10 6-4 10zM90 210l12-4 2 12zM330 120l10 8-10 6zM160 200l6 10-10 2zM250 150l10 4-8 8zM60 120l8 8-10 4"/><path class="ft" d="M290 200l40-30 10 50-40-6zM120 140l10 6-4 10zM330 120l10 8-10 6z"/>`,
+  // Mon anniversaire : un gâteau, des ballons, des fanions
+  monanniv: `<path d="M40 40Q200 90 360 40M70 48l10 26 12-22M120 60l8 26 14-20M180 68l6 26 14-24M240 66l4 26 16-22M296 56l2 26 18-18"/><path class="ft" d="M70 48l10 26 12-22zM180 68l6 26 14-24zM296 56l2 26 18-18z"/>
+    <path d="M136 270v-70h128v70M136 200q16 14 32 0t32 0 32 0 32 0M156 200v-38h88v38M156 162q11 10 22 0t22 0 22 0 22 0M180 162v-22M200 162v-26M220 162v-22M180 132q-5-6 0-12 5 6 0 12zM200 128q-5-6 0-12 5 6 0 12zM220 132q-5-6 0-12 5 6 0 12zM112 272h176"/><path class="ft" d="M156 162h88v38h-88z"/>
+    <ellipse cx="66" cy="160" rx="26" ry="32"/><ellipse class="ft" cx="66" cy="160" rx="26" ry="32"/><path d="M66 192l-4 6h8zM66 198q-14 30 6 74"/><ellipse cx="336" cy="146" rx="24" ry="30"/><path d="M336 176l-4 6h8zM336 182q14 34-6 90"/>`,
+  // Être mon témoin : deux alliances, un nœud papillon, des étincelles
+  temoin: `<circle cx="180" cy="190" r="34"/><circle cx="220" cy="190" r="34"/><path d="M180 156l8-14h-16zM188 142l10-10"/><path class="ft" d="M172 142h16l-8 14z"/>
+    <path d="M90 90l40 16V74zM170 90l-40 16V74zM126 84h8v12h-8z"/><path class="ft" d="M90 90l40 16V74zM170 90l-40 16V74z"/>
+    <path d="M300 80v20M290 90h20M330 140v12M324 146h12M260 50v12M254 56h12M60 260h280"/>`,
+  // Enterrement de vie de célibataire : un voile, des lunettes de fête, un disque
+  evc: `<path d="M150 70q50-30 100 0l30 170H120zM150 70q50 20 100 0"/><path class="ft" d="M150 70q50-30 100 0q-50 20-100 0z"/>
+    <path d="M40 200h40a10 10 0 0 1 10 10v8a14 14 0 0 1-28 0M40 200h-0a10 10 0 0 0-10 10v8a14 14 0 0 0 28 0M90 206h16"/>
+    <circle cx="320" cy="200" r="44"/><circle cx="320" cy="200" r="14"/><circle class="ft" cx="320" cy="200" r="44"/><path d="M320 166a34 34 0 0 1 30 20M300 60v14M293 67h14M80 110v12M74 116h12M20 270h360"/>`,
+  // Une pendaison de crémaillère : des cartons, une clé, une plante
+  cremaillere: `<path d="M60 180h110v90H60zM60 180l20-24h110l-20 24M170 270l20-20v-94M90 210h50M210 200h90v70h-90zM210 200l14-20h90l-14 20M300 270l14-16v-74"/><path class="ft" d="M60 180h110v26H60z"/>
+    <path d="M300 100a18 18 0 1 0 .1 0M300 136v40M300 150h14M300 162h10"/><path class="ft" d="M300 100a18 18 0 1 0 .1 0z"/>
+    <path d="M340 270h30l-4-34h-22zM355 236q-16-20-6-40 12 14 6 40zM355 236q14-24 30-22-4 18-30 22M30 276h340"/>`,
+  // Une soirée : une boule à facettes, des notes, une enceinte
+  soiree: `<path d="M200 20v40"/><circle cx="200" cy="100" r="40"/><path d="M160 100h80M200 60v80M170 74q30 26 60 0M170 126q30-26 60 0M184 62q-14 38 0 76M216 62q14 38 0 76"/><path class="ft" d="M200 60a40 40 0 0 1 40 40h-40z"/>
+    <path d="M110 60l-10-16M290 60l10-16M100 120H80M300 120h20"/><path d="M60 180h70v100H60zM95 210a14 14 0 1 0 .1 0M95 250a20 20 0 1 0 .1 0"/><path class="ft" d="M95 250a20 20 0 1 0 .1 0z"/>
+    <path d="M280 200v50a10 10 0 1 1-6-9M280 200l40-10v44a10 10 0 1 1-6-9M280 212l40-10"/>`,
+  // Un week-end ou un voyage : une valise, un avion et son trajet en pointillés, un repère
+  voyage: `<path stroke-dasharray="2 8" d="M70 230Q90 90 230 110t120-70"/><path d="M340 44l22-14q8-4 10 2 2 6-6 10l-22 12 6 22-8 4-12-18-16 8 1 10-6 3-5-12-12-5 3-6 10 1 8-16-18-12 4-8 22 6z"/>
+    <path d="M150 140h100a10 10 0 0 1 10 10v104a10 10 0 0 1-10 10H150a10 10 0 0 1-10-10V150a10 10 0 0 1 10-10zM178 140v-18h44v18M176 140v124M224 140v124"/><circle cx="200" cy="190" r="14"/><circle class="ft" cx="200" cy="190" r="14"/>
+    <path d="M60 210a18 18 0 0 1 36 0q0 16-18 34-18-18-18-34z"/><path class="ft" d="M60 210a18 18 0 0 1 36 0q0 16-18 34-18-18-18-34z"/><path d="M40 280h320M300 280v-60M300 220q-20-2-30 10M300 220q-10-16-28-14M300 220q20-10 32 0M300 220q14-16 30-10"/>`,
+  // Mystère : une loupe, un point d'interrogation, des étoiles
+  mystere: `<circle cx="170" cy="150" r="56"/><path d="M210 190l70 70"/><path class="ft" d="M210 190l70 70-12 12-70-70z"/><path d="M152 136q0-18 18-18t18 18q0 14-18 18v14M170 184v2"/>
+    <path d="M300 70l5 10 11 2-8 8 2 11-10-5-10 5 2-11-8-8 11-2zM70 220l4 8 9 1-6 6 1 9-8-4-8 4 1-9-6-6 9-1zM90 70v12M84 76h12"/><path class="ft" d="M300 70l5 10 11 2-8 8 2 11-10-5-10 5 2-11-8-8 11-2z"/>`,
+  // Une fête surprise : un cadeau entrouvert, des confettis qui en sortent
+  fetesurprise: `<path d="M130 180h140v90H130zM120 150h160v30H120zM200 150v120M200 150q-30-40-40-14t40 14q30-40 40-14t-40 14"/><path class="ft" d="M130 180h140v90H130z"/>
+    <path d="M180 120l-6-20M200 110V86M220 120l6-20M140 90l10 6-4 10zM260 80l10 6-8 8zM170 60l8 6-8 6zM240 50l6 10-10 2zM120 60l12-2-2 12"/><path class="ft" d="M140 90l10 6-4 10zM240 50l6 10-10 2z"/><path d="M60 280h280"/>`,
+  // Une journée surprise : une carte au trésor, une croix, un trajet
+  journeesurprise: `<path d="M80 80l80-20 80 20 80-20v170l-80 20-80-20-80 20zM160 60v170M240 80v170"/><path class="ft" d="M240 80l80-20v170l-80 20z"/>
+    <path stroke-dasharray="2 8" d="M110 200q20-60 70-40t80-40"/><path d="M270 110l20 20M290 110l-20 20M100 140l4 8 9 1-6 6 1 9-8-4-8 4 1-9-6-6 9-1z"/>`,
+  // Un voyage surprise : une valise fermée par un point d'interrogation, une boussole
+  voyagesurprise: `<path d="M100 140h120a10 10 0 0 1 10 10v104a10 10 0 0 1-10 10H100a10 10 0 0 1-10-10V150a10 10 0 0 1 10-10zM136 140v-18h48v18"/><path class="ft" d="M90 180h140v24H90z"/><path d="M146 168q0-14 14-14t14 14q0 10-14 14v10M160 206v2"/>
+    <circle cx="300" cy="150" r="46"/><path d="M300 104v10M300 186v10M254 150h10M336 150h10M300 150l14-30-14 30-14 30z"/><path class="ft" d="M300 150l14-30-14 30z"/><path d="M40 270h320"/>`,
+  // Halloween : une citrouille, une lanterne, des chauves-souris
+  halloween: `<path d="M200 150c-60-20-100 10-100 50s40 60 100 50c60 10 100-10 100-50s-40-70-100-50zM200 150v-24l14-10M150 160q-20 40 0 80M250 160q20 40 0 80"/><path class="ft" d="M200 150c-60-20-100 10-100 50s40 60 100 50c60 10 100-10 100-50s-40-70-100-50z"/>
+    <path d="M160 190l14-14 14 14zM212 190l14-14 14 14zM170 222q30 18 60 0"/><path d="M60 60q10-12 20 0 10-12 20 0-10 4-20 14-10-10-20-14zM300 50q10-12 20 0 10-12 20 0-10 4-20 14-10-10-20-14zM40 280h320"/>`,
+  // Réveillon : une horloge proche de minuit, deux coupes qui trinquent
+  reveillon: `<circle cx="200" cy="120" r="70"/><path d="M200 120V66M200 120l16-36M200 56v8M264 120h-8M200 184v-8M136 120h8"/><circle class="ft" cx="200" cy="120" r="70"/>
+    <g transform="rotate(-14 110 230)"><path d="M98 200q0 30 12 32 12-2 12-32zM110 232v26M101 259h18"/></g><g transform="rotate(14 290 230)"><path d="M278 200q0 30 12 32 12-2 12-32zM290 232v26M281 259h18"/></g>
+    <path d="M60 60l4 8 9 1-6 6 1 9-8-4-8 4 1-9-6-6 9-1zM340 60v14M333 67h14"/>`,
+  // Galette : une galette dorée, une couronne
+  galette: `<path d="M120 230a80 30 0 1 0 160 0 80 30 0 1 0-160 0zM120 230v14a80 30 0 0 0 160 0v-14M150 220q50-30 100 0M160 236q40-24 80 0"/><path class="ft" d="M120 230a80 30 0 1 0 160 0 80 30 0 1 0-160 0z"/>
+    <path d="M150 140l20-50 30 30 30-30 20 50zM150 140h100"/><path class="ft" d="M150 140l20-50 30 30 30-30 20 50z"/><circle cx="170" cy="86" r="5"/><circle cx="230" cy="86" r="5"/><path d="M320 120a10 8 0 1 0 .1 0"/>`,
+  // Pâques : un panier d'œufs, une fleur
+  paques: `<path d="M110 200h180l-20 70H130zM120 200q80-110 160 0"/><path d="M150 200a18 24 0 1 1 36 0M190 200a18 24 0 1 1 36 0M230 200a16 22 0 1 1 32 0"/><path class="ft" d="M150 200a18 24 0 1 1 36 0zM230 200a16 22 0 1 1 32 0z"/>
+    <path d="M130 230h140M60 280v-60M60 220a10 10 0 1 0 .1 0M60 210q-14-10-4-20M60 210q14-10 4-20M330 280v-50M330 230a10 10 0 1 0 .1 0M30 280h340"/>`,
+  // Musique : une guitare, des notes
+  musique: `<path d="M150 280c-40 0-50-40-24-60-14-30 20-50 40-30l60-70 10 10-60 70c26 16 14 80-26 80zM216 110l40-46M248 56l20 20"/><path class="ft" d="M150 280c-40 0-50-40-24-60-14-30 20-50 40-30 26 16 14 90-16 90z"/><circle cx="150" cy="236" r="10"/>
+    <path d="M300 160v50a10 10 0 1 1-6-9M300 160l40-10v44a10 10 0 1 1-6-9M300 172l40-10M80 80v40a9 9 0 1 1-6-8"/>`,
 };
 for(const [k, v] of Object.entries(FIL)) if(SCENES[k]) SCENES[k].fil = v;
 for(const sc of Object.values(SCENES)){ sc.sign=sepText(sc.sign); sc.wall=sepText(sc.wall); }
-oseLoaded("scenes", "bb63c8acc9");
+oseLoaded("scenes", "cc93eb2060");
