@@ -201,7 +201,7 @@
 .img-btns .btn{flex:1 1 160px}
 .img-btns a.btn{display:block;text-align:center;text-decoration:none}
 .img-close{display:block;min-height:44px;margin:4px auto 0}
-:root{--ose-creer-css:"ced84f176d"}
+:root{--ose-creer-css:"ebe9f9a297"}
 /* Invitation de groupe : lien organisateur à garder pour soi, pastille « Groupe » dans « Mes invitations » */
 .orga-box{margin:16px 0 6px;padding:12px 14px;border:2px dashed var(--ink);border-radius:14px;background:var(--surface)}
 .orga-box h4{margin:0 0 4px;font-size:16px}
@@ -230,7 +230,7 @@
 .fd-grad,.fd-aur,.fd-voile{position:absolute;inset:0}
 #scene.fd-home .fd-grad{background:var(--fd-accueil)}
 #scene.fd-calme .fd-grad{background:var(--fd-calme)}
-.fd-aur i{position:absolute;border-radius:50%;will-change:transform}
+.fd-aur i{position:absolute;border-radius:50%}
 .fd-aur i::before,.fd-aur i::after{content:"";position:absolute;inset:0;border-radius:50%;transition:opacity .35s}
 .fd-b1{width:95vmax;height:95vmax;left:-45vmax;top:-50vmax}
 .fd-b2{width:80vmax;height:80vmax;right:-38vmax;top:10vh}
@@ -244,12 +244,18 @@
 #scene.fd-home.tinted .fd-aur i::before{opacity:0}
 #scene.fd-home.tinted .fd-aur i::after{opacity:.09}
 #scene.fd-home .hs-tint{display:none}
+/* L'aurore ne dérive que sur un grand écran : en mouvement, chaque tache devient un calque plus grand que l'écran
+   (18 millions de pixels de plus sur un téléphone, le haut de la page se redessinait en retard au défilement) ; immobile,
+   elle est peinte une fois avec le reste du fond */
+@media (min-width:760px){
+.fd-aur i{will-change:transform}
 #scene.anim-n .fd-b1{animation:aurore1 38s ease-in-out infinite alternate}
 #scene.anim-n .fd-b2{animation:aurore2 46s ease-in-out infinite alternate}
 #scene.anim-n .fd-b3{animation:aurore3 54s ease-in-out infinite alternate}
 #scene.anim-d .fd-b1{animation:aurore1 76s ease-in-out infinite alternate}
 #scene.anim-d .fd-b2{animation:aurore2 92s ease-in-out infinite alternate}
 #scene.anim-d .fd-b3{animation:aurore3 108s ease-in-out infinite alternate}
+}
 #fond-motifs{position:absolute;left:0;top:0;width:100%;overflow:hidden;pointer-events:none;z-index:0}
 #fond-motifs.fm-calme{opacity:.6}
 #fond-motifs .fm{position:absolute}
