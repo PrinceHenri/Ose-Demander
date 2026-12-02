@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-fsPXlyPuJJhiac4Y0B7h6Vy4A+nDLICeDBL5/myzeso=' 'sha256-kpIpZAUIpyzTcv49v49sGzrFaWUNVofSRi+936lgSfw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://ose-liens.osedemander.workers.dev; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-LHAoN+ElwUPKgFmi7gozZRQgvNOIBxolWB84s3INQl4=' 'sha256-+hjwwaNjnuLLuMN4SMZVt1mqgFSzdnTO76PBM79SEvg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://ose-liens.osedemander.workers.dev; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title>Ose Demander — crée une invitation à laquelle on ne dit pas non</title>
@@ -38,8 +38,8 @@
 <link rel="alternate" hreflang="x-default" href="https://osedemander.fr/">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Ose Demander","url":"https://osedemander.fr/","description":"Crée gratuitement une invitation animée à envoyer par lien : rendez-vous, anniversaire, témoin, fêtes de l'année. Le bouton Non résiste, mais un vrai refus reste possible.","applicationCategory":"LifestyleApplication","operatingSystem":"Tous (navigateur web)","inLanguage":"fr","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
 <link rel="preload" href="fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="app/scenes.js?v=c7a8a27a6f" as="script">
-<script data-tete>if(!/^#(i|s)=|^#exemple$/.test(location.hash))for(const[h,a]of[["app/creer.js?v=d2c9b2158d","script"],["app/creer.css?v=b01bea656f","style"]]){const l=document.createElement("link");l.rel="preload";l.as=a;l.href=h;document.head.appendChild(l)}</script>
+<link rel="preload" href="app/scenes.js?v=bb63c8acc9" as="script">
+<script data-tete>if(!/^#(i|s)=|^#exemple$/.test(location.hash))for(const[h,a]of[["app/creer.js?v=406002b8a5","script"],["app/creer.css?v=b01bea656f","style"]]){const l=document.createElement("link");l.rel="preload";l.as=a;l.href=h;document.head.appendChild(l)}</script>
 <style>
 /* ---------- Polices (hébergées sur le site, aucun appel à Google) ---------- */
 @font-face{font-family:"Bricolage Grotesque";font-style:normal;font-display:swap;font-weight:200 800;font-stretch:75% 100%;
@@ -846,6 +846,8 @@ textarea.refuse-input{font-family:var(--hand);font-size:23px;line-height:1.2;min
 .envelope.wiggle:not(.open){animation:wiggle 3.4s ease-in-out infinite}
 @keyframes wiggle{0%,84%,100%{transform:rotate(0)}88%{transform:rotate(-3deg)}92%{transform:rotate(3deg)}96%{transform:rotate(-1.5deg)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* Filigrane de la carte (filAttr) : en bas à droite, en partie coupé par le bord, comme un tampon */
+.panel[data-fil][style],.main[data-fil][style]{background-image:var(--fil);background-repeat:no-repeat;background-position:right -24px bottom -10px;background-size:min(92%,420px) auto}
 </style>
 </head>
 <body>
@@ -1269,7 +1271,7 @@ const STEP_TITLES = ["Le modèle","Les prénoms","Quand et où","L'aperçu"];
 // demo : la démo du premier lancement (app/demo.js), chargée seulement quand elle sert (demoAVoir, exemple)
 // scanner : scanner une invitation depuis un QR code (app/scanner.js), chargé au toucher de l'icône
 // groupeCommun : invitations de groupe, chiffrement et service (app/groupe-commun.js), chargé seulement pour un lien #g= ou #ga= ou la création d'un groupe
-const OSE_FILES = {creer:"d2c9b2158d", scenes:"c7a8a27a6f", creerCss:"b01bea656f", demo:"d7cad7a9e1", groupeCommun:"66e41f012b", groupeInvite:"ac88f4dd0f", groupeOrga:"1ee87fff80", scanner:"e0a728b274", story:"944253ddb4", mascotte:"2a0d05d102", mascotteAmour:"1a0b341c7f", mascotteNoel:"333cca8d65", mascotteNeutre:"639426aca2", mascotteReveillon:"bfe3ce99d4", mascotteGalette:"3ce6f5a9ac", mascotteAnniv:"f31db918ec", mascotteAnnonce:"301bc232b1", mascotteFamille:"288e5ea016", mascotteBebe:"8ead6835c3", mascotteHonneur:"090c7a1757", mascottePaques:"8fae96399e", mascotteAmis:"33350a37f7", mascotteSurprises:"797a854f33", mascotteMusique:"d81590a839", mascotteHalloween:"14d66a36ae", mascotteGroupe:"02e3d92d0f", mascotteSouvenirs:"b15db67c8f", mascotteEcrans:"a81701c4bf", mascotteAccueil:"e1bc86b472", langEn:"9dadf92c73"};
+const OSE_FILES = {creer:"406002b8a5", scenes:"bb63c8acc9", creerCss:"b01bea656f", demo:"d7cad7a9e1", groupeCommun:"66e41f012b", groupeInvite:"ac88f4dd0f", groupeOrga:"1ee87fff80", scanner:"e0a728b274", story:"944253ddb4", mascotte:"2a0d05d102", mascotteAmour:"1a0b341c7f", mascotteNoel:"333cca8d65", mascotteNeutre:"639426aca2", mascotteReveillon:"bfe3ce99d4", mascotteGalette:"3ce6f5a9ac", mascotteAnniv:"f31db918ec", mascotteAnnonce:"301bc232b1", mascotteFamille:"288e5ea016", mascotteBebe:"8ead6835c3", mascotteHonneur:"090c7a1757", mascottePaques:"8fae96399e", mascotteAmis:"33350a37f7", mascotteSurprises:"797a854f33", mascotteMusique:"d81590a839", mascotteHalloween:"14d66a36ae", mascotteGroupe:"02e3d92d0f", mascotteSouvenirs:"b15db67c8f", mascotteEcrans:"a81701c4bf", mascotteAccueil:"e1bc86b472", langEn:"9dadf92c73"};
 const oseGot = {}, oseNeeds = {};
 const oseLoaded = (name, v) => { oseGot[name]=v; };
 const oseUrl = name => `app/${name==="creerCss" ? "creer.css" : name.replace(/[A-Z]/g, c=>"-"+c.toLowerCase())+".js"}?v=${OSE_FILES[name]}`; // groupeCommun -> groupe-commun.js
@@ -1327,6 +1329,7 @@ const scenesReady = () => scenesP ||= need("scenes").then(()=>sceneRefresh(), e=
 function sceneRefresh(){
   if(sceneNow) setScene(...sceneNow);
   for(const el of document.querySelectorAll(".scene-sign-slot")) el.outerHTML=sceneSignHTML(el.dataset.th, el.dataset.anim);
+  for(const el of document.querySelectorAll("[data-fil]:not([style])")){ const u=filURL(el.dataset.fil, el.dataset.fs); if(u) el.style.setProperty("--fil", u); }
 }
 
 /* ---------- Utilitaires ---------- */
@@ -2341,6 +2344,16 @@ function sceneSignHTML(th=D.th, anim=invAnim()){
   if(!Object.keys(SCENES).length) return `<div class="scene-sign-slot" data-th="${esc(th)}" data-anim="${anim}" hidden></div>`; // scènes pas encore là
   return sc && sc.sign ? `<div class="scene-sign anim-${anim}" aria-hidden="true">${sc.sign}</div>` : "";
 }
+/* Filigrane : dessin au trait du thème (SCENES[th].fil, app/scenes.js) en image de fond de la carte, très pâle.
+   Pas de calque (rien ne passe au-dessus du contenu ni du Non qui s'enfuit) ; posé au retour des scènes (sceneRefresh). */
+const FIL_ALPHA = {creation:.10, invite:.14};
+function filURL(th, sorte){
+  const f=SCENES[th]?.fil, t=THEMES.find(x=>x.id===th);
+  if(!f || !t) return "";
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><g fill="none" stroke="${t.i}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="${FIL_ALPHA[sorte]}">${f.replace(/ class="ft"/g, ` fill="${t.a}" stroke="none" opacity=".6"`)}</g></svg>`;
+  return `url('data:image/svg+xml,${encodeURIComponent(svg)}')`;
+}
+function filAttr(th, sorte){ const u=filURL(th, sorte); return ` data-fil="${esc(th)}" data-fs="${sorte}"${u ? ` style="--fil:${u}"` : ""}`; }
 /* Le même décor de fond posé une seconde fois dans la page (aperçu, miniatures) : ses motifs SVG
    reçoivent des identifiants propres, sinon url(#…) irait chercher ceux d'une autre scène, d'un autre thème */
 let sceneCopies=0;
@@ -2723,7 +2736,7 @@ function ticketHTML(inner){
     <div class="ticket pop-in">
       <div class="stub"><div>${Tx("De")}<b>${esc(D.f)}</b></div><div style="text-align:right">${Tx("Pour")}<b>${esc(D.t)}</b></div></div>
       <div class="perf" aria-hidden="true"></div>
-      <div class="main" id="main">${inner}</div>
+      <div class="main" id="main"${filAttr(D.th, "invite")}>${inner}</div>
     </div>
     <p class="foot"><span class="safety">${SAFETY()}</span><br>${Tx("Invitation créée avec Ose Demander.")}<br><a href="./">${Tx("Crée la tienne")}</a> · <a href="${urlL("mentions-legales.html#signaler")}">${Tx("Signaler un abus")}</a></p>
   </main>`;

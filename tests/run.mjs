@@ -6304,6 +6304,43 @@ titre("77. Carte récap, revisionnage et « Retour »");
   });
 }
 
+/* =========================================================
+   78. Filigranes des cartes (dessins au trait du thème, en image de fond)
+   ========================================================= */
+titre("78. Filigranes des cartes");
+{
+  const sc = readFileSync(RACINE + "app/scenes.js", "utf8").replace(/\r\n/g, "\n");
+  const bloc = sc.slice(sc.indexOf("const FIL = {"), sc.indexOf("for(const [k, v] of Object.entries(FIL))"));
+  const cles = [...bloc.matchAll(/^  ([a-z]+): `/gm)].map(m => m[1]);
+  const ix = readFileSync(RACINE + "index.html", "utf8"), cr = readFileSync(RACINE + "app/creer.js", "utf8");
+  const alpha = Object.fromEntries([...ix.match(/const FIL_ALPHA = \{([^}]*)\}/)[1].matchAll(/(\w+):([.\d]+)/g)].map(m => [m[1], +m[2]]));
+  const mel = (a, b, t) => "#" + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, "0")).join("");
+  await test("Chaque filigrane appartient à un thème, sans couleur écrite (encre et accent du thème seulement)", () => {
+    assert.ok(cles.length >= 8, "au moins le premier lot");
+    const ids = L.THEMES.map(t => t.id);
+    for(const k of cles) assert.ok(ids.includes(k), "thème inconnu : " + k);
+    assert.ok(!/#[0-9A-Fa-f]{3,6}\b|fill="|stroke="|style=/.test(bloc.replace(/stroke-dasharray="[^"]*"/g, "")), "aucune couleur ni style dans les dessins");
+    assert.deepEqual([...new Set([...bloc.matchAll(/class="([^"]*)"/g)].map(m => m[1]))], ["ft"], "seule classe : la touche de couleur");
+  });
+  await test("Filigrane : texte lisible par-dessus (texte atténué ≥ 4,5:1 sur le trait et sur la touche de couleur)", () => {
+    assert.ok(alpha.creation > 0 && alpha.invite > 0 && alpha.creation <= alpha.invite && alpha.invite <= .2, "opacités");
+    for(const k of cles){
+      const v = THEME_CSS[k], a = alpha.invite;
+      exige(`${k} : texte atténué sur le trait`, v.muted, mel(v.surface, v.ink, a), 4.5);
+      exige(`${k} : texte atténué sur la touche`, v.muted, mel(v.surface, v.accent, a * .6), 4.5);
+      exige(`${k} : encre sur le trait`, v.ink, mel(v.surface, v.ink, a), 4.5);
+    }
+  });
+  await test("Filigrane : en image de fond (aucun calque), sur le billet et sur la carte des étapes 2 à 4", () => {
+    assert.ok(ix.includes('<div class="main" id="main"${filAttr(D.th, "invite")}>'), "billet de la personne invitée");
+    assert.ok(cr.includes('<form class="panel" id="form" novalidate${n>1 ? filAttr(S.theme, "creation") : ""}>'), "création, pas à l'étape 1");
+    assert.ok(/\.panel\[data-fil\]\[style\],\.main\[data-fil\]\[style\]\{background-image:var\(--fil\)/.test(ix), "image de fond");
+    assert.ok(ix.includes('for(const el of document.querySelectorAll("[data-fil]:not([style])"))'), "posé à l'arrivée des scènes");
+    const u = PAGE.lire("filURL");
+    assert.equal(typeof u, "function");
+  });
+}
+
 /* ---------- Bilan ---------- */
 console.log(`\n${ko ? "❌" : "✅"} ${ok} tests réussis, ${ko} en échec (graine ${GRAINE}${ko ? ` — pour rejouer : node tests/run.mjs --graine=${GRAINE}` : ""})`);
 if(ko){ console.log(echecs.map(e => "  - " + e).join("\n")); process.exitCode = 1; }

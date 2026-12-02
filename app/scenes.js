@@ -534,5 +534,60 @@ Object.assign(SCENES, {
       <path class="sg-wire" d="M258 114v54"/>${panel(196,40,122,74,8)}${label(257,72,19,Tl("Destination|secrète",0))}${label(257,102,19,Tl("Destination|secrète",1))}`)
   }
 });
+/* Filigranes : dessins au trait (viewBox 400 × 300) posés en fond de la carte, très pâles. Trait = encre du thème,
+   class="ft" = touche de couleur (accent du thème). Sans personnage : objets et scènes seulement (neutre). */
+const fh = (x, y, s = 1, t = 0) => `<path${t ? ' class="ft"' : ""} transform="translate(${x} ${y}) scale(${s})" d="M0 4C-6-4-14 2-8 9L0 16 8 9C14 2 6-4 0 4Z"/>`;
+const fc = (x, y, s = 1) => fh(x, y, s, 1) + fh(x, y, s);
+const FIL = {
+  // Rendez-vous : une table pour deux, deux verres qui trinquent, bulles à cœurs
+  date: `<path stroke-dasharray="2 7" d="M110 52Q200 6 290 52"/>
+    <path d="M48 40h64a8 8 0 0 1 8 8v30a8 8 0 0 1-8 8H74l-12 12V86H48a8 8 0 0 1-8-8V48a8 8 0 0 1 8-8zM288 40h64a8 8 0 0 1 8 8v30a8 8 0 0 1-8 8h-14v12l-12-12h-38a8 8 0 0 1-8-8V48a8 8 0 0 1 8-8z"/>${fc(80, 54, 1.1)}${fc(320, 54, 1.1)}
+    <g transform="rotate(-14 176 120)"><path d="M164 92q0 30 12 32 12-2 12-32zM176 124v26M167 151h18"/><path class="ft" d="M166 104q2 18 10 19 8-1 10-19z"/></g>
+    <g transform="rotate(14 224 120)"><path d="M212 92q0 30 12 32 12-2 12-32zM224 124v26M215 151h18"/><path class="ft" d="M214 104q2 18 10 19 8-1 10-19z"/></g>
+    <path d="M193 84l-5-9M200 81V70M207 84l5-9M96 188H304M200 190v76M168 268h64M188 188v-30q0-8 4-14v-18h8v18q4 6 4 14v30M236 188v-18M236 164q-5-6 0-12 5 6 0 12zM40 112q-8 50 10 86h52M56 198v70M96 198v70M360 112q8 50-10 86h-52M344 198v70M304 198v70"/>
+    <path class="ft" d="M189 162h14v14h-14zM236 164q-5-6 0-12 5 6 0 12z"/>`,
+  // Amour : une lettre d'amour cachetée d'un cœur, deux roses
+  amour: `<path d="M110 120h180v120H110zM110 120l90 66 90-66M110 240l68-56M290 240l-68-56"/>${fc(200, 176, 1.6)}
+    <path d="M70 250c0-40 6-80 18-110M330 250c0-40-6-80-18-110M88 140c-12-4-20-14-14-24 8-12 26-4 28 8 6-12 24-14 26 0 2 12-14 20-40 16zM312 140c12-4 20-14 14-24-8-12-26-4-28 8-6-12-24-14-26 0-2 12 14 20 40 16zM76 200q-20-10-24 6 16 6 24-6zM324 200q20-10 24 6-16 6-24-6"/>
+    <path class="ft" d="M88 140c-12-4-20-14-14-24 8-12 26-4 28 8 6-12 24-14 26 0 2 12-14 20-40 16zM312 140c12-4 20-14 14-24-8-12-26-4-28 8-6-12-24-14-26 0-2 12 14 20 40 16z"/>
+    ${fh(150, 70)}${fh(250, 60, 1.3)}${fc(200, 40, .9)}`,
+  // Saint-Valentin : une enveloppe d'où s'envolent des cœurs, une flèche
+  valentin: `<path d="M100 150h200v110H100zM100 150l100 60 100-60"/><path d="M118 150V110h164v40"/>
+    ${fc(200, 120, 1.8)}${fc(150, 70, 1.1)}${fh(250, 50, 1.4)}${fc(205, 20, .9)}${fh(110, 30, .8)}
+    <path d="M40 230L360 70M352 60l14 8-6 14M48 222l-10-4M44 236l-12 4M54 230l-12-4"/><path stroke-dasharray="2 7" d="M150 90q-30 40 0 60M250 70q40 30 10 70"/>`,
+  // L'anniversaire de mon amour : un gâteau en cœur, une bougie, un bouquet
+  annivamour: `<path d="M200 140c-30-40-90-20-70 26l70 64 70-64c20-46-40-66-70-26zM130 196v30l70 54 70-54v-30M200 230v50"/>
+    <path class="ft" d="M200 140c-30-40-90-20-70 26l70 64 70-64c20-46-40-66-70-26z"/>
+    <path d="M200 140v-34M200 100q-6-8 0-16 6 8 0 16z"/><path class="ft" d="M200 100q-6-8 0-16 6 8 0 16z"/>
+    <path d="M330 280l-14-90M330 280l14-96M330 280l-34-80M300 270h60l-10 20h-40zM316 190c-12-4-14-18-2-20 10-2 14 10 2 20zM344 184c12-6 10-20-2-20-10 0-12 12 2 20zM296 200c-14 0-18-14-6-18 10-2 14 10 6 18z"/>
+    <path class="ft" d="M316 190c-12-4-14-18-2-20 10-2 14 10 2 20zM344 184c12-6 10-20-2-20-10 0-12 12 2 20z"/>${fh(80, 90, 1.2)}${fc(60, 160)}${fh(110, 40, .8)}`,
+  // Notre anniversaire de couple : deux tasses côte à côte, un calendrier avec une date entourée d'un cœur
+  couple: `<path d="M210 70h130v130H210zM210 96h130M236 60v20M314 60v20M232 120h12M262 120h12M292 120h12M322 120h6M232 146h12M262 146h12M322 146h6M232 172h12M262 172h12M292 172h12"/>
+    <path d="M298 136c-12-12-26 2-10 14l10 10 10-10c16-12 2-26-10-14z"/><path class="ft" d="M298 136c-12-12-26 2-10 14l10 10 10-10c16-12 2-26-10-14z"/>
+    <path d="M60 180h56v60a14 14 0 0 1-14 14H74a14 14 0 0 1-14-14zM116 196h10a12 12 0 0 1 0 24h-10M140 180h56v60a14 14 0 0 1-14 14h-28a14 14 0 0 1-14-14zM196 196h10a12 12 0 0 1 0 24h-10M40 262h200"/>
+    <path class="ft" d="M60 194h56v12H60zM140 194h56v12h-56z"/><path d="M80 170q-6-12 2-22M96 170q-6-12 2-22M160 170q-6-12 2-22M176 170q-6-12 2-22"/>${fc(128, 130, .9)}`,
+  // Un week-end en amoureux : une petite maison qui fume, une valise pour deux
+  weekend: `<path d="M210 260V150l70-56 70 56v110M196 162l84-68 84 68M262 260v-48h36v48M228 176h24v24h-24zM310 176h24v24h-24zM320 110V80h16v44M328 70q-8-14 6-24 10-8 2-20"/>
+    <path class="ft" d="M228 176h24v24h-24zM310 176h24v24h-24z"/>${fc(280, 132, .9)}
+    <path d="M60 180h100v80H60zM92 180v-16h36v16M80 180v80M140 180v80M72 268a6 6 0 1 0 .1 0M148 268a6 6 0 1 0 .1 0M30 276h340"/>${fc(110, 212, 1.2)}
+    <path stroke-dasharray="2 7" d="M120 150q30-60 90-50"/>`,
+  // Un dîner un peu spécial : chandelier, cloche de service, une rose dans un soliflore
+  dinerspecial: `<path d="M150 200a50 50 0 0 1 100 0zM140 200h120M200 150v-8M194 142h12M120 214h160"/><path class="ft" d="M160 196a40 40 0 0 1 30-40"/>
+    <path d="M70 250v-80M70 250h-24M70 250h24M70 180q-26 0-26-24M70 180q26 0 26-24M44 156v-26M96 156v-26M70 170v-36M44 124q-5-6 0-12 5 6 0 12zM96 124q-5-6 0-12 5 6 0 12zM70 128q-5-6 0-12 5 6 0 12z"/>
+    <path class="ft" d="M44 124q-5-6 0-12 5 6 0 12zM96 124q-5-6 0-12 5 6 0 12zM70 128q-5-6 0-12 5 6 0 12z"/>
+    <path d="M330 250q-14-40 0-80 14 40 0 80zM330 170v-60M330 150q-16-2-20-16 14 0 20 16M330 110c-12-2-16-16-6-22 6-4 12 0 6 22 6-22 14-24 18-16 6 10-4 16-18 16z"/>
+    <path class="ft" d="M330 110c-12-2-16-16-6-22 6-4 12 0 6 22 6-22 14-24 18-16 6 10-4 16-18 16z"/><path d="M110 260h200M30 260h40M300 260h70"/>
+    <path d="M180 80l4-10M200 74V62M220 80l-4-10"/>`,
+  // Le repas de Noël : un sapin décoré, des cadeaux, du houx
+  noel: `<path d="M200 34l-44 66h20l-36 60h24l-40 68h152l-40-68h24l-36-60h20zM200 18l5 10 11 2-8 8 2 11-10-5-10 5 2-11-8-8 11-2z"/><path class="ft" d="M200 18l5 10 11 2-8 8 2 11-10-5-10 5 2-11-8-8 11-2z"/>
+    <path stroke-dasharray="1 8" d="M170 92q30 16 62 0M158 150q42 20 86 0M144 214q56 22 112 0"/>
+    <circle cx="186" cy="118" r="6"/><circle cx="226" cy="182" r="7"/><circle cx="166" cy="196" r="6"/><circle cx="214" cy="132" r="5"/>
+    <circle class="ft" cx="186" cy="118" r="6"/><circle class="ft" cx="226" cy="182" r="7"/><circle class="ft" cx="166" cy="196" r="6"/>
+    <path d="M190 228v24h20v-24M236 236h52v38h-52zM262 236v38M236 252h52M262 236q-14-16-18-2 4 6 18 2 14-16 18-2-4 6-18 2M104 246h40v28h-40zM124 246v28M124 246q-10-12-13-1M124 246q10-12 13-1M60 274h280"/>
+    <path class="ft" d="M236 236h52v38h-52z"/>
+    <path d="M330 50q-22-4-30 14 16 2 30-14zM330 50q-6 22 10 32 6-18-10-32z"/><circle cx="334" cy="58" r="5"/><circle cx="344" cy="52" r="5"/><circle class="ft" cx="334" cy="58" r="5"/><circle class="ft" cx="344" cy="52" r="5"/>
+    <path d="M60 60v14M53 67h14M55 62l10 10M65 62L55 72M90 110v10M85 115h10M330 150v12M324 156h12"/>`,
+};
+for(const [k, v] of Object.entries(FIL)) if(SCENES[k]) SCENES[k].fil = v;
 for(const sc of Object.values(SCENES)){ sc.sign=sepText(sc.sign); sc.wall=sepText(sc.wall); }
-oseLoaded("scenes", "c7a8a27a6f");
+oseLoaded("scenes", "bb63c8acc9");

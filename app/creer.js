@@ -269,7 +269,7 @@ function renderCreator(){
   <div class="wrap">${n===1 ? retourHTML({id:"back"}) : ""}
     ${topHTML(false)}
     ${n==="home" ? homeHTML() : `
-    <form class="panel" id="form" novalidate>
+    <form class="panel" id="form" novalidate${n>1 ? filAttr(S.theme, "creation") : ""}>
       <div class="progress" aria-hidden="true">${STEP_TITLES.map((_,i)=>`<i class="${i<n?"on":""}"></i>`).join("")}</div>
       <p class="stepnum">${Tx("Étape {n} sur {total} · {titre}", {n, total:STEP_TITLES.length, titre:Tx(STEP_TITLES[n-1])})}</p>
       ${screenHTML()}
@@ -2195,4 +2195,4 @@ async function importHistory(file){
   toast(msg);
 }
 
-oseLoaded("creer", "d2c9b2158d");
+oseLoaded("creer", "406002b8a5");
