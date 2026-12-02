@@ -5709,11 +5709,17 @@ titre("71. Langue (français, anglais)");
   // Anglais activé pour ces essais (sur le site, ANGLAIS_PRET reste false jusqu'à la fin de l'étape 3)
   const lang = (o = {}) => { const stockage = o.stockage || new Map(); if(!stockage.has("ose-anglais-test")) stockage.set("ose-anglais-test", "1");
     const P = chargerPage({ ...o, stockage }); P.ecrire("SEASON_TODAY", "2026-10-15"); return P; };
-  await test("Interrupteur : tant que l'anglais n'est pas prêt, tout reste en français pour tout le monde (ni détection, ni proposition, ni sélecteur)", () => {
+  await test("Interrupteur : tant que l'anglais n'est pas ouvert à tous, français pour tout le monde (ni détection, ni proposition, ni sélecteur) ; ?lang=en / ?lang=fr pour les essais", () => {
     const off = o => { const P = chargerPage(o); P.ecrire("SEASON_TODAY", "2026-10-15"); return P; };
     assert.equal(PAGE.lire("ANGLAIS_PRET"), false, "à passer à true à la publication de l'étape 3");
     assert.equal(off({ langues: ["en-US"], hash: "#i=" + REFERENCES[0].lien }).lire("LANG"), "fr", "invitation");
-    assert.equal(off({ search: "?lang=en", stockage: new Map() }).lire("LANG"), "fr", "?lang= ignoré");
+    // Essais : ?lang=en active l'anglais sur cet appareil seulement, ?lang=fr revient au français
+    const st = new Map(), E = off({ search: "?lang=en", stockage: st });
+    assert.equal(E.lire("LANG"), "en", "?lang=en : anglais sur cet appareil"); assert.equal(st.get("ose-anglais-test"), "1"); assert.equal(st.get("ose-lang"), "en");
+    assert.equal(off({ stockage: st }).lire("LANG"), "en", "gardé au chargement suivant");
+    const F = off({ search: "?lang=fr", stockage: st });
+    assert.equal(F.lire("LANG"), "fr", "?lang=fr : retour au français"); assert.ok(!st.has("ose-anglais-test"), "essai terminé");
+    assert.equal(off({ langues: ["en-US"], stockage: st }).lire("LANG"), "fr", "puis plus rien d'anglais");
     assert.equal(off({ stockage: new Map([["ose-lang", "en"]]) }).lire("LANG"), "fr", "choix ignoré");
     const P = off({ langues: ["en-US"], stockage: new Map([["ose-demo-vu", "1"]]) }); P.lire("S").step = "home"; P.lire("renderCreator")();
     const h = P.zones["#app"].innerHTML;
@@ -5806,6 +5812,91 @@ titre("71. Langue (français, anglais)");
     assert.equal(GB.lire("frDate")("2026-11-14"), "Saturday 14 November"); assert.equal(GB.lire("frTime")("20:00"), "20:00");
     US.ecrire("EN", US.lire("langValider")(EN_JSON));
     assert.equal(n(US.lire("Tx")("{date} à {heure}", { date: US.lire("frDate")("2026-11-14"), heure: US.lire("frTime")("20:00") })), "Saturday, November 14 at 8:00 PM");
+  });
+  // Étape 3 : tout est traduit
+  const TEXTES_FR = new Map(); // texte français -> origine
+  {
+    for(const f of ["index.html", "sw.js", ...readdirSync(RACINE + "app").filter(f => f.endsWith(".js")).map(f => "app/" + f)]){
+      let src = readFileSync(RACINE + f, "utf8").replace(/\r\n/g, "\n");
+      if(f.endsWith(".html")) src = src.slice(src.indexOf("<script>") + 8, src.lastIndexOf("</script>"));
+      const j = []; lire(src, 0, null, j);
+      for(const t of j){
+        if(!/\b(Tx|Tl|TlAcc)\(\s*$/.test(src.slice(Math.max(0, t.a - 8), t.a)) || (t.k === "t" && t.exprs.length)) continue;
+        try{ const v = valeur(src.slice(t.a, t.b)); if(v.trim()) TEXTES_FR.set(v, f); }catch(e){}
+      }
+    }
+    const P = chargerPage({ fichiers: ["scenes", "creer", "groupe-commun", "groupe-invite", "groupe-orga"] });
+    const champs = (o, chemin, garder) => {
+      if(typeof o === "string"){ if(garder(chemin) && /[A-Za-zÀ-ÿ]/.test(o)) TEXTES_FR.set(o, chemin); return; }
+      if(Array.isArray(o)) o.forEach(x => champs(x, chemin, garder));
+      else if(o && typeof o === "object") for(const [k, v] of Object.entries(o)) champs(v, chemin + "." + k, garder);
+    };
+    const T = n => P.lire(n);
+    champs(T("OCCASIONS"), "OCCASIONS", c => /\.(cat|label|q)$/.test(c));
+    champs(T("TEMPLATES"), "TEMPLATES", c => !/\.(id|occ|theme|cat|no|tone|ch|em|ac|an|mode|v|tn|n)$/.test(c));
+    champs(T("HOME_CATS"), "HOME_CATS", c => !/\.(theme|id|ico)$/.test(c));
+    for(const [n, re] of [["STEP_TITLES", /./], ["NO_MODES", /\.(t|d)$/], ["NO_TONES", /\.(t|lines|beg|giveUp|small|turn)$/], ["CHANNELS", /\.(t|ph)$/], ["REFUSE_CHOICES", /\.label$/],
+      ["LINK_PHRASES", /./], ["LINK_INTRO", /./], ["LINK_ERRORS", /\.(t|p)$/], ["THEMES", /\.name$/], ["ACCENTS", /\.name$/], ["SEASONS", /\.ban$/], ["LOGO_PERIODS", /\.name$/], ["MSG_SUGG", /./], ["OCC_PAGES", /\.label$/]])
+      champs(T(n), n, c => re.test(c));
+    for(const [f, n] of [["app/groupe-invite.js", "GRP_TEXTES"], ["app/groupe-orga.js", "ORGA_TEXTES"], ["app/scanner.js", "SCAN_TEXTES"], ["app/demo.js", "DEMO_TEXTES"], ["app/mascotte-groupe.js", "MCGR_TEXTES"]]){
+      const src = readFileSync(RACINE + f, "utf8"), m = src.match(new RegExp(`const ${n} = (\\{[\\s\\S]*?\\n?\\});`));
+      champs(Function("return " + m[1])(), n, () => true);
+    }
+  }
+  await test("Traduction complète : chaque texte affiché (Tx, Tl, tables de données) a son anglais dans lang/en.json", () => {
+    assert.ok(TEXTES_FR.size > 1000, `${TEXTES_FR.size} textes`);
+    const manquent = [...TEXTES_FR].filter(([k]) => !(k in EN_JSON)).map(([k, o]) => `${o} : ${k}`);
+    assert.deepEqual(manquent, [], "textes sans anglais");
+  });
+  await test("Tous les écrans en anglais (2 400 relevés) : aucune erreur, aucun texte passé à Tx() sans anglais", async () => {
+    const { relever } = await import("./affichage.mjs");
+    const manques = new Set(), out = await relever({ anglais: true, manques });
+    assert.deepEqual(Object.entries(out).filter(([, v]) => v.startsWith("ERREUR")).map(([k, v]) => k + " " + v.slice(0, 80)), []);
+    assert.deepEqual([...manques], []);
+    assert.ok(out["base enveloppe"].includes("Alex sent you an invitation") && out["base question"].includes(">Yes</button>"), "anglais bien affiché");
+    assert.ok(out["2026-10-15 accueil"].includes("Got something to ask?") && out["historique envoyées"].includes("Sent"));
+  });
+  await test("Longueurs anglaises : questions ≤ 80, messages ≤ 300, cartes d'introduction ≤ 50, lignes des enseignes pas plus longues que le français", () => {
+    const en = k => EN_JSON[k] ?? k, P = chargerPage({ fichiers: ["scenes", "creer"] });
+    for(const v of Object.values(P.lire("LINK_PHRASES"))) assert.ok(en(v).length <= (v.length > 80 ? 300 : 80), `${en(v)} (${en(v).length})`);
+    for(const t of P.lire("TEMPLATES")){ assert.ok(en(t.q).length <= 80, t.q); if(t.msg) assert.ok(en(t.msg).length <= 300, t.msg); }
+    for(const g of P.lire("OCCASIONS")) for(const o of g.items) assert.ok(en(o.q).length <= 80, o.q);
+    for(const c of Object.values(P.lire("LINK_INTRO"))) for(const t of c) assert.ok(en(t).length <= 50, `${en(t)} (${en(t).length})`);
+    for(const [k] of TEXTES_FR) if(k.includes("|") || TEXTES_FR.get(k) === "app/scenes.js"){
+      const fr = Math.max(...k.split("|").map(l => l.length)), lignes = en(k).split("|");
+      assert.ok(lignes.every(l => l.length <= fr + 2), `enseigne « ${en(k)} » (le français va jusqu'à ${fr} caractères)`);
+    }
+  });
+  await test("Création en anglais : une question de modèle part avec son code ; reçue en français, elle s'affiche en français", async () => {
+    const P = lang({ stockage: new Map([["ose-lang", "en"]]) }); P.ecrire("EN", P.lire("langValider")(EN_JSON));
+    const tpl = P.lire("TEMPLATES").find(t => t.id === "valentin"), q = P.lire("Tx")(tpl.q);
+    assert.equal(q, "Will you be my Valentine?");
+    const d = P.lire("sanitize")({ f: "Alex", t: "Sam", o: "valentin", th: "valentin", q, n: "fuit", c: "any", d: "2027-02-14", h: "20:00" });
+    const lien = await P.lire("encodeData")(d); // créée sur la page en anglais, relue ailleurs
+    assert.equal(lien[0], "y", "format compact : la question part avec son code, pas le texte anglais");
+    const lu = await L.decodeData(lien);
+    assert.equal(lu.q, "Tu passes la Saint-Valentin avec moi ?", "relu en français par un appareil francophone");
+    assert.equal(P.lire("phr")(lu.q), "Will you be my Valentine?", "et en anglais par un appareil anglophone");
+    assert.equal(P.lire("phr")("Une question libre ?"), "Une question libre ?", "un texte libre n'est jamais traduit");
+  });
+  await test("Saisons en anglais : galette et fête de la musique masquées à la création ; fête des mères selon la région (en-GB, sinon américaine)", () => {
+    const EN = l => lang({ langues: [l], stockage: new Map([["ose-lang", "en"]]) });
+    const US = EN("en-US"), GB = EN("en-GB");
+    assert.equal(PAGE.lire("seasonOpen")("galette", "2027-01-06"), true, "français : proposée");
+    assert.equal(US.lire("seasonOpen")("galette", "2027-01-06"), false); assert.equal(US.lire("seasonOpen")("musique", "2027-06-21"), false);
+    const iso = d => d.toISOString().slice(0, 10);
+    assert.equal(iso(PAGE.lire("mothersDay")(2027)), "2027-05-30", "France");
+    assert.equal(iso(US.lire("mothersDay")(2027)), "2027-05-09", "États-Unis : 2e dimanche de mai");
+    assert.equal(iso(GB.lire("mothersDay")(2027)), "2027-03-07", "Royaume-Uni : Mothering Sunday");
+    assert.equal(GB.lire("seasonOpen")("meres", "2027-03-01"), true); assert.equal(PAGE.lire("seasonOpen")("meres", "2027-03-01"), false);
+  });
+  await test("Numéro en anglais : indicatif obligatoire (un 0 du début est refusé, avec l'explication) ; rien ne change en français", () => {
+    const essai = (P, chId) => { const S = P.lire("S"); Object.assign(S, { ch: "wa", chId }); return P.lire("CHECKS").reply(); };
+    const U = lang({ stockage: new Map([["ose-lang", "en"]]) }); U.ecrire("EN", U.lire("langValider")(EN_JSON));
+    assert.equal(essai(U, "07 00 00 00 01")?.m, "Add your country code before your number (e.g. +44 or +1), without the leading 0.");
+    assert.equal(essai(U, "+44 7700 900123"), undefined);
+    assert.equal(essai(PAGE, "06 00 00 00 01"), undefined, "français : le 0 vaut +33, comme toujours");
+    assert.ok(EN_JSON[PAGE.lire("CHANNELS").find(c => c.id === "wa").ph].includes("+44 7700 900123"), "exemple dans le champ");
   });
   await test("sw.js : mêmes Tx et validation que la page ; anglais lu dans son cache (aucune requête) ; heures selon la langue ; IndexedDB « reglages »", () => {
     const sw = readFileSync(RACINE + "sw.js", "utf8"), html = readFileSync(RACINE + "index.html", "utf8");

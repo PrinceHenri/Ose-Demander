@@ -191,7 +191,8 @@ export function textesEnDur(src, { tables = [], ignorer = () => false } = {}){
       if(m === null){
         // gabarit sans HTML, avec expressions : une phrase à variables
         const net = j.parts.map(([a, b]) => src.slice(a, b)).join(" ");
-        if(estTexte(net) && !ignorer(src.slice(j.a, j.b))) res.push({ ligne: ligne(j.a), texte: src.slice(j.a, j.b), genre: "phrase" });
+        // (une liaison seule entre deux variables compte aussi : « ${date} à ${heure} »)
+        if((estTexte(net) || (/(^|\s)(à|et|ou|de|du|des|avec|pour|sur|puis|chez)(\s|$)/.test(net) && !/[{};<>=]/.test(net))) && !ignorer(src.slice(j.a, j.b))) res.push({ ligne: ligne(j.a), texte: src.slice(j.a, j.b), genre: "phrase" });
         continue;
       }
       for(const x of m) if(!dansTx(src, x.a - 2) && !ignorer(x.texte)) res.push({ ligne: ligne(x.a), texte: x.texte, genre: x.partiel ? "partiel" : x.attr ? "attribut" : "html" });

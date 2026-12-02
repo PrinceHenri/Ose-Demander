@@ -170,7 +170,7 @@ function catTemplates(cat, keep=""){
 const seasonOrder = (a, b, today) => a===b ? 0 : (a>=today) !== (b>=today) ? (a>=today ? -1 : 1) : a>=today ? (a<b ? -1 : 1) : (a>b ? -1 : 1);
 /* Description d'une carte de l'accueil : les trois premiers modèles proposés (jamais un modèle hors saison) */
 function catDesc(cat){
-  const d=catTemplates(cat).slice(0,3).map(t=>t.short).join(", ");
+  const d=catTemplates(cat).slice(0,3).map(t=>Tx(t.short)).join(", ");
   return d.charAt(0).toUpperCase()+d.slice(1);
 }
 
@@ -211,7 +211,7 @@ function footerHTML({logo, acc="", installer=true, langues=false}={}){
   <div class="sf-in">
     <div class="sf-brand">${logo}<p>${Tx("Des invitations animées à envoyer par message. Gratuit, sans compte, sans pub.")}</p></div>
     <nav class="sf-col" aria-labelledby="sfSite"><h2 id="sfSite">Ose Demander</h2><ul>${lien("/#choisir",Tx("Créer une invitation"))}${lien("/#exemple",Tx("Voir un exemple"))}${lien("/#mes-invitations",Tx("Mes invitations"))}${installer ? lien("/#installer",Tx("Installer l'appli")) : ""}</ul></nav>
-    <nav class="sf-col" aria-labelledby="sfIdees"><h2 id="sfIdees">${Tx("Idées")}</h2><ul>${OCC_PAGES.map(p=>lien(`/${p.path}/`, esc(p.label))).join("")}</ul></nav>
+    <nav class="sf-col" aria-labelledby="sfIdees"><h2 id="sfIdees">${Tx("Idées")}</h2><ul>${OCC_PAGES.map(p=>lien(`/${p.path}/`, esc(Tx(p.label)))).join("")}</ul></nav>
     <nav class="sf-col" aria-labelledby="sfInfos"><h2 id="sfInfos">${Tx("Informations")}</h2><ul>${lien("/mentions-legales.html",Tx("Mentions légales"))}${lien("/mentions-legales.html#confidentialite",Tx("Confidentialité"))}${lien("/supprimer-mes-donnees/",Tx("Supprimer mes données"))}<li><a href="mailto:contact@osedemander.fr">${Tx("Contact")}<span class="sf-mail">contact@osedemander.fr</span></a></li></ul></nav>
   </div>
   ${langues ? `<div class="sf-bas foot-bas-l"><p>${Tx("© 2026 Ose Demander — Rien n'est stocké en clair en ligne.")}</p>${langSelHTML()}</div>`
@@ -221,16 +221,16 @@ function footerHTML({logo, acc="", installer=true, langues=false}={}){
 function applyTemplate(id){
   const t=TEMPLATES.find(x=>x.id===id);
   const p=(t&&t.plan)||{}, pr=S.preset||{};
-  if(t) Object.assign(S,{tpl:t.id, occ:t.occ, occFree:"", theme:t.theme, q:t.q, qEdited:true, msg:t.msg, no:t.no, tone:t.tone||"taquin", em:t.em});
-  else Object.assign(S,{tpl:"zero", occ:"juste", occFree:"", theme:"base", q:OCC.juste.q, qEdited:false, msg:"", no:"fuit", tone:"taquin", em:""});
+  if(t) Object.assign(S,{tpl:t.id, occ:t.occ, occFree:"", theme:t.theme, q:Tx(t.q), qEdited:true, msg:t.msg ? Tx(t.msg) : t.msg, no:t.no, tone:t.tone||"taquin", em:t.em});
+  else Object.assign(S,{tpl:"zero", occ:"juste", occFree:"", theme:"base", q:Tx(OCC.juste.q), qEdited:false, msg:"", no:"fuit", tone:"taquin", em:""});
   Object.assign(S,{themeManual:false, hidden:false, ac:"", intro:!!t}); // introduction : activée avec un modèle, pas en partant de zéro
   // On défait ce que le modèle précédent avait préréglé, si la personne n'y a pas touché
   if(pr.prog && !p.steps) S.mode="one";
   if(pr.act && !p.act && S.act.x===pr.act) S.act={v:"v",x:"",h:"",at:""};
   if(pr.lieu && !p.lieuHint && S.lieu.v==="s") S.lieu={v:"v",x:"",h:"",at:""};
-  if(p.steps){ S.mode="prog"; S.steps=p.steps.map(st=>({h:st.h, a:"", l:"", v:"s", hint:st.hint, at:""})); }
+  if(p.steps){ S.mode="prog"; S.steps=p.steps.map(st=>({h:Tx(st.h), a:"", l:"", v:"s", hint:st.hint ? Tx(st.hint) : st.hint, at:""})); }
   if(p.act && !S.act.x) S.act={v:"v",x:p.act,h:"",at:""};
-  if(p.lieuHint && !S.lieu.x) S.lieu={v:"s",x:"",h:p.lieuHint,at:""};
+  if(p.lieuHint && !S.lieu.x) S.lieu={v:"s",x:"",h:Tx(p.lieuHint),at:""};
   S.preset={prog:!!p.steps, act:p.act||"", lieu:!!p.lieuHint};
 }
 
@@ -269,7 +269,7 @@ function renderCreator(){
     <form class="panel" id="form" novalidate>
       ${n===1 ? `<button type="button" class="back-top" id="back">${Tx("Retour")}</button>` : ""}
       <div class="progress" aria-hidden="true">${STEP_TITLES.map((_,i)=>`<i class="${i<n?"on":""}"></i>`).join("")}</div>
-      <p class="stepnum">${Tx("Étape {n} sur {total} · {titre}", {n, total:STEP_TITLES.length, titre:STEP_TITLES[n-1]})}</p>
+      <p class="stepnum">${Tx("Étape {n} sur {total} · {titre}", {n, total:STEP_TITLES.length, titre:Tx(STEP_TITLES[n-1])})}</p>
       ${screenHTML()}
       <p class="error ${S.err && !S.errSec ? "" : "hidden"}" id="err" role="alert">${esc(S.errSec ? "" : S.err)}</p>
       ${n===1 ? "" : `<div class="nav">
@@ -378,7 +378,7 @@ function homeHTML(){
     </div>
     ${seasonBannerHTML()}
     <div class="home-cards" id="choisir">${HOME_CATS.map(c=>`<button type="button" class="home-card" data-home="${c.cat}">${sceneMini(c.theme)}
-      <span class="hc-txt"><b><span class="ico" aria-hidden="true">${c.ico}</span>${c.cat}</b><span>${esc(catDesc(c.cat))}</span></span></button>`).join("")}</div>
+      <span class="hc-txt"><b><span class="ico" aria-hidden="true">${c.ico}</span>${Tx(c.cat)}</b><span>${esc(catDesc(c.cat))}</span></span></button>`).join("")}</div>
     <div class="home-actions">
       <a class="btn" href="#exemple">${Tx("Voir un exemple")}</a>
       <button type="button" class="linkbtn" id="fromScratch">${Tx("Partir de zéro →")}</button>
@@ -395,8 +395,8 @@ function seasonBannerHTML(){
   const p=seasonPick(); if(!p) return "";
   const s=SEASONS[p.t.occ], today=seasonToday(), i = today<p.w.day ? 0 : today===p.w.day ? 1 : 2;
   return `<section class="season" aria-labelledby="seasonT">${sceneMini(p.t.theme)}
-      <div class="season-body"><p class="season-t" id="seasonT">${esc(s.ban[i])} <span aria-hidden="true">${s.em}</span></p>
-      <button type="button" class="btn" data-season="${p.t.id}" aria-label="${Tx("Créer mon invitation : {modele}", {modele:esc(p.t.label)})}">${Tx("Créer mon invitation")}</button></div>
+      <div class="season-body"><p class="season-t" id="seasonT">${esc(Tx(s.ban[i]))} <span aria-hidden="true">${s.em}</span></p>
+      <button type="button" class="btn" data-season="${p.t.id}" aria-label="${Tx("Créer mon invitation : {modele}", {modele:esc(Tx(p.t.label))})}">${Tx("Créer mon invitation")}</button></div>
     </section>`;
 }
 
@@ -410,10 +410,10 @@ function screenHTML(){
     return `
     <h2 tabindex="-1">${Tx("Choisis un modèle")}</h2>
     <p class="lead">${Tx("Il règle l'occasion, les couleurs, la question et le message. Tu pourras tout changer.")}</p>
-    <div class="chips" role="group" aria-label="${Tx("Catégorie")}" style="margin-bottom:16px">${cats.map(c=>`<button type="button" class="chip" data-cat="${c}" aria-pressed="${S.tplCat===c}">${c}</button>`).join("")}</div>
+    <div class="chips" role="group" aria-label="${Tx("Catégorie")}" style="margin-bottom:16px">${cats.map(c=>`<button type="button" class="chip" data-cat="${c}" aria-pressed="${S.tplCat===c}">${Tx(c)}</button>`).join("")}</div>
     <div class="tpls">${list.map(t=>`<button type="button" class="tpl" data-tpl="${t.id}" aria-pressed="${S.tpl===t.id}">${sceneMini(t.theme)}
         <span class="tpl-row"><span class="ico" aria-hidden="true">${t.em}</span>
-        <span>${SEASONS[t.occ] ? `<span class="tpl-tag">${Tx("De saison")}</span>` : ""}<b>${esc(t.label)}</b><span class="tq">« ${esc(t.q)} »</span><small>${esc(themeName(t.theme))} · ${esc(noLabel(t.no))}</small></span></span></button>`).join("")}
+        <span>${SEASONS[t.occ] ? `<span class="tpl-tag">${Tx("De saison")}</span>` : ""}<b>${esc(Tx(t.label))}</b><span class="tq">${Tx("« {texte} »", {texte:esc(Tx(t.q))})}</span><small>${esc(themeName(t.theme))} · ${esc(noLabel(t.no))}</small></span></span></button>`).join("")}
       <button type="button" class="tpl" data-tpl="zero" aria-pressed="${S.tpl==="zero"}">${sceneMini("base")}
         <span class="tpl-row"><span class="ico" aria-hidden="true">✏️</span>
         <span><b>${Tx("Partir de zéro")}</b><small>${Tx("Tu choisis tout toi-même")}</small></span></span></button>
@@ -457,7 +457,7 @@ function screenHTML(){
       ${INTRO_OCC[S.occ] ? recapRow(Tx("Introduction"), introCode() ? introRecap(introCode()) : `<em>${Tx("Aucune")}</em>`, 'data-goto="words"') : ""}
       ${recapRow(Tx("Style"), styleRecap(), 'data-goto="style"')}
       ${own(MC_FAMILLES, S.occ) ? recapRow(Tx("Chatons"), S.chatons ? Tx("Lilas et Praline accompagnent l'invitation") : `<em>${Tx("Sans chatons")}</em>`, 'data-goto="style"') : ""}
-      ${recapRow(Tx("Le Non"), Tx("{mode} · ton {ton}", {mode:esc(NO_MODES.find(m=>m.id===S.no).t), ton:esc(noTone(S.tone).t.toLowerCase())}), 'data-goto="no"')}
+      ${recapRow(Tx("Le Non"), Tx("{mode} · ton {ton}", {mode:esc(Tx(NO_MODES.find(m=>m.id===S.no).t)), ton:esc(noTone(S.tone).t.toLowerCase())}), 'data-goto="no"')}
       ${S.groupe ? recapRow(Tx("Réponses"), Tx("Chaque personne répond depuis le lien"), 'data-edit="2"')
         : recapRow(Tx("Réponse via"), esc(CHANNELS.find(c=>c.id===S.ch).t)+(S.chId?" ("+esc(S.chId)+")":""), 'data-goto="reply"')
 }
@@ -560,8 +560,8 @@ function readyHTML(){
       <p class="hint">${Tx("Toute personne qui a ce lien peut lire l'invitation : ne le partage qu'avec la bonne personne.")}</p>
     </div>`;
 }
-const themeName = id => (THEMES.find(t=>t.id===id)||THEMES[0]).name;
-const noLabel = id => Tx("le Non {mode}", {mode:NO_MODES.find(m=>m.id===id).t.replace(/^Il /,"")});
+const themeName = id => Tx((THEMES.find(t=>t.id===id)||THEMES[0]).name);
+const noLabel = id => Tx("le Non {mode}", {mode:Tx(NO_MODES.find(m=>m.id===id).t).replace(/^(Il|It) /,"")});
 function advNote(text, sec){ return `<div class="adv"><span>${esc(text)}</span><button type="button" class="linkbtn" data-goto="${sec}">${Tx("Modifier")}</button></div>`; }
 function recapRow(label, value, attr){
   return `<li><div><b>${label}</b><span>${value}</span></div><button type="button" class="linkbtn" ${attr} aria-label="${Tx("Modifier : {quoi}", {quoi:label})}">${Tx("Modifier")}</button></li>`;
@@ -598,7 +598,7 @@ function whenRecap(){
 }
 function styleRecap(){
   const a=ACCENTS.find(x=>x.id===S.ac);
-  return [themeName(S.theme), a ? Tx("accent {nom}", {nom:a.name}) : "", Tx("enveloppe {cachet}", {cachet:S.em||Tx("avec l'initiale")}),
+  return [themeName(S.theme), a ? Tx("accent {nom}", {nom:Tx(a.name)}) : "", Tx("enveloppe {cachet}", {cachet:S.em||Tx("avec l'initiale")}),
     S.sg ? Tx("signé « {signature} »", {signature:S.sg}) : "", {n:"",d:Tx("animations discrètes"),"0":Tx("sans animation")}[S.anim], S.snd ? "" : Tx("sans son")].filter(Boolean).map(esc).join(" · ");
 }
 
@@ -681,16 +681,16 @@ function secPlan(){
     `}`;
 }
 function secOcc(){
-  return `${OCCASIONS.map(g=>`<p class="group-title">${g.cat}</p><div class="chips">${g.items.filter(o=>!o.hide && ((!o.old && seasonOpen(o.id))||S.occ===o.id)).map(o=>`<button type="button" class="chip" data-occ="${o.id}" aria-pressed="${S.occ===o.id}">${o.label}</button>`).join("")}</div>`).join("")}
+  return `${OCCASIONS.map(g=>`<p class="group-title">${Tx(g.cat)}</p><div class="chips">${g.items.filter(o=>!o.hide && ((!o.old && seasonOpen(o.id))||S.occ===o.id)).map(o=>`<button type="button" class="chip" data-occ="${o.id}" aria-pressed="${S.occ===o.id}">${Tx(o.label)}</button>`).join("")}</div>`).join("")}
     ${S.occ==="libre" ? `<label class="field" style="margin-top:14px"><span>${Tx("Laquelle ?")}</span><input class="input" id="occFree" maxlength="40" placeholder="${Tx("Ex. Ma pendaison de crémaillère")}" value="${esc(S.occFree)}"></label>` : ""}`;
 }
 function secWords(){
   const o=OCC[S.occ]; const cat=o?o.cat:"Autre";
-  if(!S.qEdited) S.q = o ? o.q : Tx("Tu dis oui ?");
+  if(!S.qEdited) S.q = o ? Tx(o.q) : Tx("Tu dis oui ?");
   return `<label class="field"><span>${Tx("La question")}</span><input class="input" id="q" maxlength="80" value="${esc(S.q)}"></label>
     <label class="field"><span>${Tx("Ton message")} <em>${Tx("(facultatif)")}</em></span><textarea class="input" id="msg" maxlength="300" placeholder="${Tx("Écris un petit mot…")}">${esc(S.msg)}</textarea><div class="counter" id="cnt">${S.msg.length} / 300</div></label>
     <p class="group-title">${Tx("Besoin d'inspiration ?")}</p>
-    <div class="chips" style="margin-bottom:16px">${MSG_SUGG[cat].map((m,i)=>`<button type="button" class="chip" data-sugg="${i}">${esc(m)}</button>`).join("")}</div>
+    <div class="chips" style="margin-bottom:16px">${MSG_SUGG[cat].map((m,i)=>`<button type="button" class="chip" data-sugg="${i}">${esc(Tx(m))}</button>`).join("")}</div>
     <label class="check"><input type="checkbox" id="hidden" ${S.hidden?"checked":""}><span>${Tx("Garder le message caché jusqu'au Oui")}</span></label>
     ${INTRO_OCC[S.occ] ? `<p class="group-title">${Tx("Introduction")}</p>
     <label class="check"><input type="checkbox" id="intro" ${S.intro?"checked":""}><span>${Tx("Montrer deux cartes avant la question")}</span></label>
@@ -698,16 +698,16 @@ function secWords(){
 }
 /* Introduction choisie : le code de l'occasion si elle est activée, sinon 0 (directement la question) */
 const introCode = () => (S.intro && INTRO_OCC[S.occ]) || 0;
-const introRecap = c => LINK_INTRO[c].map(t=>Tx("« {texte} »", {texte:esc(t.replace("{pour}", S.to||"…"))})).join(Tx(" puis "));
+const introRecap = c => LINK_INTRO[c].map(t=>Tx("« {texte} »", {texte:esc(Tx(t).replace("{pour}", S.to||"…"))})).join(Tx(" puis "));
 function secStyle(){
   const th=THEMES.find(t=>t.id===S.theme)||THEMES[0], initial=(S.from||"?").trim().charAt(0).toUpperCase();
   return `<p class="group-title">${Tx("Thème")}</p>
-    <div class="swatches">${THEMES.filter(t=>!t.season||seasonOpen(t.season)||S.theme===t.id).map(t=>`<button type="button" class="swatch" data-th="${t.id}" aria-pressed="${S.theme===t.id}" title="${t.name}" aria-label="${Tx("Thème {nom}", {nom:t.name})}" style="background:linear-gradient(135deg,${t.c} 55%,${t.a} 55%)"></button>`).join("")}</div>
+    <div class="swatches">${THEMES.filter(t=>!t.season||seasonOpen(t.season)||S.theme===t.id).map(t=>`<button type="button" class="swatch" data-th="${t.id}" aria-pressed="${S.theme===t.id}" title="${Tx(t.name)}" aria-label="${Tx("Thème {nom}", {nom:Tx(t.name)})}" style="background:linear-gradient(135deg,${t.c} 55%,${t.a} 55%)"></button>`).join("")}</div>
     <p class="group-title">${Tx("Couleur d'accent")}</p>
     <div class="swatches">
       <button type="button" class="swatch acc" data-ac="" aria-pressed="${!S.ac}" title="${Tx("Celle du thème")}" aria-label="${Tx("Couleur du thème")}" style="background:${th.a}"></button>
       ${ACCENTS.map(a=>{ const ok=accentOk(S.theme,a.id);
-        return `<button type="button" class="swatch acc" data-ac="${a.id}" aria-pressed="${S.ac===a.id}" title="${ok ? a.name : Tx("{nom} : peu lisible avec ce thème", {nom:a.name})}" aria-label="${Tx("Accent {nom}", {nom:a.name})}" style="background:${a.c}" ${ok?"":"disabled"}></button>`; }).join("")}
+        return `<button type="button" class="swatch acc" data-ac="${a.id}" aria-pressed="${S.ac===a.id}" title="${ok ? Tx(a.name) : Tx("{nom} : peu lisible avec ce thème", {nom:Tx(a.name)})}" aria-label="${Tx("Accent {nom}", {nom:Tx(a.name)})}" style="background:${a.c}" ${ok?"":"disabled"}></button>`; }).join("")}
     </div>
     <p class="hint">${Tx("Les couleurs grisées seraient peu lisibles avec ce thème.")}</p>
     <p class="group-title">${Tx("Sur l'enveloppe")}</p>
@@ -729,9 +729,9 @@ function secStyle(){
 function secNo(){
   const t=noTone(S.tone);
   const ex = S.no==="supplie" ? t.beg.slice(0,3) : S.no==="transforme" ? [t.turn] : S.no==="retrecit" ? [t.lines[0], t.small] : t.lines.slice(0,3);
-  return `<div class="cards">${NO_MODES.map(m=>`<button type="button" class="optcard" data-no="${m.id}" aria-pressed="${S.no===m.id}"><b>${m.t}</b><span>${m.d}</span></button>`).join("")}</div>
+  return `<div class="cards">${NO_MODES.map(m=>`<button type="button" class="optcard" data-no="${m.id}" aria-pressed="${S.no===m.id}"><b>${Tx(m.t)}</b><span>${Tx(m.d)}</span></button>`).join("")}</div>
     <p class="group-title">${Tx("Le ton des messages")}</p>
-    <div class="chips" role="group" aria-label="${Tx("Ton des messages")}">${NO_TONES.map(x=>`<button type="button" class="chip" data-tone="${x.id}" aria-pressed="${S.tone===x.id}">${x.t}</button>`).join("")}</div>
+    <div class="chips" role="group" aria-label="${Tx("Ton des messages")}">${NO_TONES.map(x=>`<button type="button" class="chip" data-tone="${x.id}" aria-pressed="${S.tone===x.id}">${Tx(x.t)}</button>`).join("")}</div>
     <p class="hint">${Tx("Par exemple : {exemples}", {exemples:ex.map(e=>Tx("« {texte} »", {texte:esc(e)})).join(" · ")})}</p>
     <p class="hint">${Tx("Quel que soit le mode, un lien discret permet toujours de répondre non pour de vrai.")}</p>`;
 }
@@ -739,13 +739,13 @@ function secReply(){
   if(S.groupe) return `<p class="hint">${Tx("Chaque personne répond depuis le lien, avec son prénom. Les réponses ne se lisent qu'avec ton lien organisateur.")}</p>`;
   const ch=CHANNELS.find(c=>c.id===S.ch), tel=S.ch==="wa"||S.ch==="sms";
   return `<div class="field"><span>${Tx("Comment veux-tu recevoir la réponse ?")}</span>
-      <div class="chips">${CHANNELS.map(c=>`<button type="button" class="chip" data-ch="${c.id}" aria-pressed="${S.ch===c.id}">${c.t}</button>`).join("")}</div>
+      <div class="chips">${CHANNELS.map(c=>`<button type="button" class="chip" data-ch="${c.id}" aria-pressed="${S.ch===c.id}">${Tx(c.t)}</button>`).join("")}</div>
       <p class="hint">${S.ch==="any" ? Tx("L'appli sera choisie au moment de répondre.") : tel ? Tx("Le message s'ouvrira déjà écrit, il n'y aura plus qu'à l'envoyer.") : Tx("Cette appli ne permet pas de pré-écrire le message : la réponse sera copiée, il suffira de la coller.")}</p>
     </div>
-    ${ch.need ? `<label class="field"><span>${tel?Tx("Ton numéro"):Tx("Ton nom d'utilisateur")}</span><input class="input" id="chId" maxlength="40" placeholder="${ch.ph}" value="${esc(S.chId)}" ${tel?'inputmode="tel"':''}></label>
+    ${ch.need ? `<label class="field"><span>${tel?Tx("Ton numéro"):Tx("Ton nom d'utilisateur")}</span><input class="input" id="chId" maxlength="40" placeholder="${Tx(ch.ph)}" value="${esc(S.chId)}" ${tel?'inputmode="tel"':''}></label>
     <p class="hint">${Tx("Il sera inclus dans le lien, visible seulement par les personnes qui l'ont.")}</p>` : ""}`;
 }
-function occLabel(){ if(S.occ==="libre") return S.occFree || Tx("Autre"); return OCC[S.occ]?.label || ""; }
+function occLabel(){ if(S.occ==="libre") return S.occFree || Tx("Autre"); return Tx(OCC[S.occ]?.label || ""); }
 function itemRecap(it){ return it.v==="s" ? (it.h ? Tx("Surprise (indice : {indice})", {indice:esc(it.h)}) : Tx("Surprise")) : it.v==="r" ? `${esc(it.x)} <em>${Tx("(révélé le {quand})", {quand:esc(it.at.replace("T"," "+Tx("à")+" "))})}</em>` : esc(it.x); }
 function recapPlan(){
   return S.steps.map(st=>`${esc(st.h||"?")} : ${st.v==="s"?Tx("Surprise"):esc(st.a)}${st.v==="r"?` <em>${Tx("(révélé plus tard)")}</em>`:""}`).join("<br>");
@@ -804,7 +804,9 @@ const CHECKS = {
     }
   },
   words(){ if(!S.q) return {m:Tx("Écris la question à poser."), go:"words"}; },
-  reply(){ if(CHANNELS.find(c=>c.id===S.ch).need && !S.chId) return {m:Tx("Indique où recevoir la réponse."), go:"reply"}; }
+  reply(){ if(CHANNELS.find(c=>c.id===S.ch).need && !S.chId) return {m:Tx("Indique où recevoir la réponse."), go:"reply"};
+    // En anglais, le numéro porte son indicatif (en français, un 0 du début vaut +33, comme toujours)
+    if(LANG==="en" && (S.ch==="wa" || S.ch==="sms") && /^0/.test(S.chId.replace(/[^\d+]/g,""))) return {m:Tx("Ajoute l'indicatif du pays devant ton numéro (par exemple +44 ou +1), sans le 0 du début."), go:"reply"}; }
 };
 function checkScreen(n){
   const keys = n===2 ? ["who"] : n===3 ? ["when","plan"] : ["who","occ","when","plan","words","reply"];
@@ -931,7 +933,7 @@ function bindCreator(){
   bindAccordeon();
 
   // Occasion et style
-  on("[data-occ]", b=>{ S.occ=b.dataset.occ; if(!S.themeManual){ S.theme=OCC[S.occ].createTheme||OCC[S.occ].theme; fixAccent(); } if(!S.qEdited) S.q=OCC[S.occ].q; });
+  on("[data-occ]", b=>{ S.occ=b.dataset.occ; if(!S.themeManual){ S.theme=OCC[S.occ].createTheme||OCC[S.occ].theme; fixAccent(); } if(!S.qEdited) S.q=Tx(OCC[S.occ].q); });
   on("[data-th]", b=>{ S.theme=b.dataset.th; S.themeManual=true; fixAccent(); });
   on("[data-ac]", b=>{ S.ac=b.dataset.ac; });
   on("[data-em]", b=>{ S.em=b.dataset.em; });
@@ -1587,9 +1589,9 @@ async function addToHistory(link, sh=null, notif=null){
   }catch(e){ return false; }
 }
 
-function histOcc(it){ return it.occ==="libre" ? (it.occFree||Tx("Autre chose")) : OCC[it.occ].label; }
+function histOcc(it){ return it.occ==="libre" ? (it.occFree||Tx("Autre chose")) : Tx(OCC[it.occ].label); }
 function histWhen(it){
-  if(it.when.length===1) return `${frDate(it.when[0][0])} à ${frTime(it.when[0][1])}`;
+  if(it.when.length===1) return Tx("{date} à {heure}", {date:frDate(it.when[0][0]), heure:frTime(it.when[0][1])});
   const short=iso=>{ const [y,m,d]=iso.split("-").map(Number); return new Date(y,m-1,d).toLocaleDateString(langLocale(),{weekday:"short",day:"numeric",month:"short"}); };
   return Tx("Au choix : {creneaux}", {creneaux:it.when.map(w=>`${short(w[0])} ${frTime(w[1])}`).join(", ")});
 }
@@ -2101,4 +2103,4 @@ async function importHistory(file){
   toast(msg);
 }
 
-oseLoaded("creer", "f9c7c2f3cd");
+oseLoaded("creer", "f591ba013c");

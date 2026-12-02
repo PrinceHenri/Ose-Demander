@@ -1,7 +1,7 @@
 /* Ose Demander — service worker
    Rend le site installable et utilisable hors connexion.
    Pour publier une mise à jour importante, change simplement la version ci-dessous. */
-const VERSION = "ose-v56";
+const VERSION = "ose-v57";
 const CORE = [
   "./",
   "./index.html",
@@ -16,12 +16,12 @@ const CORE = [
   // Fichiers chargés à part par index.html : l'empreinte de leur contenu (?v=) est écrite par node outils/csp.mjs.
   // Gardés dès l'installation : une invitation ouverte une fois s'affiche sans réseau, scènes comprises.
   "./app/scenes.js?v=7028073faf",
-  "./app/creer.js?v=f9c7c2f3cd",
+  "./app/creer.js?v=f591ba013c",
   "./app/demo.js?v=d7cad7a9e1",
   "./app/scanner.js?v=e0a728b274",
   "./app/story.js?v=944253ddb4",
   "./app/groupe-orga.js?v=8107b2da42",
-  "./app/groupe-invite.js?v=edf7daa856",
+  "./app/groupe-invite.js?v=ac88f4dd0f",
   "./app/groupe-commun.js?v=66e41f012b",
   "./app/mascotte.js?v=2a0d05d102",
   "./app/mascotte-amour.js?v=1a0b341c7f",
@@ -44,7 +44,7 @@ const CORE = [
   "./app/mascotte-neutre.js?v=639426aca2",
   "./app/mascotte-noel.js?v=333cca8d65",
   "./app/creer.css?v=c0de04a413",
-  "./lang/en.json?v=b5bf79f440"
+  "./lang/en.json?v=26436c537e"
 ];
 
 self.addEventListener("install", event => {
@@ -100,7 +100,7 @@ const NOTIF_DB = "ose-notifs";
 let EN = null, LOC = "fr-FR";
 function Tx(s, v){ const t = EN && EN.get(s); if(t) s = t; return v ? s.replace(/\{(\w+)\}/g, (m, k) => k in v ? v[k] : m) : s; }
 function langValider(o){
-  const m = new Map(), vars = s => (s.match(/\{\w+\}/g) || []).sort().join();
+  const m = new Map(), vars = s => [...new Set(s.match(/\{\w+\}/g) || [])].sort().join(); // mêmes variables (sans compter les répétitions)
   if(!o || typeof o !== "object" || Array.isArray(o)) return m;
   for(const [k, v] of Object.entries(o)){
     if(m.size >= 5000) break;
