@@ -245,13 +245,13 @@ if(typeof document!=="undefined" && document.addEventListener) document.addEvent
   const b=e.target && e.target.closest && e.target.closest("[data-scan]"); if(!b) return;
   need("scanner").then(()=>ouvrirScanner(b), ()=>toast(Tx("Le lecteur n'a pas pu se charger. Vérifie ta connexion, puis réessaie.")));
 });
-function topHTML(onHistory){
+function topHTML(onHistory, retour=""){ // retour : adresse de la pastille « Retour », dans la ligne des boutons (Mes invitations, tableau d'un groupe)
   const n = onHistory ? 0 : loadHistory().length + loadRecues().length;
   const accueil = !onHistory && S.step==="home"; // Praline endormie contre le « ? » (place réservée, décorative)
   return `<header class="top${accueil ? " top-home" : ""}">
       ${accueil ? `<div class="top-logo">${logoHTML(seasonToday(), S.anim!=="0")}<span class="mc-logo" aria-hidden="true"></span></div>` : logoHTML(seasonToday(), S.anim!=="0")}
       <div class="top-actions">
-        <button type="button" class="snd-inline" id="snd" aria-pressed="${Sound.on}" aria-label="${Sound.on?Tx("Couper le son"):Tx("Activer le son")}">${Sound.on?"🔊":"🔇"}</button>
+        ${retour ? retourHTML({href:retour, fixe:false}) : ""}<button type="button" class="snd-inline" id="snd" aria-pressed="${Sound.on}" aria-label="${Sound.on?Tx("Couper le son"):Tx("Activer le son")}">${Sound.on?"🔊":"🔇"}</button>
         ${!onHistory && S.step==="home" ? scanBtnHTML("snd-inline scan-btn") : ""}
         ${onHistory ? "" : `<a class="hist-btn" href="#mes-invitations">${Tx("Mes invitations")}<span class="badge ${n?"":"hidden"}" id="histBadge">${n}</span></a>`}
         <span id="installSlot"><small>${Tx("Gratuit, sans compte")}</small></span>
@@ -266,17 +266,16 @@ function renderCreator(){
   document.title = SITE_TITLE;
   const n=S.step;
   $("#app").innerHTML = `
-  <div class="wrap">
+  <div class="wrap">${n===1 ? retourHTML({id:"back"}) : ""}
     ${topHTML(false)}
     ${n==="home" ? homeHTML() : `
     <form class="panel" id="form" novalidate>
-      ${n===1 ? `<button type="button" class="back-top" id="back">${Tx("Retour")}</button>` : ""}
       <div class="progress" aria-hidden="true">${STEP_TITLES.map((_,i)=>`<i class="${i<n?"on":""}"></i>`).join("")}</div>
       <p class="stepnum">${Tx("Étape {n} sur {total} · {titre}", {n, total:STEP_TITLES.length, titre:Tx(STEP_TITLES[n-1])})}</p>
       ${screenHTML()}
       <p class="error ${S.err && !S.errSec ? "" : "hidden"}" id="err" role="alert">${esc(S.errSec ? "" : S.err)}</p>
       ${n===1 ? "" : `<div class="nav">
-        <button type="button" class="btn ghost" id="back">${Tx("Retour")}</button>
+        <button type="button" class="btn" id="back">${Tx("Retour")}</button>
         ${n===2||n===3 ? `<button type="submit" class="btn primary">${n===3 ? Tx("Voir l'aperçu") : Tx("Continuer")}</button>` : ""}
       </div>`}
     </form>`}
@@ -1676,7 +1675,7 @@ function startRebours(){
   $$(".hist-rebours").forEach(suivre);
   if(!visibles.size && !reboursVus) return;
   reboursTimer=setInterval(()=>{
-    if(location.hash!=="#mes-invitations"){ clearInterval(reboursTimer); reboursVus?.disconnect(); return; }
+    if(location.hash!=="#mes-invitations" && !RECAP_HASH.test(location.hash)){ clearInterval(reboursTimer); reboursVus?.disconnect(); return; }
     if(document.hidden) return;
     const now=new Date();
     for(const c of [...visibles]){
@@ -1840,9 +1839,8 @@ function renderHistory(){
   const tab=(id, label, n)=>`<button type="button" role="tab" id="tab-${id}" data-tab="${id}" aria-controls="histPanel" aria-selected="${histTab===id}" tabindex="${histTab===id?0:-1}">${label}<span class="tab-n">${n}</span></button>`;
   $("#app").innerHTML = `
   <div class="wrap">
-    ${topHTML(true)}
+    ${topHTML(true, "#")}
     <section class="panel">
-      <a class="back" href="#">${Tx("← Retour")}</a>
       <h2 tabindex="-1">${Tx("Mes invitations")}</h2>
       <p class="lead">${Tx("Ton historique reste uniquement sur cet appareil.")}</p>
       ${isStandalone() ? "" : `<p class="tip">${Tx("💡 Installe l'appli pour mieux conserver ton historique.")}</p>`}
@@ -1895,7 +1893,7 @@ function renderHistory(){
     if(recues){
       const it=loadRecuesBrutes().find(x=>x.id===id);
       if(!it){ renderHistory(); return; }
-      if(b.dataset.act==="open") window.open(it.link,"_blank","noopener");
+      if(b.dataset.act==="open"){ if(it.rep || it.gr) location.hash="#fiche=r-"+it.id; else location.assign(it.link); } // répondue : la carte récap ; sinon l'invitation
       if(b.dataset.act==="cal" || b.dataset.act==="gcal") agendaHist(eventRecue(it), b.dataset.act);
       if(b.dataset.act==="retirer") retirerRecue(it);
       if(b.dataset.act==="del"){
@@ -1912,7 +1910,7 @@ function renderHistory(){
       case "voir": location.hash="#groupe="+GRP_LINK.exec(hashOf(it.link))[1]; break;
       case "qr": { let ctx=null; try{ ctx=await grpImageCtx(it); }catch(err){} if(ctx) openImageSheet(b, ctx); else toast(IMG_UNAVAILABLE()); break; }
       case "copy": { const l=it.gone ? it.long : it.link; toast(await copyText(l) ? (it.gone ? Tx("Lien complet copié (le lien court a été supprimé)") : Tx("Lien copié")) : Tx("Copie impossible")); break; }
-      case "open": window.open(invLink(it),"_blank","noopener"); break;
+      case "open": location.hash="#fiche=e-"+it.id; break; // carte de suivi
       case "dup": duplicateInvitation(it); break;
       case "cal": case "gcal": try{ agendaHist(await eventEnvoyee(it), b.dataset.act); }catch(err){ toast(Tx("Impossible de relire ce lien")); } break;
       case "ok": {
@@ -2031,6 +2029,96 @@ function eventRecue(it){
   const s=rdvSlot(it, true);
   return rdvEvent(it.when[s][0], it.when[s][1], it.ag.e, it.ag.t, it.ag.l, Tx("{occasion}. Invitation reçue avec Ose Demander.", {occasion:histOcc(it)})+"\n\n"+Tx("Ton invitation : {lien}", {lien:it.link}), it.link);
 }
+/* ---------- Carte récap (« Ouvrir » dans Mes invitations) ----------
+   Reçue avec une réponse (Oui, non, peut-être) ou Envoyée : une carte aux couleurs de l'invitation, sans rejouer l'animation.
+   Reçue sans réponse : « Ouvrir » rejoue l'invitation (dans le même onglet), la personne ne l'a pas terminée.
+   La question, le message et les détails viennent du lien relu ici (lien complet : sur l'appareil ; lien court : relu en ligne,
+   comme à l'ouverture) ; hors connexion ou lien expiré, la carte montre ce que l'historique garde. Les surprises restent cachées,
+   le message caché jusqu'au Oui ne se montre qu'après un Oui. « Revoir l'animation » : revisionnage en lecture seule (REVOIR). */
+let recapJob=0;
+async function recapLire(link){
+  const h=hashOf(link), mi=h.match(/^#i=(.+)$/), ms=h.match(GRP_HASH) || h.match(SHORT_HASH);
+  const code = mi ? mi[1] : ms ? await readShort(ms[1], ms[2]) : "";
+  if(!code) return null;
+  const d=await decodeData(code); // sanitize, comme à l'ouverture
+  if(d.gp && !GRP_HASH.test(h)) delete d.gp;
+  return d;
+}
+const recapDate = iso => new Date(iso).toLocaleDateString(langLocale(), {day:"numeric", month:"long", year:"numeric"});
+// [état, titre, sous-titre] ; état : o (oui), n (non), p (peut-être), a (en attente)
+function recapStatut(it, rec){
+  if(rec){
+    const r=it.gr || it.rep, quand=it.repAt ? Tx("Réponse donnée le {date}", {date:esc(recapDate(it.repAt))}) : "";
+    return r==="o" ? ["o", Tx("Tu as accepté 🎉"), quand] : r==="p" ? ["p", Tx("Tu as répondu peut-être"), quand] : ["n", Tx("Tu as refusé"), quand];
+  }
+  if(it.rep) return [it.rep, it.rep==="o" ? Tx("Acceptée 🎉") : Tx("Refusée"), Tx("Réponse reçue le {date}", {date:esc(recapDate(it.repAt))})];
+  if(it.ok) return ["o", Tx("Acceptée 🎉"), Tx("Notée comme acceptée le {date}", {date:esc(recapDate(it.ok))})];
+  return ["a", Tx("En attente de réponse"), it.nid ? Tx("🔔 Notification activée sur cet appareil") : ""];
+}
+function recapDetails(it, rec, d){
+  const s=rdvSlot(it, rec);
+  let h=`<div class="d-row"><small>${Tx("Quand")}</small><strong>${esc(s!==null ? rdvQuand(it, s) : histWhen(it))}</strong>${d && !d.sl && d.en ? `<small>${Tx("Jusque vers {heure}", {heure:esc(frTime(d.en))})}</small>` : ""}</div>`;
+  if(!d) return h + (it.ag && it.ag.l ? `<div class="d-row"><small>${Tx("Où")}</small><strong>${esc(it.ag.l)}</strong></div>` : "");
+  if(d.p){
+    if(d.me) h+=`<div class="d-row"><small>${Tx("Point de départ")}</small><strong>${esc(d.me)}</strong></div>`;
+    if(d.br) h+=`<div class="d-row"><small>${Tx("À prévoir")}</small><strong>${esc(d.br)}</strong></div>`;
+    return h + `<div class="d-row"><small>${Tx("Le programme")}</small><ol class="timeline">${d.p.map(stepHTML).join("")}</ol></div>`;
+  }
+  h+=rowHTML("a"); if(d.l) h+=rowHTML("l");
+  if(d.dt) h+=`<div class="d-row"><small>${Tx("Détails")}</small><strong>${esc(d.dt)}</strong></div>`;
+  return h;
+}
+async function renderRecap(kind, id){
+  const rec=kind==="r", it=(rec ? loadRecuesBrutes() : loadHistory()).find(x=>x.id===id), h=location.hash, job=++recapJob;
+  if(!it || (!rec && it.orga)){ location.replace("#mes-invitations"); return; }
+  if(rec && !it.rep && !it.gr){ location.replace(it.link); return; } // pas encore de réponse : l'invitation elle-même
+  GRP=null; yesDone=false; refused=false; clearInterval(countTimer); clearTimeout(revStart); revQueue=[];
+  document.title=SITE_TITLE;
+  setTheme(it.th || OCC[it.occ]?.theme || "base", "n", it.ac || "", true);
+  $("#app").innerHTML=`${retourHTML({href:"#mes-invitations"})}<main class="inv recap-carte"><p class="lead" role="status" style="text-align:center">${Tx("Ouverture de l'invitation…")}</p></main>`;
+  let d=null; try{ d=await recapLire(rec ? it.link : invLink(it)); }catch(e){}
+  if(job!==recapJob || location.hash!==h) return; // autre écran entre-temps
+  D=d;
+  if(d){ setTheme(d.th || "base", invAnim(), d.ac, true); revShown=new Set(revealPlan(d, Date.now(), "0").shown); }
+  const [etat, titre, sous]=recapStatut(it, rec), r=rec ? (it.gr || it.rep) : "", s=rdvSlot(it, rec);
+  const enAttente = !rec && etat==="a", msg = d && d.m && (!d.mh || !rec || r==="o");
+  $("#app").innerHTML=`${retourHTML({href:"#mes-invitations"})}
+  <main class="inv recap-carte">
+    ${d ? sceneSignHTML() : ""}
+    <div class="ticket pop-in">
+      <div class="stub"><div>${Tx("De")}<b>${esc(it.from)}</b></div><div style="text-align:right">${Tx("Pour")}<b>${esc(it.to)}</b></div></div>
+      <div class="perf" aria-hidden="true"></div>
+      <div class="main">
+        <p class="occ">${esc(d ? invOccLabel() || histOcc(it) : histOcc(it))}</p>
+        <h1 class="question recap-titre${etat==="o" ? " recap-o" : ""}" tabindex="-1">${titre}</h1>
+        ${sous ? `<p class="recap-sous">${sous}</p>` : ""}
+        ${d ? `<p class="shared-q">${Tx("«&nbsp;{texte}&nbsp;»", {texte:esc(phr(d.q))})}</p>` : ""}
+        ${msg ? `<p class="handnote">${esc(phr(d.m))}</p>` : ""}
+        ${d ? signHTML() : ""}
+        <div class="details">${recapDetails(it, rec, d)}</div>
+        ${s!==null ? reboursHTML(it, s) + (rdvPasse(it, s) ? "" : `<div class="recap-acts">${agendaBtns()}</div>`) : ""}
+        ${d ? "" : `<p class="cal-note">${Tx("Le détail de l'invitation n'a pas pu être relu (connexion ou lien expiré) : voici ce que ton historique garde.")}</p>`}
+        <div class="after-actions">
+          ${enAttente ? `<button type="button" class="btn primary" data-recap="copy">${Tx("Copier le lien")}</button>` : ""}
+          <button type="button" class="linkbtn recap-revoir" data-recap="revoir">${Tx("Revoir l'animation")}</button>
+        </div>
+      </div>
+    </div>
+  </main>`;
+  $(".recap-carte").addEventListener("click", async e=>{
+    const b=e.target.closest("[data-recap],[data-act]"); if(!b) return;
+    const q=b.dataset.recap || b.dataset.act;
+    if(q==="copy"){ const l=it.gone ? it.long : it.link; toast(await copyText(l) ? (it.gone ? Tx("Lien complet copié (le lien court a été supprimé)") : Tx("Lien copié")) : Tx("Copie impossible")); }
+    if(q==="revoir"){ // même lien, rejoué en lecture seule : la demande est gardée pour cet onglet (index.html, revoirLire)
+      const lien = rec ? it.link : invLink(it);
+      revoirDemande={h:hashOf(lien), r:h}; try{ sessionStorage.setItem(REVOIR_KEY, JSON.stringify(revoirDemande)); }catch(err){}
+      location.assign(lien);
+    }
+    if(q==="cal" || q==="gcal") try{ agendaHist(rec ? eventRecue(it) : await eventEnvoyee(it), q); }catch(err){ toast(Tx("Impossible de relire ce lien")); }
+  });
+  startRebours();
+  focusScreen(".recap-carte .question");
+}
 function agendaHist(ev, quoi){
   if(quoi==="gcal"){ window.open(googleCalUrl(ev),"_blank","noopener"); return; }
   saveFile("rendez-vous.ics", icsText([ev]), "text/calendar");
@@ -2107,4 +2195,4 @@ async function importHistory(file){
   toast(msg);
 }
 
-oseLoaded("creer", "92309cacdd");
+oseLoaded("creer", "d2c9b2158d");

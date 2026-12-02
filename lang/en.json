@@ -556,7 +556,6 @@
   "Précédente": "Previous",
   "Suivante": "Next",
   "Mes invitations — Ose Demander": "My invitations — Ose Demander",
-  "← Retour": "← Back",
   "Ton historique reste uniquement sur cet appareil.": "Your history stays on this device only.",
   "💡 Installe l'appli pour mieux conserver ton historique.": "💡 Install the app to keep your history safer.",
   "Envoyées": "Sent",
@@ -1092,5 +1091,15 @@
   "«&nbsp;{texte}&nbsp;»": "“{texte}”",
   "Ajoute l'indicatif du pays devant ton numéro (par exemple +44 ou +1), sans le 0 du début.": "Add your country code before your number (e.g. +44 or +1), without the leading 0.",
   "Scanne-moi": "Scan me",
-  "_v": "3995982065"
+  "_v": "9dadf92c73",
+  "Revisionnage : rien n'est envoyé ni enregistré.": "Replay: nothing is sent or saved.",
+  "Réponse donnée le {date}": "Answered on {date}",
+  "Tu as accepté 🎉": "You said yes 🎉",
+  "Tu as répondu peut-être": "You said maybe",
+  "Tu as refusé": "You said no",
+  "Réponse reçue le {date}": "Answer received on {date}",
+  "Notée comme acceptée le {date}": "Marked as accepted on {date}",
+  "En attente de réponse": "Waiting for an answer",
+  "Le détail de l'invitation n'a pas pu être relu (connexion ou lien expiré) : voici ce que ton historique garde.": "The invitation's details couldn't be loaded (no connection or expired link). Here's what your history keeps.",
+  "Revoir l'animation": "Replay the animation"
 }
