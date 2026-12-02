@@ -124,7 +124,7 @@
   "Pour": "To",
   "Invitation créée avec Ose Demander.": "Invitation made with Ose Demander.",
   "Crée la tienne": "Make your own",
-  "Signaler un abus": "Report abuse",
+  "Signaler un abus": "Report abuse (in French)",
   "Répondre non": "Say no",
   "Ta réponse": "Your answer",
   "(modifiable avant l'envoi)": "(you can edit it before sending)",
@@ -249,9 +249,9 @@
   "Créer une invitation": "Create an invitation",
   "Idées": "Ideas",
   "Informations": "Information",
-  "Mentions légales": "Legal notice",
-  "Confidentialité": "Privacy",
-  "Supprimer mes données": "Delete my data",
+  "Mentions légales": "Legal notice (in French)",
+  "Confidentialité": "Privacy (in French)",
+  "Supprimer mes données": "Delete my data (in French)",
   "Contact": "Contact",
   "Scanner une invitation": "Scan an invitation",
   "Le lecteur n'a pas pu se charger. Vérifie ta connexion, puis réessaie.": "The scanner couldn't load. Check your connection, then try again.",
@@ -571,7 +571,7 @@
   "Tout effacer": "Clear all",
   "L'export crée un fichier .json à garder pour toi : il contient tes liens, donc tes invitations envoyées et reçues, et de quoi supprimer tes liens courts. Pratique pour changer de téléphone ou passer du navigateur à l'appli.": "Exporting creates a .json file to keep for yourself: it holds your links, so your sent and received invitations, and what you need to delete your short links. Handy for switching phones or moving from the browser to the app.",
   "Rien n'est envoyé en ligne : l'historique est enregistré dans ce navigateur.": "Nothing is sent online: your history is saved in this browser.",
-  "En savoir plus": "Learn more",
+  "En savoir plus": "Learn more (in French)",
   "Invitation retirée de l'historique": "Invitation removed from history",
   "Impossible de modifier l'historique sur cet appareil": "Couldn't update the history on this device",
   "Lien complet copié (le lien court a été supprimé)": "Full link copied (the short link was deleted)",
@@ -1091,5 +1091,6 @@
   "et": "and",
   "«&nbsp;{texte}&nbsp;»": "“{texte}”",
   "Ajoute l'indicatif du pays devant ton numéro (par exemple +44 ou +1), sans le 0 du début.": "Add your country code before your number (e.g. +44 or +1), without the leading 0.",
-  "_v": "26436c537e"
+  "Scanne-moi": "Scan me",
+  "_v": "f03ac1a540"
 }

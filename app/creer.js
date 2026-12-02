@@ -1215,8 +1215,9 @@ async function drawEnvelope(x, o, col, X, Y, W, rot=0){
 /* Texte manuscrit (Caveat) sur une ou deux lignes équilibrées ; renvoie la hauteur */
 function handText(x, txt, cx, y, maxW, px, color, centre=false, maxL=2){ // centre : y est le milieu du bloc, sinon la première ligne
   x.fillStyle=color; x.textAlign="center"; x.textBaseline="middle";
-  let lines; // prénom long : le texte rapetisse jusqu'à tenir sur maxL lignes
-  for(;;){ x.font=`700 ${px}px "Caveat", "Comic Sans MS", cursive`; lines=wrapText(x, txt, maxW); if(lines.length<=maxL || px<=36) break; px=Math.round(px*.9); }
+  let lines; // prénom long : le texte rapetisse jusqu'à tenir sur maxL lignes, chacune dans la largeur (un mot trop long ne se coupe pas)
+  for(;;){ x.font=`700 ${px}px "Caveat", "Comic Sans MS", cursive`; lines=wrapText(x, txt, maxW);
+    if((lines.length<=maxL && lines.every(l=>x.measureText(l).width<=maxW)) || px<=36) break; px=Math.round(px*.9); }
   const lh=px*1.02, y0=centre ? y-(lines.length-1)*lh/2 : y;
   lines.forEach((l, i)=>x.fillText(l, cx, y0+i*lh)); return lines.length*lh;
 }
@@ -1232,7 +1233,7 @@ function ticket(x, X, Y, W, H, stub, col){
   x.save(); x.translate(X+W/2, Y+H/2); x.rotate(.05); x.fillStyle=col.accent; rrect(x, -W/2-18, -H/2-14, W+36, H+28, 40); x.fill(); x.restore(); // carte penchée derrière
   paperCard(x, X, Y, W, H, 40, col);
   const py=Y+stub;
-  x.fillStyle=col.ink; x.font=`700 ${Math.round(stub*.52)}px "Caveat", "Comic Sans MS", cursive`; x.textAlign="center"; x.textBaseline="middle"; x.fillText("Scanne-moi", X+W/2, Y+stub/2+4);
+  x.fillStyle=col.ink; x.font=`700 ${Math.round(stub*.52)}px "Caveat", "Comic Sans MS", cursive`; x.textAlign="center"; x.textBaseline="middle"; x.fillText(Tx("Scanne-moi"), X+W/2, Y+stub/2+4);
   x.strokeStyle=col.line; x.lineWidth=6; x.setLineDash([18, 16]); x.beginPath(); x.moveTo(X+56, py); x.lineTo(X+W-56, py); x.stroke(); x.setLineDash([]);
   for(const ex of [X, X+W]){ // encoches (couleur du fond, cernées d'encre côté billet)
     x.fillStyle=col.bg; x.beginPath(); x.arc(ex, py, 30, 0, 6.29); x.fill();
@@ -2103,4 +2104,4 @@ async function importHistory(file){
   toast(msg);
 }
 
-oseLoaded("creer", "f591ba013c");
+oseLoaded("creer", "3d39fc6a5b");
