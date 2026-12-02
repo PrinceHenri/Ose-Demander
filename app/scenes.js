@@ -637,7 +637,7 @@ const FIL = {
     <path d="M136 270v-70h128v70M136 200q16 14 32 0t32 0 32 0 32 0M156 200v-38h88v38M156 162q11 10 22 0t22 0 22 0 22 0M180 162v-22M200 162v-26M220 162v-22M180 132q-5-6 0-12 5 6 0 12zM200 128q-5-6 0-12 5 6 0 12zM220 132q-5-6 0-12 5 6 0 12zM112 272h176"/><path class="ft" d="M156 162h88v38h-88z"/>
     <ellipse cx="66" cy="160" rx="26" ry="32"/><ellipse class="ft" cx="66" cy="160" rx="26" ry="32"/><path d="M66 192l-4 6h8zM66 198q-14 30 6 74"/><ellipse cx="336" cy="146" rx="24" ry="30"/><path d="M336 176l-4 6h8zM336 182q14 34-6 90"/>`,
   // Être mon témoin : deux alliances (un diamant), un nœud papillon, des étincelles
-  temoin: `<circle cx="180" cy="196" r="34"/><circle cx="220" cy="196" r="34"/><path d="M168 150h24l-12 12zM168 150l6-8h12l6 8"/><path class="ft" d="M168 150h24l-12 12z"/>
+  temoin: `<circle cx="180" cy="196" r="34"/><circle cx="220" cy="196" r="34"/><path d="M168 150h24l-12 12zM168 150l6-8h12l6 8M208 150h24l-12 12zM208 150l6-8h12l6 8"/><path class="ft" d="M168 150h24l-12 12zM208 150h24l-12 12z"/>
     <path d="M80 70v40l44-20zM168 70v40l-44-20zM116 82h16v16h-16z"/><path class="ft" d="M80 70v40l44-20zM168 70v40l-44-20z"/>
     <path d="M300 80v20M290 90h20M330 140v12M324 146h12M260 50v12M254 56h12M60 266h280"/>`,
   // Enterrement de vie de célibataire : une bouteille dont le bouchon saute, des lunettes en cœur, un disque
@@ -691,4 +691,4 @@ const FIL = {
 const FIL_A = {base:.19, amour:.19, maman:.2, papa:.195, amis:.2, fete:.2, mystere:.135, halloween:.18, noel:.14, reveillon:.15, galette:.205, valentin:.19, paques:.215, meres:.2, peres:.2, musique:.205, date:.195, monanniv:.19, annivfam:.195, temoin:.195, fetesurprise:.2, annivamour:.195, couple:.19, weekend:.2, dinerspecial:.2, nouvelle:.195, parrain:.2, babyshower:.205, repasfam:.2, evc:.2, cremaillere:.2, soiree:.2, voyage:.2, journeesurprise:.19, voyagesurprise:.195};
 for(const [k, v] of Object.entries(FIL)) if(SCENES[k]){ SCENES[k].fil = v; SCENES[k].fa = FIL_A[k]; }
 for(const sc of Object.values(SCENES)){ sc.sign=sepText(sc.sign); sc.wall=sepText(sc.wall); }
-oseLoaded("scenes", "ccbe65a613");
+oseLoaded("scenes", "58f19c207f");
