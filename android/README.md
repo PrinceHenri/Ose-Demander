@@ -51,6 +51,7 @@ La petite icône de la barre d'état vient de `monochromeIconUrl` (`icons/monoch
 
 - Icône : `fiche/icone-512.png` (512 × 512, PNG 32 bits).
 - Bannière : `fiche/banniere-1024x500.png` (1 024 × 500, sans transparence).
+- Nom de la fiche française : `fiche/play-store-fr.md` (« Ose Demander : Invitations »).
 - Fiche en anglais (en-US) : textes prêts à coller dans `fiche/play-store-en.md` (nom, descriptions, nouveautés, captures) ; même icône et même bannière.
 - Règles de confidentialité : https://osedemander.fr/mentions-legales.html#confidentialite
 - Captures d'écran de téléphone (2 à 8, format portrait 1080 × 1920 conseillé) :

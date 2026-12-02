@@ -2399,7 +2399,7 @@ await test("Clé de signature : hors du dépôt, chemin relatif sans nom d'utili
   for(const r of ["*.keystore", "*.jks", "*.p12", "*.apk", "*.aab", "/android/*", "!/android/twa-manifest.json"]) assert.ok(gi.split("\n").includes(r), `.gitignore : ${r}`);
   const suivis = execFileSync("git", ["ls-files"], { cwd: RACINE, encoding: "utf8" }).split("\n");
   assert.ok(!suivis.some(f => /\.(keystore|jks|p12|pfx|apk|aab|idsig)$/i.test(f)), "aucune clé ni appli compilée suivie par Git");
-  assert.deepEqual(suivis.filter(f => f.startsWith("android/")).sort(), ["android/README.md", "android/fiche/banniere-1024x500.png", "android/fiche/icone-512.png", "android/twa-manifest.json"].filter(f => suivis.includes(f)).sort());
+  assert.deepEqual(suivis.filter(f => f.startsWith("android/")).sort(), ["android/README.md", "android/fiche/banniere-1024x500.png", "android/fiche/icone-512.png", "android/fiche/play-store-en.md", "android/fiche/play-store-fr.md", "android/twa-manifest.json"].filter(f => suivis.includes(f)).sort());
 });
 await test("Site : .well-known publié par GitHub Pages (_config.yml), projet Android exclu", () => {
   const c = lireFichier("_config.yml");
@@ -6130,6 +6130,10 @@ titre("75. Manifeste et fiche Play Store en anglais");
     assert.ok(complete.includes("“My invitations”") && EN_JSON["Mes invitations"] === "My invitations");
     assert.ok(complete.includes("nothing is ever stored online unencrypted") && !/never stores|no server/i.test(complete));
     assert.ok(md.includes("https://osedemander.fr/en/legal/#confidentialite") && md.includes("https://osedemander.fr/en/delete-my-data/"));
+    const fr = lireFichier("android/fiche/play-store-fr.md").replace(/\r\n/g, "\n"), i = fr.indexOf("<!-- nom -->\n") + 13, j = fr.indexOf("\n<!-- /nom -->");
+    const nomFr = fr.slice(i, j);
+    assert.equal(nomFr, "Ose Demander : Invitations", "nom français de la fiche");
+    assert.ok(nomFr.length <= 30 && !/gratuit|\p{Extended_Pictographic}/iu.test(nomFr));
   });
 }
 
