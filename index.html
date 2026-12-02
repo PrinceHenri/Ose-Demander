@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-NSYZ6ziZ5NSCwTvDmaAMHzRn5nEj1vxmTpCIJ/DEHdo=' 'sha256-z4M0pkaTzrRJ7zgeDWne+Akz25wdRlpczUwQr3J2nck='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://ose-liens.osedemander.workers.dev; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-sNJeHhHBdk5vZpdMCXnUe7p5hg61W0C+tBZePWVKVCM=' 'sha256-z4M0pkaTzrRJ7zgeDWne+Akz25wdRlpczUwQr3J2nck='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://ose-liens.osedemander.workers.dev; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title>Ose Demander — crée une invitation à laquelle on ne dit pas non</title>
@@ -3361,7 +3361,7 @@ function startCountdowns(delay=0){
 /* ---------- Décor animé + explosions (selon le thème) ---------- */
 const DECOR = {
   base:   {shape:"q",        move:"rise",    cols:["#E83F86","#1F1546","#A893EE"], react:"fall",  burst:["q","confetti"]},
-  accueil:{shape:"q",        move:"rise",    cols:["#F2C14E","#5CCBA8","#FF9EBE"], react:"fall",  burst:["q","confetti"], trait:1, zones:1, alpha:[.8,1]},
+  accueil:{shape:"q",        move:"rise",    cols:["#F2C14E","#5CCBA8","#FF9EBE"], react:"fall",  burst:["q","confetti"], trait:1, zones:1, tel:30, alpha:[.8,1]},
   amour:  {shape:"heart",    move:"rise",    cols:["#D9245F","#F06A93","#F7A1BB"], react:"break"},
   maman:  {shape:"petal",    move:"fall",    cols:["#E0592F","#F2A33A","#F4B6A0"], react:"gust"},
   papa:   {shape:"star5",    move:"drift",   cols:["#D99A1E","#14254A","#7C93C3"], react:"fall"},
@@ -3462,7 +3462,7 @@ const Decor = (() => {
     return p;
   }
   // Nombre d'éléments : Normales 18 (téléphone) ou 26 (ordinateur), Discrètes 10
-  function populate(){ const e=eff(); const n=e==="0"?0:e==="d"?10:(W<600?18:26); P=Array.from({length:n},()=>make(true)); }
+  function populate(){ const e=eff(); const n=e==="0"?0:e==="d"?10:(W<600?cfg().tel||18:26); P=Array.from({length:n},()=>make(true)); }
 
   // « ? » dessiné une fois par couleur dans une petite image, puis collé à la bonne taille (bien plus rapide que du texte)
   const Q_BOX=64, Q_FONT=52, qSprites=new Map();

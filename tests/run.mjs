@@ -6424,6 +6424,7 @@ titre("79. Fond de l'accueil et des écrans de création en Lilas");
   await test("Canvas Decor : les « ? » de l'accueil passent au trait et s'effacent près des zones ; la personne invitée en Lilas ne change pas", () => {
     const D = PAGE.lire("DECOR");
     assert.ok(D.accueil.trait && D.accueil.zones && D.accueil.move === D.base.move && D.accueil.shape === D.base.shape, "mêmes « ? » qui montent, au trait");
+    assert.ok(D.accueil.tel === 30 && !D.base.tel && ix.includes("(W<600?cfg().tel||18:26)"), "téléphone : 30 « ? » sur l'accueil et la création (cartes pleine largeur), 18 ailleurs (invitation reçue inchangée)");
     assert.deepEqual(D.base.cols, ["#E83F86", "#1F1546", "#A893EE"], "Lilas de la personne invitée inchangé");
     assert.ok(ix.includes('Decor.set(scene==="home" || scene==="calme" ? "accueil" : id||"base", lv);'), "accueil et écrans en Lilas seulement");
     assert.ok(ix.includes("if(Z.length){ a*=zoneFade(p); if(a<.01) continue; }"), "jamais dessiné sur une zone");
