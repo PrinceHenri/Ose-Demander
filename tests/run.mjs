@@ -6339,7 +6339,7 @@ titre("78. Filigranes des cartes");
     assert.ok(/\.panel\[data-fil\]\[style\],\.main\[data-fil\]\[style\]\{background-image:var\(--fil\)/.test(ix), "image de fond");
     assert.ok(ix.includes('for(const el of document.querySelectorAll("[data-fil]:not([style])"))'), "posé à l'arrivée des scènes");
     const env = ix.match(/\[data-theme="noel"\] \.envelope\{--ink:(#[0-9A-F]{6});--surface:(#[0-9A-F]{6})\}/);
-    assert.ok(env && cr.includes(`if(th==="noel") col={...col, ink:"${env[1]}", surface:"${env[2]}"};`), "enveloppe de Noël identique dans la page et dans les images");
+    assert.ok(env && cr.includes(`const NOEL_TRAIT="${env[1]}", NOEL_PAPIER="${env[2]}";`) && cr.includes('if(th==="noel") col={...col, ink:NOEL_TRAIT, surface:NOEL_PAPIER};') && cr.includes('trait:th==="noel" ? NOEL_TRAIT : t.i'), "enveloppe de Noël identique dans la page et dans les images");
     const u = PAGE.lire("filURL");
     assert.equal(typeof u, "function");
   });

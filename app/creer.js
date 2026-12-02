@@ -1099,14 +1099,16 @@ function noteImageLink(sh){
   if(it){ it.img=sh.link; it.imgJeton=sh.jeton; storeHistory(list); }
 }
 /* Couleurs du thème (et de l'accent choisi) pour le dessin ; le QR code est toujours foncé sur blanc */
+/* Noël (thème sombre) : contours et ombres des dessins en vert très foncé (pas de double contour crème), comme [data-theme="noel"] .envelope dans index.html */
+const NOEL_TRAIT="#0B2A1D", NOEL_PAPIER="#FFF4E6";
 function imageColors(th, ac){
   const t=THEMES.find(x=>x.id===th)||THEMES[0], v=ac ? accentVars(th, ac) : null, a=v ? v.accent : t.a;
-  return {bg:t.c, surface:t.s||"#FFFFFF", ink:t.i, accent:a, seal:readable(a, [t.i], 3), mark:envMark(a), hi:envHi(a), qr:contrast(t.i, "#FFFFFF")>=7 ? t.i : "#1F1546"};
+  return {bg:t.c, surface:t.s||"#FFFFFF", ink:t.i, accent:a, seal:readable(a, [t.i], 3), mark:envMark(a), hi:envHi(a), qr:contrast(t.i, "#FFFFFF")>=7 ? t.i : "#1F1546", trait:th==="noel" ? NOEL_TRAIT : t.i};
 }
 /* L'enveloppe de l'invitation (mêmes formes que renderEnvelope, décor de l'occasion ou motifs du thème compris), en SVG autonome aux couleurs résolues */
 function envelopeSVG(col, occ, shape, th){
   // Noël (thème sombre) : enveloppe cernée de vert très foncé, lettre crème, comme [data-theme="noel"] .envelope dans index.html
-  if(th==="noel") col={...col, ink:"#0B2A1D", surface:"#FFF4E6"};
+  if(th==="noel") col={...col, ink:NOEL_TRAIT, surface:NOEL_PAPIER};
   const deco=envDecoOcc(occ, th);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -6 320 222" width="640" height="444">
     <style>.o{stroke:${col.ink};stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.ed-ink{fill:none;stroke:${col.ink};stroke-linecap:round}
@@ -1185,9 +1187,9 @@ function sprinkle(x, th, w, h, avoid, n, seed, big=1){
 function rrect(x, X, Y, W, H, r){ x.beginPath(); x.moveTo(X+r, Y); x.arcTo(X+W, Y, X+W, Y+H, r); x.arcTo(X+W, Y+H, X, Y+H, r); x.arcTo(X, Y+H, X, Y, r); x.arcTo(X, Y, X+W, Y, r); x.closePath(); }
 /* Carte en papier : ombre décalée à l'encre, fond, contour (la signature du site) */
 function paperCard(x, X, Y, W, H, r, col, fill=col.surface, sh=16){
-  x.fillStyle=col.ink; rrect(x, X+sh, Y+sh, W, H, r); x.fill();
+  x.fillStyle=col.trait||col.ink; rrect(x, X+sh, Y+sh, W, H, r); x.fill();
   x.fillStyle=fill; rrect(x, X, Y, W, H, r); x.fill();
-  x.lineWidth=6; x.strokeStyle=col.ink; rrect(x, X+3, Y+3, W-6, H-6, r-3); x.stroke();
+  x.lineWidth=6; x.strokeStyle=col.trait||col.ink; rrect(x, X+3, Y+3, W-6, H-6, r-3); x.stroke();
 }
 /* Le QR code : carte blanche (marge de 4 modules), modules foncés, petit logo central si le niveau le permet ; renvoie sa place */
 function drawQR(x, q, X, Y, side, col, logo){
@@ -1229,7 +1231,7 @@ function handText(x, txt, cx, y, maxW, px, color, centre=false, maxL=2){ // cent
 function banner(x, bx, by, bw, bh, col){
   const cut=bh*.35, path=(dx, dy)=>{ x.beginPath(); x.moveTo(bx+dx, by+dy); x.lineTo(bx+bw+dx, by+dy); x.lineTo(bx+bw-cut+dx, by+bh/2+dy); x.lineTo(bx+bw+dx, by+bh+dy);
     x.lineTo(bx+dx, by+bh+dy); x.lineTo(bx+cut+dx, by+bh/2+dy); x.closePath(); };
-  x.fillStyle=col.ink; path(12, 12); x.fill(); x.fillStyle=col.btn; path(0, 0); x.fill(); x.lineWidth=6; x.strokeStyle=col.ink; x.stroke();
+  x.fillStyle=col.trait||col.ink; path(12, 12); x.fill(); x.fillStyle=col.btn; path(0, 0); x.fill(); x.lineWidth=6; x.strokeStyle=col.trait||col.ink; x.stroke();
   return cut;
 }
 /* Le billet : carte en papier, talon (« Scanne-moi », manuscrit), perforation en pointillés et deux encoches */
@@ -1241,7 +1243,7 @@ function ticket(x, X, Y, W, H, stub, col){
   x.strokeStyle=col.line; x.lineWidth=6; x.setLineDash([18, 16]); x.beginPath(); x.moveTo(X+56, py); x.lineTo(X+W-56, py); x.stroke(); x.setLineDash([]);
   for(const ex of [X, X+W]){ // encoches (couleur du fond, cernées d'encre côté billet)
     x.fillStyle=col.bg; x.beginPath(); x.arc(ex, py, 30, 0, 6.29); x.fill();
-    x.strokeStyle=col.ink; x.lineWidth=6; x.beginPath(); x.arc(ex, py, 30, ex===X ? -1.57 : 1.57, ex===X ? 1.57 : 4.71); x.stroke();
+    x.strokeStyle=col.trait||col.ink; x.lineWidth=6; x.beginPath(); x.arc(ex, py, 30, ex===X ? -1.57 : 1.57, ex===X ? 1.57 : 4.71); x.stroke();
   }
   return py;
 }
@@ -2197,4 +2199,4 @@ async function importHistory(file){
   toast(msg);
 }
 
-oseLoaded("creer", "2a81ef9279");
+oseLoaded("creer", "0ff552304f");

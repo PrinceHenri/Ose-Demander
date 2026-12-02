@@ -62,7 +62,7 @@ async function dessiner(x, info, o, K){
   x.strokeStyle = col.line; x.lineWidth = 6; x.setLineDash([18, 16]); x.beginPath(); x.moveTo(tx + 56, py); x.lineTo(tx + tw - 56, py); x.stroke(); x.setLineDash([]);
   for(const bord of [tx, tx + tw]){
     x.fillStyle = col.bg; x.beginPath(); x.arc(bord, py, 30, 0, 6.29); x.fill();
-    x.strokeStyle = col.ink; x.lineWidth = 6; x.beginPath(); x.arc(bord, py, 30, bord === tx ? -1.57 : 1.57, bord === tx ? 1.57 : 4.71); x.stroke();
+    x.strokeStyle = col.trait || col.ink; x.lineWidth = 6; x.beginPath(); x.arc(bord, py, 30, bord === tx ? -1.57 : 1.57, bord === tx ? 1.57 : 4.71); x.stroke();
   }
   // Dans le billet : les chatons, sinon l'emoji de la famille en grand (ou une forme du décor du thème s'il ne s'affiche pas)
   const mh = ty + th - py;
@@ -166,4 +166,4 @@ function ouvrir(opener, info){
 window.Story = {ouvrir, texte, dessiner, pngPropre, prenomPossible, sansEmoji, emojiVisible};
 })();
 
-oseLoaded("story", "944253ddb4");
+oseLoaded("story", "8941d5c67a");

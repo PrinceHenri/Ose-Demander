@@ -23,6 +23,12 @@
   @font-face{font-family:"Dedicace repli";src:url("fonts/caveat.woff2") format("woff2");font-display:swap;size-adjust:135%}
   .dedicace{margin:48px 0 0;text-align:right;font-size:14px;color:#8C84AD;font-family:"Lucida Calligraphy","Lucida Handwriting","Dedicace repli",cursive}
   a{color:#1F1546}
+  .ml-haut{margin:0 0 22px}
+  .ml-retour{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px 0 12px;border:2px solid #1F1546;border-radius:999px;background:#fff;color:#1F1546;font-size:15px;font-weight:700;line-height:1;text-decoration:none;box-shadow:3px 3px 0 #1F1546;transition:transform .1s,box-shadow .1s,background-color .15s}
+  .ml-retour svg{width:18px;height:18px;flex:none;color:#C9196D}
+  .ml-retour:hover{background:#FFF3F8}
+  .ml-retour:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #1F1546}
+  .ml-retour:focus-visible{outline:3px solid #C9196D;outline-offset:3px}
   .essentiel{background:#fff;border:2px solid #1F1546;border-radius:16px;box-shadow:4px 4px 0 #1F1546;padding:2px 18px 4px;margin:0 0 16px}
   .essentiel h2{font-size:19px;margin:12px 0 4px}
   .essentiel ul{margin:0 0 10px;padding-left:20px}
@@ -44,7 +50,7 @@
 </head>
 <body>
 <main>
-  <p><a href="./">Retour à Ose Demander</a></p>
+  <p class="ml-haut"><a class="ml-retour" href="./"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.5 5.5 8 12l6.5 6.5M8.5 12H20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Retour à Ose Demander</span></a></p>
   <h1>Mentions légales</h1>
   <aside class="essentiel" aria-labelledby="essentiel">
     <h2 id="essentiel">L'essentiel</h2>
