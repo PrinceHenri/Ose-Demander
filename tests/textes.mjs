@@ -83,6 +83,7 @@ export function estTexte(s){
   if(/^[A-Z0-9_\-]+$/.test(s)) return false;
   if(/^(Ose Demander|Bricolage Grotesque|Caveat|Escape|Enter|Tab|GET|POST|PUT|DELETE|Content-Type|WhatsApp|SMS|Snapchat|Instagram|Messenger|Facebook|TikTok|Google Agenda)$/.test(s)) return false;
   if(ACCENTS.test(s)) return true;
+  if(/^[A-ZÀ-Ý][a-zà-ÿ]+-[a-zà-ÿ]+[ !?.…]*$/.test(s)) return true; // mot composé : « Scanne-moi »
   const mots = s.toLowerCase().split(/[^a-zà-ÿ]+/).filter(Boolean);
   if(/ /.test(s) && mots.some(w => MOTS.has(w) || /^(l|d|j|m|n|s|t|qu)$/.test(w))) return true;
   if(/ /.test(s) && /^[A-ZÀ-Ý][a-zà-ÿ']+ [a-zà-ÿ' ]+[.!?…]?$/.test(s)) return true;

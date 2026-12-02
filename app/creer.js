@@ -1232,7 +1232,7 @@ function ticket(x, X, Y, W, H, stub, col){
   x.save(); x.translate(X+W/2, Y+H/2); x.rotate(.05); x.fillStyle=col.accent; rrect(x, -W/2-18, -H/2-14, W+36, H+28, 40); x.fill(); x.restore(); // carte penchée derrière
   paperCard(x, X, Y, W, H, 40, col);
   const py=Y+stub;
-  x.fillStyle=col.ink; x.font=`700 ${Math.round(stub*.52)}px "Caveat", "Comic Sans MS", cursive`; x.textAlign="center"; x.textBaseline="middle"; x.fillText("Scanne-moi", X+W/2, Y+stub/2+4);
+  x.fillStyle=col.ink; x.font=`700 ${Math.round(stub*.52)}px "Caveat", "Comic Sans MS", cursive`; x.textAlign="center"; x.textBaseline="middle"; x.fillText(Tx("Scanne-moi"), X+W/2, Y+stub/2+4);
   x.strokeStyle=col.line; x.lineWidth=6; x.setLineDash([18, 16]); x.beginPath(); x.moveTo(X+56, py); x.lineTo(X+W-56, py); x.stroke(); x.setLineDash([]);
   for(const ex of [X, X+W]){ // encoches (couleur du fond, cernées d'encre côté billet)
     x.fillStyle=col.bg; x.beginPath(); x.arc(ex, py, 30, 0, 6.29); x.fill();
@@ -2103,4 +2103,4 @@ async function importHistory(file){
   toast(msg);
 }
 
-oseLoaded("creer", "f591ba013c");
+oseLoaded("creer", "b54f54a277");

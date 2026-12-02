@@ -1091,5 +1091,6 @@
   "et": "and",
   "«&nbsp;{texte}&nbsp;»": "“{texte}”",
   "Ajoute l'indicatif du pays devant ton numéro (par exemple +44 ou +1), sans le 0 du début.": "Add your country code before your number (e.g. +44 or +1), without the leading 0.",
-  "_v": "26436c537e"
+  "Scanne-moi": "Scan me",
+  "_v": "11d30e669b"
 }
