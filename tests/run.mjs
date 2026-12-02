@@ -5709,22 +5709,26 @@ titre("71. Langue (français, anglais)");
   // Anglais activé pour ces essais (sur le site, ANGLAIS_PRET reste false jusqu'à la fin de l'étape 3)
   const lang = (o = {}) => { const stockage = o.stockage || new Map(); if(!stockage.has("ose-anglais-test")) stockage.set("ose-anglais-test", "1");
     const P = chargerPage({ ...o, stockage }); P.ecrire("SEASON_TODAY", "2026-10-15"); return P; };
-  await test("Interrupteur : tant que l'anglais n'est pas ouvert à tous, français pour tout le monde (ni détection, ni proposition, ni sélecteur) ; ?lang=en / ?lang=fr pour les essais", () => {
-    const off = o => { const P = chargerPage(o); P.ecrire("SEASON_TODAY", "2026-10-15"); return P; };
-    assert.equal(PAGE.lire("ANGLAIS_PRET"), false, "à passer à true à la publication de l'étape 3");
-    assert.equal(off({ langues: ["en-US"], hash: "#i=" + REFERENCES[0].lien }).lire("LANG"), "fr", "invitation");
-    // Essais : ?lang=en active l'anglais sur cet appareil seulement, ?lang=fr revient au français
-    const st = new Map(), E = off({ search: "?lang=en", stockage: st });
-    assert.equal(E.lire("LANG"), "en", "?lang=en : anglais sur cet appareil"); assert.equal(st.get("ose-anglais-test"), "1"); assert.equal(st.get("ose-lang"), "en");
-    assert.equal(off({ stockage: st }).lire("LANG"), "en", "gardé au chargement suivant");
-    const F = off({ search: "?lang=fr", stockage: st });
-    assert.equal(F.lire("LANG"), "fr", "?lang=fr : retour au français"); assert.ok(!st.has("ose-anglais-test"), "essai terminé");
-    assert.equal(off({ langues: ["en-US"], stockage: st }).lire("LANG"), "fr", "puis plus rien d'anglais");
-    assert.equal(off({ stockage: new Map([["ose-lang", "en"]]) }).lire("LANG"), "fr", "choix ignoré");
-    const P = off({ langues: ["en-US"], stockage: new Map([["ose-demo-vu", "1"]]) }); P.lire("S").step = "home"; P.lire("renderCreator")();
+  await test("Anglais ouvert à tous (ANGLAIS_PRET) : appareil anglophone en anglais pour une invitation, proposition et sélecteur sur l'accueil, ?lang= retenu", () => {
+    const sans = o => { const P = chargerPage(o); P.ecrire("SEASON_TODAY", "2026-10-15"); return P; }; // sans la clé d'essai
+    assert.equal(PAGE.lire("ANGLAIS_PRET"), true, "étape 4 publiée");
+    assert.equal(sans({ langues: ["en-US"], hash: "#i=" + REFERENCES[0].lien }).lire("LANG"), "en", "invitation : langue de l'appareil");
+    assert.equal(sans({ langues: ["en-US"] }).lire("LANG"), "fr", "accueil sans choix : français");
+    const st = new Map(); assert.equal(sans({ search: "?lang=en", stockage: st }).lire("LANG"), "en"); assert.equal(st.get("ose-lang"), "en");
+    assert.equal(sans({ search: "?lang=fr", stockage: st }).lire("LANG"), "fr"); assert.equal(st.get("ose-lang"), "fr", "choix gardé");
+    const P = sans({ langues: ["en-US"], stockage: new Map([["ose-demo-vu", "1"]]) }); P.lire("S").step = "home"; P.lire("renderCreator")();
     const h = P.zones["#app"].innerHTML;
-    assert.ok(!h.includes("lang-suggest") && !h.includes("foot-langue"), "ni proposition ni sélecteur");
-    assert.ok(readFileSync(RACINE + "app/demo.js", "utf8").includes("function demoAccueil(langue=anglaisActif() &&"), "pas de choix dans la fenêtre de bienvenue");
+    assert.ok(h.includes("lang-suggest") && h.includes("foot-langue"), "proposition et sélecteur");
+  });
+  await test("Pages légales encore en français (avant l'étape 6) : leurs liens portent « (in French) » en anglais, rien en français", () => {
+    for(const k of ["Mentions légales", "Confidentialité", "Supprimer mes données", "Signaler un abus", "En savoir plus"]) assert.ok(/\(in French\)$/.test(EN_JSON[k]), k);
+    assert.ok(!PAGE.lire("footerHTML")({ logo: "" }).includes("French"), "français : inchangé");
+  });
+  await test("Banderole des images : un prénom long rapetisse jusqu'à tenir dans la largeur (un mot trop long ne se coupe pas)", () => {
+    let px = 0; const lignes = [];
+    const ctx = { set font(f){ px = +f.match(/(\d+)px/)[1]; }, get font(){ return ""; }, measureText: t => ({ width: [...t].length * px * .5 }), fillText: t => lignes.push([t, [...t].length * px * .5]) };
+    PAGE.lire("handText")(ctx, "Honored to accept, Maximilien-Alexandre 🎀", 540, 600, 760, 112, "#000", true);
+    assert.ok(lignes.length <= 2 && lignes.every(([, w]) => w <= 760), JSON.stringify(lignes));
   });
   // Tous les textes français écrits dans le code (chaînes et gabarits sans variable) : les clés possibles de lang/en.json
   const CONNUS = new Set();

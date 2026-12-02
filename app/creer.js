@@ -1215,8 +1215,9 @@ async function drawEnvelope(x, o, col, X, Y, W, rot=0){
 /* Texte manuscrit (Caveat) sur une ou deux lignes équilibrées ; renvoie la hauteur */
 function handText(x, txt, cx, y, maxW, px, color, centre=false, maxL=2){ // centre : y est le milieu du bloc, sinon la première ligne
   x.fillStyle=color; x.textAlign="center"; x.textBaseline="middle";
-  let lines; // prénom long : le texte rapetisse jusqu'à tenir sur maxL lignes
-  for(;;){ x.font=`700 ${px}px "Caveat", "Comic Sans MS", cursive`; lines=wrapText(x, txt, maxW); if(lines.length<=maxL || px<=36) break; px=Math.round(px*.9); }
+  let lines; // prénom long : le texte rapetisse jusqu'à tenir sur maxL lignes, chacune dans la largeur (un mot trop long ne se coupe pas)
+  for(;;){ x.font=`700 ${px}px "Caveat", "Comic Sans MS", cursive`; lines=wrapText(x, txt, maxW);
+    if((lines.length<=maxL && lines.every(l=>x.measureText(l).width<=maxW)) || px<=36) break; px=Math.round(px*.9); }
   const lh=px*1.02, y0=centre ? y-(lines.length-1)*lh/2 : y;
   lines.forEach((l, i)=>x.fillText(l, cx, y0+i*lh)); return lines.length*lh;
 }
@@ -2103,4 +2104,4 @@ async function importHistory(file){
   toast(msg);
 }
 
-oseLoaded("creer", "b54f54a277");
+oseLoaded("creer", "3d39fc6a5b");
