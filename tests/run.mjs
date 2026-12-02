@@ -2399,7 +2399,7 @@ await test("Clé de signature : hors du dépôt, chemin relatif sans nom d'utili
   for(const r of ["*.keystore", "*.jks", "*.p12", "*.apk", "*.aab", "/android/*", "!/android/twa-manifest.json"]) assert.ok(gi.split("\n").includes(r), `.gitignore : ${r}`);
   const suivis = execFileSync("git", ["ls-files"], { cwd: RACINE, encoding: "utf8" }).split("\n");
   assert.ok(!suivis.some(f => /\.(keystore|jks|p12|pfx|apk|aab|idsig)$/i.test(f)), "aucune clé ni appli compilée suivie par Git");
-  assert.deepEqual(suivis.filter(f => f.startsWith("android/")).sort(), ["android/README.md", "android/fiche/banniere-1024x500.png", "android/fiche/icone-512.png", "android/twa-manifest.json"].filter(f => suivis.includes(f)).sort());
+  assert.deepEqual(suivis.filter(f => f.startsWith("android/")).sort(), ["android/README.md", "android/fiche/banniere-1024x500.png", "android/fiche/icone-512.png", "android/fiche/play-store-en.md", "android/fiche/play-store-fr.md", "android/twa-manifest.json"].filter(f => suivis.includes(f)).sort());
 });
 await test("Site : .well-known publié par GitHub Pages (_config.yml), projet Android exclu", () => {
   const c = lireFichier("_config.yml");
@@ -6097,6 +6097,43 @@ titre("74. Pages légales en anglais");
   await test("Icône d'onglet sur chaque page publiée (plus de /favicon.ico en 404)", () => {
     const pages = ["index.html", "mentions-legales.html", "en/legal/index.html", ...Object.keys(FAB6).filter(f => f.endsWith(".html"))];
     for(const f of pages){ const h = FAB6[f] ?? lireFichier(f); assert.ok(/<link rel="icon"[^>]* href="\/?icons\/favicon-64\.png">/.test(h), f); }
+  });
+}
+
+/* =========================================================
+   75. Appli en anglais : manifeste anglais, fiche Play Store anglaise
+   ========================================================= */
+titre("75. Manifeste et fiche Play Store en anglais");
+{
+  const EN_JSON = JSON.parse(readFileSync(RACINE + "lang/en.json", "utf8"));
+  await test("Manifeste anglais : même appli (identifiant, adresses, icônes, couleurs), seules la description et la langue changent ; choisi par la page en anglais", () => {
+    const fr = JSON.parse(lireFichier("manifest.webmanifest")), en = JSON.parse(lireFichier("manifest-en.webmanifest"));
+    assert.equal(en.lang, "en"); assert.equal(fr.lang, "fr");
+    assert.deepEqual({ ...en, description: "", lang: "" }, { ...fr, description: "", lang: "" }, "même id, start_url, scope, icônes, couleurs");
+    assert.ok(en.description.length <= 132 && !/[àâçéèêîôùû]/.test(en.description) && en.description.includes("nothing is ever stored online unencrypted"));
+    const sw = lireFichier("sw.js"); assert.ok(sw.includes('"./manifest.webmanifest",') && sw.includes('"./manifest-en.webmanifest",'), "précachés");
+    assert.ok(lireFichier("index.html").includes('m.setAttribute("href", LANG==="en" ? "manifest-en.webmanifest" : "manifest.webmanifest")'), "langAppliquer");
+    const FAB7 = fabriquer();
+    assert.ok(FAB7["en/index.html"].includes('<link rel="manifest" href="/manifest-en.webmanifest">') && FAB7["invitation-saint-valentin/index.html"].includes('<link rel="manifest" href="/manifest.webmanifest">'));
+    assert.equal(TWA.webManifestUrl, SITE_URL + "manifest.webmanifest", "l'appli Android garde le manifeste français (sa fiche a ses propres textes)");
+  });
+  await test("Fiche Play Store anglaise (android/fiche/play-store-en.md) : longueurs de Google, rien d'inexact, liens anglais", () => {
+    const md = lireFichier("android/fiche/play-store-en.md").replace(/\r\n/g, "\n");
+    const bloc = n => { const i = md.indexOf(`<!-- ${n} -->\n`), j = md.indexOf(`\n<!-- /${n} -->`); assert.ok(i >= 0 && j > i, n); return md.slice(i + `<!-- ${n} -->\n`.length, j); };
+    const nom = bloc("nom"), courte = bloc("courte"), complete = bloc("complete"), nouv = bloc("nouveautes");
+    assert.ok(nom.length <= 30 && !/free|\p{Extended_Pictographic}/iu.test(nom), `nom : ${nom.length}`);
+    assert.ok(courte.length <= 80, `description courte : ${courte.length}`);
+    assert.ok(complete.length <= 4000, `description complète : ${complete.length}`);
+    assert.ok(nouv.length <= 500, `nouveautés : ${nouv.length}`);
+    for(const x of [courte, complete, nouv]) assert.ok(!/[àâçéèêîôùû«»]/.test(x), "anglais seulement");
+    assert.ok(complete.includes("Say no, for real") && EN_JSON["Répondre non, pour de vrai"] === "Say no, for real", "libellé du vrai refus identique à l'appli");
+    assert.ok(complete.includes("“My invitations”") && EN_JSON["Mes invitations"] === "My invitations");
+    assert.ok(complete.includes("nothing is ever stored online unencrypted") && !/never stores|no server/i.test(complete));
+    assert.ok(md.includes("https://osedemander.fr/en/legal/#confidentialite") && md.includes("https://osedemander.fr/en/delete-my-data/"));
+    const fr = lireFichier("android/fiche/play-store-fr.md").replace(/\r\n/g, "\n"), i = fr.indexOf("<!-- nom -->\n") + 13, j = fr.indexOf("\n<!-- /nom -->");
+    const nomFr = fr.slice(i, j);
+    assert.equal(nomFr, "Ose Demander : Invitations", "nom français de la fiche");
+    assert.ok(nomFr.length <= 30 && !/gratuit|\p{Extended_Pictographic}/iu.test(nomFr));
   });
 }
 

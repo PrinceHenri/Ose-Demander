@@ -1,12 +1,13 @@
 /* Ose Demander — service worker
    Rend le site installable et utilisable hors connexion.
    Pour publier une mise à jour importante, change simplement la version ci-dessous. */
-const VERSION = "ose-v61";
+const VERSION = "ose-v62";
 const CORE = [
   "./",
   "./index.html",
   "./mentions-legales.html",
   "./manifest.webmanifest",
+  "./manifest-en.webmanifest",
   "./fonts/bricolage-grotesque.woff2",
   "./fonts/caveat.woff2",
   "./icons/icon-192.png",
