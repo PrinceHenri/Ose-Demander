@@ -5915,6 +5915,77 @@ titre("71. Langue (français, anglais)");
   });
 }
 
+/* =========================================================
+   72. Ce qui sort de l'appareil, en anglais : image QR, story, agenda (.ics), notifications, messages de partage et de réponse
+   ========================================================= */
+titre("72. En anglais : image QR, story, agenda, notifications, partage");
+{
+  const EN_JSON = JSON.parse(readFileSync(RACINE + "lang/en.json", "utf8"));
+  const anglais = (o = {}) => { const stockage = new Map([["ose-anglais-test", "1"], ["ose-lang", "en"]]);
+    const P = chargerPage({ fichiers: ["scenes", "creer", "groupe-commun"], langues: ["en-US"], stockage, ...o }); P.ecrire("SEASON_TODAY", "2026-10-15");
+    P.ecrire("EN", P.lire("langValider")(EN_JSON)); return P; };
+  const FRANCAIS = /\b(j'ai|pour toi|pour vous|Scanne|Ta surprise|Ouvre|Rendez-vous|Touche|Invitation créée|nouvelle|réponse|J'y serai|On a rendez-vous|Crée la tienne)\b/i;
+  await test("Image QR : banderole, talon et pied en anglais (invitation et groupe) ; aucun mot français", async () => {
+    const P = anglais(), lien = "https://osedemander.fr/#s=" + lienAuHasard(22, 31) + "." + lienAuHasard(22, 32);
+    const f = fauxCanevas(); await P.lire("drawInviteImage")("story", { ...DESSIN, link: lien }, f.canvas);
+    const permis = new Set(["🎃", "Scan me", "osedemander.fr", "?"]);
+    assert.equal(f.textes.filter(t => !permis.has(t)).join(" "), "Sam, I have a question for you 💌");
+    assert.ok(f.textes.includes("Scan me"));
+    const g = fauxCanevas(); await P.lire("drawInviteImage")("carre", { ...DESSIN, to: "The crew", link: lien, groupe: true }, g.canvas);
+    assert.equal(g.textes.filter(t => !permis.has(t)).join(" ").replace(/ /g, " "), "The crew, I have a question for you all 💌");
+    assert.ok(![...f.textes, ...g.textes].some(t => FRANCAIS.test(t)), [...f.textes, ...g.textes].join(" | "));
+  });
+  await test("Image story : phrases anglaises validées pour chaque famille (jamais « I said yes »), avec ou sans prénom", () => {
+    const P = anglais(), src = readFileSync(RACINE + "app/story.js", "utf8"), w = {};
+    Function("window", "document", "THEMES", "accentVars", "oseLoaded", "DECOR", "Decor", "Tx", src)(w, { head: { insertAdjacentHTML(){} } }, P.lire("THEMES"), P.lire("accentVars"), () => {}, P.lire("DECOR"), P.lire("Decor"), P.lire("Tx"));
+    const T = (fam, o = {}) => w.Story.texte({ fam, prenom: "Alex", groupe: false, ...o }, !!o.p);
+    assert.equal(T("amour"), "It's a date 💕"); assert.equal(T("amour", { p: 1 }), "Got a date with Alex 💕");
+    assert.equal(T("noel"), "I'll be there! 🎄"); assert.equal(T("noel", { p: 1 }), "I'll be there, Alex! 🎄");
+    assert.equal(T("honneur"), "Honored to accept 🎀"); assert.equal(T("annonce", { p: 1 }), "Can't wait to find out ✨", "jamais de prénom pour Annonce");
+    assert.equal(T("surprises"), "Surprise accepted 🤫"); assert.equal(T(""), "Count me in ✨");
+    assert.equal(T("amis", { groupe: true }), "See you there! 🎉"); assert.equal(T("amis", { groupe: true, p: 1 }), "See you at Alex's! 🎉");
+    for(const f of ["amour", "noel", "reveillon", "galette", "anniv", "famille", "bebe", "paques", "amis", "musique", "halloween", "honneur", "annonce", "surprises", ""])
+      for(const p of [0, 1]) for(const groupe of [false, true]){ const t = T(f, { p, groupe }); assert.ok(!/said yes/i.test(t) && !FRANCAIS.test(t), t); }
+  });
+  await test("Agenda (.ics, Google) : titre, description et rappels de révélation en anglais, dates selon l'appareil", () => {
+    const P = anglais(), san = P.lire("sanitize"), now = Date.UTC(2026, 9, 20, 8, 30);
+    const d = san({ f: "Alex", t: "Sam", o: "date", th: "amour", q: "Ça te dit un rendez-vous avec moi ?", n: "fuit", c: "any",
+      a: { v: "r", h: "", at: "2027-11-14T18:00", e: P.lire("scramble")("Cinéma") }, l: { v: "s", h: "Prévois des baskets" }, d: "2027-11-14", h: "20:00" }); // révélation encore à venir
+    const evs = P.lire("revealEvents")(d, now, "https://osedemander.fr/#s=x");
+    assert.equal(evs[0].title, "Your surprise from Alex is revealed 🔓");
+    assert.equal(evs[0].desc, "Open your invitation to find out: https://osedemander.fr/#s=x");
+    const ics = P.lire("icsText")(evs, new Date(now));
+    assert.ok(ics.includes("SUMMARY:Your surprise from Alex is revealed 🔓") && !FRANCAIS.test(ics), ics);
+    P.ecrire("D", d); P.ecrire("chosenSlot", null); P.ecrire("remLink", "https://osedemander.fr/#s=y");
+    const ev = P.lire("calEvent")();
+    assert.equal(ev.title, "Surprise with Alex", "une activité pas encore révélée reste « Surprise »");
+    assert.ok(ev.desc.startsWith("A date. Invitation made with Ose Demander.\n\nYour invitation: "), ev.desc);
+  });
+  await test("Notifications composées par sw.js en anglais : réponse, groupe, révélation, rappel 3 h avant", () => {
+    const sw = readFileSync(RACINE + "sw.js", "utf8"), P = anglais();
+    const F = Function("self", "caches", "fetch", "indexedDB", sw + "\nreturn { frWhen, rdvTexte, grpTexte, regler: (l, m) => { LOC = l; EN = m; } };")({ addEventListener(){}, registration: {}, location: new URL("https://osedemander.fr/sw.js") }, {}, () => {}, {});
+    F.regler("en-US", P.lire("langValider")(EN_JSON));
+    const n = s => s.replace(/[  ]/g, " "), rdv = Date.UTC(2026, 10, 14, 19);
+    const r = F.rdvTexte({ titre: "Dinner with Alex", lieu: "Café de l'Exemple", rdv }, rdv - 3 * 3600e3);
+    assert.equal(r.title, "⏰ In 3 hr: Dinner with Alex"); assert.ok(/^See you at \d{1,2}:00 [AP]M, Café de l'Exemple\.$/.test(n(r.body)), r.body);
+    assert.deepEqual(F.rdvTexte(null), { title: "⏰ Your plans are coming up", body: "Tap to find it in “My invitations”." });
+    assert.deepEqual(F.grpTexte({ q: "Coming?", t: "The crew" }, 3), { title: "3 new answers to “Coming?”", body: "For The crew. Tap to see them." });
+    for(const k of ["🔓 Ta surprise est prête !", "Touche pour la découvrir.", "{prenom} a répondu oui 🎉", "{prenom} a répondu non", "Rendez-vous {quand}.", "Tu as reçu une réponse à une de tes invitations."])
+      assert.ok(EN_JSON[k], k);
+    assert.equal(n(P.lire("Tx")("Rendez-vous {quand}.", { quand: F.frWhen(["2026-11-14", "20:00"]) })), "See you Saturday, November 14 at 8:00 PM.");
+  });
+  await test("Messages de partage et de réponse en anglais (lien, groupe, Oui, refus) ; un texte libre reste tel quel", () => {
+    const P = anglais(), S = P.lire("S");
+    Object.assign(S, { to: "Sam", groupe: false }); assert.equal(P.lire("shareText")(), "Sam, I have a question for you 💌");
+    Object.assign(S, { to: "The crew", groupe: true }); assert.equal(P.lire("shareText")(), "The crew, I have a question for you all 💌");
+    const d = P.lire("sanitize")({ f: "Alex", t: "Sam", o: "date", th: "amour", q: "Une question libre ?", n: "fuit", c: "wa", ci: "06 00 00 00 01", d: "2026-11-14", h: "20:00" });
+    P.ecrire("D", d); P.ecrire("chosenSlot", null);
+    assert.equal(P.lire("replyText")().replace(/[  ]/g, " "), "Yes! ✅ Sam accepts your invitation (a date). See you Saturday, November 14 at 8:00 PM. 💌");
+    assert.equal(P.lire("refuseDefault")("non", "Alex", false), "Thanks for the invitation, Alex. My answer is no, but thank you for daring to ask 💛");
+    assert.equal(P.lire("phr")(d.q), "Une question libre ?", "texte libre jamais traduit");
+  });
+}
+
 /* ---------- Bilan ---------- */
 console.log(`\n${ko ? "❌" : "✅"} ${ok} tests réussis, ${ko} en échec (graine ${GRAINE}${ko ? ` — pour rejouer : node tests/run.mjs --graine=${GRAINE}` : ""})`);
 if(ko){ console.log(echecs.map(e => "  - " + e).join("\n")); process.exitCode = 1; }
