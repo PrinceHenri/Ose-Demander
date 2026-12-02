@@ -6313,7 +6313,7 @@ titre("78. Filigranes des cartes");
   const bloc = sc.slice(sc.indexOf("const FIL = {"), sc.indexOf("for(const [k, v] of Object.entries(FIL))"));
   const cles = [...bloc.matchAll(/^  ([a-z]+): `/gm)].map(m => m[1]);
   const ix = readFileSync(RACINE + "index.html", "utf8"), cr = readFileSync(RACINE + "app/creer.js", "utf8");
-  const alpha = Object.fromEntries([...ix.match(/const FIL_ALPHA = \{([^}]*)\}/)[1].matchAll(/(\w+):([.\d]+)/g)].map(m => [m[1], +m[2]]));
+  const FA = Object.fromEntries([...sc.match(/const FIL_A = \{([^}]*)\}/)[1].matchAll(/(\w+):([.\d]+)/g)].map(m => [m[1], +m[2]]));
   const mel = (a, b, t) => "#" + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, "0")).join("");
   await test("Chaque filigrane appartient à un thème, sans couleur écrite (encre et accent du thème seulement)", () => {
     assert.ok(cles.length >= 8, "au moins le premier lot");
@@ -6323,9 +6323,11 @@ titre("78. Filigranes des cartes");
     assert.deepEqual([...new Set([...bloc.matchAll(/class="([^"]*)"/g)].map(m => m[1]))], ["ft"], "seule classe : la touche de couleur");
   });
   await test("Filigrane : texte lisible par-dessus (texte atténué ≥ 4,5:1 sur le trait et sur la touche de couleur)", () => {
-    assert.ok(alpha.creation > 0 && alpha.invite > 0 && alpha.creation <= alpha.invite && alpha.invite <= .2, "opacités");
+    assert.deepEqual(Object.keys(FA).sort(), [...cles].sort(), "une opacité par filigrane");
+    assert.ok(/const FIL_CREATION = \.75;/.test(ix), "création plus pâle");
     for(const k of cles){
-      const v = THEME_CSS[k], a = alpha.invite;
+      const v = THEME_CSS[k], a = FA[k];
+      assert.ok(a >= .12 && a <= .2, `${k} : opacité ${a}`);
       exige(`${k} : texte atténué sur le trait`, v.muted, mel(v.surface, v.ink, a), 4.5);
       exige(`${k} : texte atténué sur la touche`, v.muted, mel(v.surface, v.accent, a * .6), 4.5);
       exige(`${k} : encre sur le trait`, v.ink, mel(v.surface, v.ink, a), 4.5);
