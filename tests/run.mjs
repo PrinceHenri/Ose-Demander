@@ -2106,9 +2106,9 @@ await essaiWorker("« Retirer mes coordonnées » : lien court séparé, sans le
 });
 await test("Panneau : mention de confidentialité, image indisponible, Safari (aucune attente avant le partage), une action principale", () => {
   const src = PAGE.lire("openImageSheet").toString();
-  assert.ok(src.includes("Toute personne qui scanne ce code peut ouvrir l'invitation, avec son lieu et sa date. Pour une story publique, pense à qui pourra la voir."));
+  assert.ok(src.includes("Toute personne qui scanne ce code peut ouvrir l'invitation, avec son lieu et sa date. Envoie l'image seulement aux personnes concernées."));
   assert.ok(src.includes(`<p class="img-q" id="imgWhoLbl">${"${"}Tx("Pour qui est cette image ?")}</p>`), "une seule question");
-  assert.ok(src.includes(`<button type="button" data-who="groupe" aria-pressed="true">${"${"}Tx("Pour une story ou un groupe")}</button>`), "« story ou groupe » par défaut");
+  assert.ok(src.includes(`<button type="button" data-who="groupe" aria-pressed="true">${"${"}Tx("Pour un groupe")}</button>`), "« Pour un groupe » par défaut");
   assert.ok(src.includes('<button type="button" data-who="perso" aria-pressed="false">${Tx("Pour {pour} uniquement", {pour:esc(S.to)})}</button>'));
   assert.ok(src.includes('const hasId=!grp && !!S.chId, hasNz=!grp && !!S.nz, ask=hasId||hasNz, st={fmt:"story", strip:true'), "seulement s'il y a des coordonnées ou une notification (jamais pour un groupe)");
   assert.ok(!src.includes("imgStrip"), "plus de case séparée");
@@ -2784,7 +2784,7 @@ await test("Mentions légales : notifications facultatives, ce qui est gardé, c
     "Le message écrit pour un refus n'est jamais transmis", "elle n'est déchiffrée que sur votre appareil", "l'abonnement est effacé dès que la notification est partie",
     "sept jours après le dernier créneau proposé, et au plus tard un an", "Ouvrir une invitation n'envoie rien à ce service", "jamais dans le code publié",
     "Elle ne demande qu'une autorisation, celle d'afficher des notifications", "Notifications de réponse, seulement si vous les demandez.",
-    "une question est posée : « Pour qui est cette image ? »", "Avec « Pour une story ou un groupe », choisi par défaut", "n'envoyez cette image qu'à la personne invitée"])
+    "une question est posée : « Pour qui est cette image ? »", "Avec « Pour un groupe », choisi par défaut", "n'envoyez cette image qu'à la personne invitée"])
     assert.ok(ml.includes(t), `« ${t} » absent des mentions légales`);
   const rd = readFileSync(RACINE + "android/README.md", "utf8");
   assert.ok(rd.includes("Identifiants de l'appareil ou autres") && rd.includes("POST_NOTIFICATIONS"), "README : formulaire « Sécurité des données »");
@@ -5567,7 +5567,7 @@ titre("68. Mentions légales en sections dépliables");
 
 // Empreinte du texte légal (balises retirées, espaces réduits), hors encadré « L'essentiel », bouton et script.
 // À mettre à jour seulement quand un texte légal change volontairement (jamais pour la présentation).
-const TEXTE_LEGAL_SHA = "d04d9203861de7c0cea599e44f0d2d4a88674a54d9a2bd06b586cf3866d9208b"; // 2026-12-03 : choix de langue gardé sur l'appareil
+const TEXTE_LEGAL_SHA = "b027b6924a6d0f9cd50859cd7eb5d9efb908ca38f92d97502332f71b5cbc9548"; // 2026-12-03 : image « Vertical », plus de « story » côté expéditeur
 const texteLegal = html => html.slice(html.indexOf("<main>"), html.indexOf("</main>")).replace(/\r\n/g, "\n")
   .replace(/<aside class="essentiel"[\s\S]*?<\/aside>/, "").replace(/<p class="ml-outils"[\s\S]*?<\/p>/, "").replace(/<script>[\s\S]*?<\/script>/, "")
   .replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
@@ -6134,6 +6134,39 @@ titre("75. Manifeste et fiche Play Store en anglais");
     const nomFr = fr.slice(i, j);
     assert.equal(nomFr, "Ose Demander : Invitations", "nom français de la fiche");
     assert.ok(nomFr.length <= 30 && !/gratuit|\p{Extended_Pictographic}/iu.test(nomFr));
+  });
+}
+
+/* =========================================================
+   76. Image avec QR code (expéditeur) : jamais le mot « story » (réservé au partage de la personne invitée)
+   ========================================================= */
+titre("76. Image QR de l'expéditeur : pas de « story »");
+{
+  const EN_JSON = JSON.parse(readFileSync(RACINE + "lang/en.json", "utf8"));
+  const cr = readFileSync(RACINE + "app/creer.js", "utf8");
+  // Textes de l'image QR : formats, phrases « Pour qui est cette image ? », dessin de l'image, panneau « Partager en image »
+  const debut = cr.indexOf("const IMG_FORMATS"), fin = cr.indexOf("\n}\n", cr.indexOf("function openImageSheet"));
+  const textes = [...cr.slice(debut, fin).matchAll(/Tx\("((?:[^"\\]|\\.)*)"/g)].map(m => m[1]);
+  await test("Aucun « story » dans les textes de l'image QR de l'expéditeur, en français et en anglais (format « Vertical » / « Carré »)", () => {
+    assert.ok(textes.length >= 10, `${textes.length} textes relevés`);
+    for(const t of textes){ assert.ok(!/\bstor(y|ies)\b/i.test(t), `français : ${t}`); assert.ok(!/\bstor(y|ies)\b/i.test(EN_JSON[t] || ""), `anglais : ${EN_JSON[t]}`); }
+    assert.deepEqual(PAGE.lire("IMG_FORMATS") && Object.values(PAGE.lire("IMG_FORMATS")).map(f => f.label), ["Vertical", "Carré"]);
+    assert.equal(EN_JSON["Vertical"], "Vertical"); assert.equal(EN_JSON["Carré"], "Square");
+    assert.equal(EN_JSON["Toute personne qui scanne ce code peut ouvrir l'invitation, avec son lieu et sa date. Envoie l'image seulement aux personnes concernées."],
+      "Anyone who scans this code can open the invitation, including its place and date. Only send the image to the people it's meant for.");
+    for(const t of textes) if(/Pour qui|scanne|image/.test(t)) assert.ok(EN_JSON[t], `traduction : ${t}`);
+  });
+  await test("Ailleurs côté expéditeur (mentions légales « Partager en image », fiche Play Store, README) : pas de « story » ; côté invité, « Partager en story » inchangé", () => {
+    for(const [f, id] of [["mentions-legales.html", "image"], ["en/legal/index.html", "image"]]){
+      const h = lireFichier(f), i = h.indexOf(`id="${id}"`), sec = h.slice(i, h.indexOf("</details>", i));
+      assert.ok(i > 0 && !/\bstor(y|ies)\b/i.test(sec), `${f} : section « Partager en image »`);
+    }
+    for(const f of ["android/fiche/play-store-en.md", "android/README.md", "README.md"]){
+      const lignes = lireFichier(f).split("\n").filter(l => /\bstor(y|ies)\b/i.test(l) && /QR|image/i.test(l));
+      assert.deepEqual(lignes, [], f);
+    }
+    assert.equal(EN_JSON["Partager en story"], "Share to your story");
+    assert.ok(readFileSync(RACINE + "app/story.js", "utf8").includes('Tx("Partager en story")') && lireFichier("index.html").includes('Tx("Partager en story"'), "invité : inchangé");
   });
 }
 

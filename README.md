@@ -13,7 +13,7 @@ Ose Demander est un générateur gratuit d'invitations animées : on crée une i
 - **Réponse** : par WhatsApp, SMS, Snapchat, Instagram, Messenger ou par le partage du téléphone ; notification de réponse facultative pour la personne qui invite.
 - **Invitations de groupe** : un seul lien pour plusieurs personnes ; chacune répond (Oui, Peut-être, Non, accompagnants, petit mot) et peut modifier ou supprimer sa réponse ; seule la personne qui organise lit les réponses, dans un tableau de bord (compteurs, clôture, suppression), avec des notifications regroupées.
 - **Mes invitations** : historique des invitations envoyées et reçues, gardé sur l'appareil ; statuts, compte à rebours, ajout à l'agenda, rappel 3 h avant, export et import.
-- **Images avec QR code** : formats story et carré, aux couleurs du thème ; **scanner** intégré pour ouvrir une invitation depuis un QR code (image ou caméra).
+- **Images avec QR code** : formats vertical et carré, aux couleurs du thème ; **scanner** intégré pour ouvrir une invitation depuis un QR code (image ou caméra).
 - **Appli installable** (PWA) et utilisable hors connexion ; logos et thèmes de saison ; pages d'idées d'invitations pour le référencement.
 - **Accessibilité** : contrastes vérifiés dans chaque thème, navigation au clavier, lecteurs d'écran, trois niveaux d'animation et respect de « moins de mouvement ».
 
@@ -102,7 +102,7 @@ Environ 1 000 tests en 60 sections, qui chargent le vrai code de la page, des fi
 - **écrans** : le HTML de chaque écran (une seule action principale, titres, textes, focus), les contrastes de chaque thème et couleur d'accent, aucun identifiant en double ;
 - **service** : chaque route sur une base SQLite (création, lecture, suppression, expiration, limites, notifications chiffrées et signées, relues par un lecteur Web Push indépendant), temps de calcul de la tâche planifiée ;
 - **chiffrement** : liens courts, réponses des groupes (mauvaise clé, réponse déplacée ou altérée refusées), clés de gestion ;
-- **images et QR codes** : chaque thème, en story et en carré, relu par un lecteur QR indépendant (`tests/qr-lecteur.mjs`) et par jsQR ; le scanner (filtre des adresses) ;
+- **images et QR codes** : chaque thème, en vertical et en carré, relu par un lecteur QR indépendant (`tests/qr-lecteur.mjs`) et par jsQR ; le scanner (filtre des adresses) ;
 - **publication** : versions des fichiers et politique de sécurité à jour, pages d'occasion à jour, appli Android, `security.txt`, absence de secrets et de données personnelles.
 
 En cas d'échec sur une invitation tirée au hasard, la commande affiche la graine pour rejouer le tirage (`node tests/run.mjs --graine=N`). Ne jamais modifier une référence ou une table figée : pour une nouveauté, on **ajoute** une référence ou un code.

@@ -481,7 +481,7 @@
   "Notifications non autorisées : ouvre « Mes invitations » pour voir les réponses.": "Notifications not allowed: open “My invitations” to see the answers.",
   "Les notifications n'ont pas pu être activées. Tu pourras réessayer depuis le tableau des réponses.": "Notifications couldn't be turned on. You can try again from the answers page.",
   "Le service des invitations de groupe ne répond pas. Réessaie dans un instant.": "The group invitation service isn't responding. Try again in a moment.",
-  "Story": "Story",
+  "Vertical": "Vertical",
   "Carré": "Square",
   "L'image n'est pas disponible pour le moment. Réessaie dans quelques minutes.": "The image isn't available right now. Try again in a few minutes.",
   "L'image ouvre une version sans tes coordonnées ni la notification de réponse : elle peut circuler sans risque. La réponse se fera par le partage du téléphone.": "The image opens a version without your contact details or the answer notification: it's safe to pass around. They'll answer through their phone's share menu.",
@@ -493,11 +493,11 @@
   "L'image ouvre l'invitation comme le lien direct. Envoie-la seulement à {pour}.": "The image opens the invitation just like the direct link. Only send it to {pour}.",
   "Format de l'image": "Image format",
   "Pour qui est cette image ?": "Who is this image for?",
-  "Pour une story ou un groupe": "For a story or a group",
+  "Pour un groupe": "For a group",
   "Pour {pour} uniquement": "For {pour} only",
   "Préparation de l'image…": "Preparing the image…",
-  "Toute personne qui scanne ce code peut ouvrir l'invitation et y répondre. Le lien organisateur n'est jamais dans l'image. Pour une story publique, pense à qui pourra la voir.": "Anyone who scans this code can open the invitation and answer it. The organizer link is never in the image. For a public story, think about who can see it.",
-  "Toute personne qui scanne ce code peut ouvrir l'invitation, avec son lieu et sa date. Pour une story publique, pense à qui pourra la voir.": "Anyone who scans this code can open the invitation, with its place and date. For a public story, think about who can see it.",
+  "Toute personne qui scanne ce code peut ouvrir l'invitation et y répondre. Le lien organisateur n'est jamais dans l'image. Envoie l'image seulement aux personnes concernées.": "Anyone who scans this code can open the invitation and answer it. The organizer link is never in the image. Only send the image to the people it's meant for.",
+  "Toute personne qui scanne ce code peut ouvrir l'invitation, avec son lieu et sa date. Envoie l'image seulement aux personnes concernées.": "Anyone who scans this code can open the invitation, including its place and date. Only send the image to the people it's meant for.",
   "Partager l'image": "Share the image",
   "Enregistrer l'image": "Save the image",
   "Image à partager : « {pour}, j'ai une question pour vous », avec un QR code qui ouvre l'invitation": "Image to share: “{pour}, I have a question for you all”, with a QR code that opens the invitation",
@@ -1092,5 +1092,5 @@
   "«&nbsp;{texte}&nbsp;»": "“{texte}”",
   "Ajoute l'indicatif du pays devant ton numéro (par exemple +44 ou +1), sans le 0 du début.": "Add your country code before your number (e.g. +44 or +1), without the leading 0.",
   "Scanne-moi": "Scan me",
-  "_v": "11d30e669b"
+  "_v": "3995982065"
 }

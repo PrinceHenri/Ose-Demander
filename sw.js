@@ -17,7 +17,7 @@ const CORE = [
   // Fichiers chargés à part par index.html : l'empreinte de leur contenu (?v=) est écrite par node outils/csp.mjs.
   // Gardés dès l'installation : une invitation ouverte une fois s'affiche sans réseau, scènes comprises.
   "./app/scenes.js?v=7028073faf",
-  "./app/creer.js?v=5334c6f9b7",
+  "./app/creer.js?v=92309cacdd",
   "./app/demo.js?v=d7cad7a9e1",
   "./app/scanner.js?v=e0a728b274",
   "./app/story.js?v=944253ddb4",
@@ -45,7 +45,7 @@ const CORE = [
   "./app/mascotte-neutre.js?v=639426aca2",
   "./app/mascotte-noel.js?v=333cca8d65",
   "./app/creer.css?v=c0de04a413",
-  "./lang/en.json?v=11d30e669b"
+  "./lang/en.json?v=3995982065"
 ];
 
 self.addEventListener("install", event => {

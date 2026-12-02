@@ -1070,14 +1070,14 @@ const GROUPE_ERREUR = () => Tx("Le service des invitations de groupe ne répond 
 /* ---------- Partager en image : QR code et enveloppe de l'occasion, dessinés ici (rien n'est envoyé pour fabriquer l'image) ----------
    L'image ne contient que le prénom de la personne invitée, les couleurs du thème, l'enveloppe de l'occasion, le cachet et le lien.
    Jamais la question, le message, le lieu, la date, les surprises, ni le numéro ou le nom d'utilisateur de qui a créé l'invitation. */
-const IMG_FORMATS = {story:{w:1080, h:1920, get label(){ return Tx("Story"); }}, carre:{w:1080, h:1080, get label(){ return Tx("Carré"); }}};
+const IMG_FORMATS = {story:{w:1080, h:1920, get label(){ return Tx("Vertical"); }}, carre:{w:1080, h:1080, get label(){ return Tx("Carré"); }}};
 const IMG_UNAVAILABLE = () => Tx("L'image n'est pas disponible pour le moment. Réessaie dans quelques minutes.");
 /* Version de l'invitation pour l'image quand on retire ses coordonnées : sans canal ni identifiant (réponse par le partage du téléphone) */
-/* Image « Pour une story ou un groupe » : sans coordonnées ni notification de réponse (le QR code peut circuler) ;
+/* Image « Pour un groupe » : sans coordonnées ni notification de réponse (le QR code peut circuler) ;
    la réponse se fait alors par le partage du téléphone */
 function imageData(d){ const x={...d, c:"any"}; delete x.ci; delete x.nz; return sanitize(JSON.parse(JSON.stringify(x))); }
 /* Lien que porte l'image : « Pour {prénom} uniquement » (strip=false) = le lien de l'invitation, comme le lien direct ;
-   « Pour une story ou un groupe » (strip=true) = un lien court séparé, sans coordonnées ni notification
+   « Pour un groupe » (strip=true) = un lien court séparé, sans coordonnées ni notification
    (ou le même lien s'il n'y a rien à retirer) ; null si trop long */
 async function imageLink(strip){
   const key = strip ? "strip" : "main", long = S.longLink || (S.link.includes("#i=") ? S.link : "");
@@ -1273,7 +1273,7 @@ async function drawInviteImage(fmt, o, canvas=document.createElement("canvas")){
   if(story && !dense){ x.fillStyle=col.ink; x.globalAlpha=.75; x.font=font(600, 34); x.textAlign="center"; x.textBaseline="middle"; x.fillText("osedemander.fr", tx+tw/2, qy+L.qr+48); x.globalAlpha=1; }
   return {canvas, qr:info};
 }
-/* Panneau « Partager en image » : aperçu, format, « Pour qui est cette image ? » (story ou groupe par défaut), partager ou enregistrer.
+/* Panneau « Partager en image » : aperçu, format, « Pour qui est cette image ? » (groupe par défaut), partager ou enregistrer.
    La question n'apparaît que si l'invitation contient des coordonnées ou une notification de réponse (sinon les deux choix sont identiques).
    Safari : le fichier est préparé AVANT le toucher, navigator.share est appelé sans aucune attente. */
 function imageWhoNote(group, hasId, hasNz){
@@ -1304,13 +1304,13 @@ function openImageSheet(opener, grp=null){
     <div class="seg" role="group" aria-label="${Tx("Format de l'image")}">${Object.entries(IMG_FORMATS).map(([k,f])=>`<button type="button" data-fmt="${k}" aria-pressed="${k===st.fmt}">${f.label}</button>`).join("")}</div>
     ${ask ? `<p class="img-q" id="imgWhoLbl">${Tx("Pour qui est cette image ?")}</p>
     <div class="seg img-who" role="group" aria-labelledby="imgWhoLbl">
-      <button type="button" data-who="groupe" aria-pressed="true">${Tx("Pour une story ou un groupe")}</button>
+      <button type="button" data-who="groupe" aria-pressed="true">${Tx("Pour un groupe")}</button>
       <button type="button" data-who="perso" aria-pressed="false">${Tx("Pour {pour} uniquement", {pour:esc(S.to)})}</button>
     </div>
     <p class="hint" id="imgWhoNote" aria-live="polite">${imageWhoNote(true, hasId, hasNz)}</p>` : ""}
     <div class="img-prev" id="imgPrevBox"><p class="img-wait" role="status">${Tx("Préparation de l'image…")}</p></div>
-    <p class="hint">${grp ? Tx("Toute personne qui scanne ce code peut ouvrir l'invitation et y répondre. Le lien organisateur n'est jamais dans l'image. Pour une story publique, pense à qui pourra la voir.")
-      : Tx("Toute personne qui scanne ce code peut ouvrir l'invitation, avec son lieu et sa date. Pour une story publique, pense à qui pourra la voir.")}</p>
+    <p class="hint">${grp ? Tx("Toute personne qui scanne ce code peut ouvrir l'invitation et y répondre. Le lien organisateur n'est jamais dans l'image. Envoie l'image seulement aux personnes concernées.")
+      : Tx("Toute personne qui scanne ce code peut ouvrir l'invitation, avec son lieu et sa date. Envoie l'image seulement aux personnes concernées.")}</p>
     <div class="btns img-btns" id="imgBtns" hidden>
       <button type="button" class="btn primary" id="imgSend">${Tx("Partager l'image")}</button>
       <a class="btn" id="imgSave" href="#" download="invitation-ose-demander.png">${Tx("Enregistrer l'image")}</a>
@@ -2107,4 +2107,4 @@ async function importHistory(file){
   toast(msg);
 }
 
-oseLoaded("creer", "5334c6f9b7");
+oseLoaded("creer", "92309cacdd");
