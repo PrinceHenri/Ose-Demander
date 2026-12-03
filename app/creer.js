@@ -357,13 +357,13 @@ if(typeof document!=="undefined" && document.addEventListener) document.addEvent
   const b=e.target && e.target.closest && e.target.closest("[data-scan]"); if(!b) return;
   need("scanner").then(()=>ouvrirScanner(b), ()=>toast(Tx("Le lecteur n'a pas pu se charger. Vérifie ta connexion, puis réessaie.")));
 });
-function topHTML(onHistory, retour=""){ // retour : adresse de la pastille « Retour », dans la ligne des boutons (Mes invitations, tableau d'un groupe)
+function topHTML(onHistory, retour=""){ // retour : adresse (Mes invitations, tableau d'un groupe) ou {id} (étape 1) de la pastille « Retour », dans la ligne des boutons
   const n = onHistory ? 0 : loadHistory().length + loadRecues().length;
   const accueil = !onHistory && S.step==="home"; // Praline endormie contre le « ? » (place réservée, décorative)
   return `<header class="top${accueil ? " top-home" : ""}">
       ${accueil ? `<div class="top-logo">${logoHTML(seasonToday(), S.anim!=="0")}<span class="mc-logo" aria-hidden="true"></span></div>` : logoHTML(seasonToday(), S.anim!=="0")}
       <div class="top-actions">
-        ${retour ? retourHTML({href:retour, fixe:false}) : ""}<button type="button" class="snd-inline" id="snd" aria-pressed="${Sound.on}" aria-label="${Sound.on?Tx("Couper le son"):Tx("Activer le son")}">${Sound.on?"🔊":"🔇"}</button>
+        ${retour ? retourHTML(typeof retour==="string" ? {href:retour, fixe:false} : {...retour, fixe:false}) : ""}<button type="button" class="snd-inline" id="snd" aria-pressed="${Sound.on}" aria-label="${Sound.on?Tx("Couper le son"):Tx("Activer le son")}">${Sound.on?"🔊":"🔇"}</button>
         ${!onHistory && S.step==="home" ? scanBtnHTML("snd-inline scan-btn") : ""}
         ${onHistory ? "" : `<a class="hist-btn" href="#mes-invitations">${Tx("Mes invitations")}<span class="badge ${n?"":"hidden"}" id="histBadge">${n}</span></a>`}
         <span id="installSlot"><small>${Tx("Gratuit, sans compte")}</small></span>
@@ -381,8 +381,8 @@ function renderCreator(){
   document.title = SITE_TITLE;
   const n=S.step;
   $("#app").innerHTML = `${Fond.couche(fond)}
-  <div class="wrap">${n===1 ? retourHTML({id:"back"}) : ""}
-    ${topHTML(false)}
+  <div class="wrap">
+    ${topHTML(false, n===1 ? {id:"back"} : "")}
     ${n==="home" ? homeHTML() : `
     <form class="panel" id="form" novalidate${n>1 ? filAttr(S.theme, "creation") : ""}>
       <div class="progress" aria-hidden="true">${STEP_TITLES.map((_,i)=>`<i class="${i<n?"on":""}"></i>`).join("")}</div>
@@ -2318,4 +2318,4 @@ async function importHistory(file){
   toast(msg);
 }
 
-oseLoaded("creer", "04fe3b0d8b");
+oseLoaded("creer", "10e633f008");
